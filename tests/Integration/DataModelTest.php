@@ -25,7 +25,7 @@ final class DataModelTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_post_type_registered(): void {
-		$this->assertTrue( post_type_exists( 'handbook' ) );
+		$this->assertTrue( post_type_exists( 'living_handbook_page' ) );
 	}
 
 	/**
@@ -34,10 +34,10 @@ final class DataModelTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_taxonomies_registered(): void {
-		$this->assertTrue( taxonomy_exists( 'handbook_type' ) );
-		$this->assertTrue( taxonomy_exists( 'handbook_topic' ) );
-		$this->assertTrue( taxonomy_exists( 'handbook_role' ) );
-		$this->assertTrue( taxonomy_exists( 'handbook_audience' ) );
-		$this->assertTrue( taxonomy_exists( 'handbook_set' ) );
+		$this->assertTrue( taxonomy_exists( 'living_handbook_type' ) );
+		$this->assertTrue( taxonomy_exists( 'living_handbook_topic' ) );
+		$this->assertTrue( taxonomy_exists( 'living_handbook_role' ) );
+		$this->assertTrue( taxonomy_exists( 'living_handbook_audience' ) );
+		$this->assertTrue( taxonomy_exists( 'living_handbook_set' ) );
 	}
 }

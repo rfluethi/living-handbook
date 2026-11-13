@@ -191,9 +191,9 @@ final class StaticExportTest extends WP_UnitTestCase {
 
 		$start = (string) $zip->getFromName( 'index.html' );
 		$this->assertStringContainsString( 'Review pages', $start, 'The start page lists the whole handbook.' );
-		$this->assertStringContainsString( 'Living Handbook ' . LIVING_HANDBOOK_VERSION, (string) $zip->getFromName( 'upkeep/review-pages.html' ), 'Every page names the plugin version (E-0082).' );
+		$this->assertStringContainsString( 'Living Handbook ' . LIVING_HANDBOOK_VERSION, (string) $zip->getFromName( 'upkeep/review-pages.html' ), 'Every page names the plugin version.' );
 		$page = (string) $zip->getFromName( 'upkeep/review-pages.html' );
-		$this->assertSame( 1, substr_count( $page, 'Handbook version ' . \LivingHandbook\Handbook\HandbookVersion::get( (int) $term ) ), 'Every page names the handbook version once, in the footer (E-0084).' );
+		$this->assertSame( 1, substr_count( $page, 'Handbook version ' . \LivingHandbook\Handbook\HandbookVersion::get( (int) $term ) ), 'Every page names the handbook version once, in the footer.' );
 		$this->assertStringContainsString( 'Handbook version ', $start );
 		$this->assertMatchesRegularExpression( "#classList\\.add\\('living-handbook-js'\\);</script>\\s*</head>#", $start, 'The navigation is marked before the page is painted.' );
 	}
@@ -275,7 +275,7 @@ final class StaticExportTest extends WP_UnitTestCase {
 	/**
 	 * A protected file of a members handbook travels like any other: the
 	 * export is made by someone who may read it, and the folder is inside the
-	 * uploads (E-0076).
+	 * uploads.
 	 *
 	 * @return void
 	 */
@@ -507,7 +507,7 @@ final class StaticExportTest extends WP_UnitTestCase {
 			array(
 				'post_type'    => 'wp_template',
 				'post_status'  => 'publish',
-				'post_name'    => 'single-handbook',
+				'post_name'    => 'single-living_handbook_page',
 				'post_title'   => 'Handbook page',
 				'post_content' => '<!-- wp:paragraph --><p>Rearranged by hand.</p><!-- /wp:paragraph --><!-- wp:post-title /-->',
 			)
@@ -679,7 +679,7 @@ final class StaticExportTest extends WP_UnitTestCase {
 
 	/**
 	 * A handbook kept to administrators is not exported for an editor. Since
-	 * E-0075 an editor reads only what a handbook grants them, and an export is
+	 * 0.76.0 an editor reads only what a handbook grants them, and an export is
 	 * a way of reading it.
 	 *
 	 * @return void

@@ -74,13 +74,21 @@ final class HandbookExport {
 	private const MAX_DEPTH = 100;
 
 	/**
-	 * The four classifying taxonomies carried per page.
+	 * The four classifying taxonomies carried per page, and the key each one
+	 * has in the bundle.
+	 *
+	 * The keys are part of the bundle format and stay as they were when the
+	 * taxonomies were renamed in 0.83.0: a bundle written here loads on an
+	 * older installation, and an older bundle loads here. HandbookImport reads
+	 * the current taxonomy names as well.
+	 *
+	 * @since 0.83.0 Keyed by bundle key.
 	 */
-	private const TAXONOMIES = array(
-		Taxonomies::PAGE_TYPE,
-		Taxonomies::TOPIC,
-		Taxonomies::ROLE,
-		Taxonomies::AUDIENCE,
+	public const BUNDLE_TERM_KEYS = array(
+		'handbook_type'     => Taxonomies::PAGE_TYPE,
+		'handbook_topic'    => Taxonomies::TOPIC,
+		'handbook_role'     => Taxonomies::ROLE,
+		'handbook_audience' => Taxonomies::AUDIENCE,
 	);
 
 	/**
@@ -420,9 +428,9 @@ final class HandbookExport {
 	 * the whole handbook is built; download() refuses such an area before it
 	 * gets here.
 	 *
-	 * @param WP_Term                     $term    Handbook term.
-	 * @param array<string, array<mixed>> $media   Collected media, keyed by attachment ID, or "ID:file" for an image size (out).
-	 * @param int                         $root_id Optional area root page ID; 0 exports the whole handbook.
+	 * @param WP_Term                         $term    Handbook term.
+	 * @param array<int|string, array<mixed>> $media   Collected media, keyed by attachment ID, or "ID:file" for an image size (out).
+	 * @param int                             $root_id Optional area root page ID; 0 exports the whole handbook.
 	 * @return array<string, mixed>
 	 */
 	public function build_manifest( WP_Term $term, array &$media, int $root_id = 0 ): array {
@@ -471,7 +479,7 @@ final class HandbookExport {
 				'name'       => $term->name,
 				'visibility' => $visibility,
 				'roles'      => $roles,
-				// Edition and count (E-0084). A handbook the import creates starts
+				// Edition and count. A handbook the import creates starts
 				// with them; an existing one keeps counting its own.
 				'version'    => HandbookVersion::for_bundle( (int) $term->term_id ),
 				// The per-user allowlist is deliberately not exported. It is personal
@@ -494,7 +502,7 @@ final class HandbookExport {
 	/**
 	 * The pages an export of a handbook or an area carries: every page of the
 	 * handbook the current user may view, narrowed to the area's subtree when
-	 * one is given. Shared by the bundle and the Markdown export (E-0083).
+	 * one is given. Shared by the bundle and the Markdown export.
 	 *
 	 * A root id that is not among the viewable pages comes back as 0, and the
 	 * whole handbook is in the set.
@@ -581,10 +589,10 @@ final class HandbookExport {
 	 * that a site narrowing access through the living_handbook_can_view_post
 	 * filter is not bypassed by the export.
 	 *
-	 * @param WP_Term                     $term      Handbook term.
-	 * @param array<int, string>          $id_to_key Exported page ID to its key in this bundle.
-	 * @param array<string, array<mixed>> $media     Collected media (out).
-	 * @param bool                        $is_area   Whether this is an area export.
+	 * @param WP_Term                         $term      Handbook term.
+	 * @param array<int, string>              $id_to_key Exported page ID to its key in this bundle.
+	 * @param array<int|string, array<mixed>> $media     Collected media (out).
+	 * @param bool                            $is_area   Whether this is an area export.
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function build_paths( WP_Term $term, array $id_to_key, array &$media, bool $is_area ): array {
@@ -617,10 +625,15 @@ final class HandbookExport {
 				continue;
 			}
 
-			$lessons = array();
+			$lessons  = array();
+			$sections = array();
+			$headings = Lessons::sections( $post->ID );
 			foreach ( Lessons::stored( $post->ID ) as $lesson_id ) {
 				if ( isset( $id_to_key[ $lesson_id ] ) ) {
 					$lessons[] = $id_to_key[ $lesson_id ];
+					if ( isset( $headings[ $lesson_id ] ) ) {
+						$sections[ $id_to_key[ $lesson_id ] ] = $headings[ $lesson_id ];
+					}
 				}
 			}
 			if ( $is_area && array() === $lessons ) {
@@ -645,6 +658,9 @@ final class HandbookExport {
 					'content'   => $post->post_content,
 					'excerpt'   => $post->post_excerpt,
 					'lessons'   => $lessons,
+					// Since 0.83.0: lesson key => heading of the section it opens.
+					// An object, so an empty one stays {} rather than [].
+					'sections'  => (object) $sections,
 					'media'     => $this->collect_page_media( $post, $media ),
 				),
 				$post
@@ -689,9 +705,9 @@ final class HandbookExport {
 	/**
 	 * Build one page entry and collect its media.
 	 *
-	 * @param WP_Post                     $post   The page.
-	 * @param array<int, WP_Post>         $in_set Pages of this handbook, keyed by ID.
-	 * @param array<string, array<mixed>> $media  Collected media (out).
+	 * @param WP_Post                         $post   The page.
+	 * @param array<int, WP_Post>             $in_set Pages of this handbook, keyed by ID.
+	 * @param array<int|string, array<mixed>> $media  Collected media (out).
 	 * @return array<string, mixed>
 	 */
 	private function build_page( WP_Post $post, array $in_set, array &$media ): array {
@@ -797,7 +813,7 @@ final class HandbookExport {
 	 */
 	private function page_terms( int $post_id ): array {
 		$out = array();
-		foreach ( self::TAXONOMIES as $taxonomy ) {
+		foreach ( self::BUNDLE_TERM_KEYS as $key => $taxonomy ) {
 			// get_the_terms(), not wp_get_object_terms(): it reads through the
 			// object term cache, which the query in build_manifest() has already
 			// filled for every page of the handbook. Going around that cache costs
@@ -816,7 +832,7 @@ final class HandbookExport {
 					}
 				}
 			}
-			$out[ $taxonomy ] = $list;
+			$out[ $key ] = $list;
 		}
 		return $out;
 	}
@@ -825,8 +841,8 @@ final class HandbookExport {
 	 * Collect the media a page references (embedded upload URLs and its featured
 	 * image) into the shared media map, and return the bundle file names it uses.
 	 *
-	 * @param WP_Post                     $post  The page.
-	 * @param array<string, array<mixed>> $media Collected media, keyed by attachment ID, or "ID:file" for an image size (out).
+	 * @param WP_Post                         $post  The page.
+	 * @param array<int|string, array<mixed>> $media Collected media, keyed by attachment ID, or "ID:file" for an image size (out).
 	 * @return array<int, string> Bundle file names referenced by this page.
 	 */
 	private function collect_page_media( WP_Post $post, array &$media ): array {
@@ -943,8 +959,8 @@ final class HandbookExport {
 	 * Add one attachment to the shared media map (deduplicated by ID) and return its
 	 * bundle file name, or an empty string when the file cannot be read.
 	 *
-	 * @param int                         $attachment_id Attachment ID.
-	 * @param array<string, array<mixed>> $media         Collected media, keyed by attachment ID (out).
+	 * @param int                             $attachment_id Attachment ID.
+	 * @param array<int|string, array<mixed>> $media     Collected media, keyed by attachment ID (out).
 	 * @return string
 	 */
 	private function add_media( int $attachment_id, array &$media ): string {
@@ -975,7 +991,7 @@ final class HandbookExport {
 	/**
 	 * The media manifest: the collected media without the binary payload.
 	 *
-	 * @param array<string, array<mixed>> $media Collected media.
+	 * @param array<int|string, array<mixed>> $media Collected media.
 	 * @return array<int, array<string, string>>
 	 */
 	private function media_manifest( array $media ): array {
@@ -1018,6 +1034,8 @@ final class HandbookExport {
 
 		/**
 		 * Filters how a user is written into an export bundle.
+		 *
+		 * @since 0.57.0
 		 *
 		 * @param string $identifier The user login.
 		 * @param int    $user_id    The user.

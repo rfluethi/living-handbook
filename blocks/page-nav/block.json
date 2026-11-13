@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "living-handbook/page-nav",
+	"title": "Previous and next page",
+	"category": "living-handbook",
+	"icon": "leftright",
+	"description": "Below a handbook page: the page before it and the page after it in the reading order of the handbook, which is the order of the navigation. Renders nothing while the page is read as a lesson of a learning path.",
+	"keywords": [ "handbook", "living handbook", "previous", "next" ],
+	"textdomain": "living-handbook",
+	"editorScript": "living-handbook-blocks",
+	"viewScript": "living-handbook",
+	"style": "living-handbook",
+	"example": {},
+	"attributes": {
+		"anchor": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"customClassName": true,
+		"color": false,
+		"typography": false,
+		"spacing": false,
+		"dimensions": false
+	}
+}

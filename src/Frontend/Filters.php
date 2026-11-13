@@ -43,7 +43,7 @@ final class Filters {
 	/**
 	 * Request parameter of the full-text search on an entry page.
 	 */
-	private const SEARCH_PARAM = 'lh_s';
+	private const SEARCH_PARAM = 'living_handbook_search';
 
 	/**
 	 * REST namespace of the plugin's front-end routes.
@@ -805,7 +805,7 @@ final class Filters {
 	 * Only a plain search on the first page counts. With a facet selected, an
 	 * empty list says the combination is empty, not that a page is missing; a
 	 * later page of results is never empty for a search that found something on
-	 * the first. See SearchLog for what is stored (E-0078).
+	 * the first. See SearchLog for what is stored.
 	 *
 	 * @param WP_Term                 $term       Handbook term.
 	 * @param array<string, string[]> $selections Facet selections.
@@ -922,7 +922,7 @@ final class Filters {
 	 * Returns the sanitized slugs of a request value, whatever shape it arrived in.
 	 *
 	 * A URL can make a parameter a string, a list, or a list of lists
-	 * (?lh_type[a][]=x). sanitize_title() expects a string, and handed an array
+	 * (?living_handbook_filter_type[a][]=x). sanitize_title() expects a string, and handed an array
 	 * it throws a TypeError in PHP 8. Up to 0.75.0 any visitor could produce the
 	 * "critical error" page that way with one hand-written URL. Only strings are
 	 * kept; anything nested is dropped.
@@ -942,10 +942,10 @@ final class Filters {
 	 */
 	private static function facet_map(): array {
 		$all = array(
-			'lh_type'     => Taxonomies::PAGE_TYPE,
-			'lh_topic'    => Taxonomies::TOPIC,
-			'lh_role'     => Taxonomies::ROLE,
-			'lh_audience' => Taxonomies::AUDIENCE,
+			'living_handbook_filter_type'     => Taxonomies::PAGE_TYPE,
+			'living_handbook_filter_topic'    => Taxonomies::TOPIC,
+			'living_handbook_filter_role'     => Taxonomies::ROLE,
+			'living_handbook_filter_audience' => Taxonomies::AUDIENCE,
 		);
 
 		// A taxonomy this site does not use has no facet, and its parameter is

@@ -1,6 +1,6 @@
 <?php
 /**
- * The reading abilities (Konzept 04, E-0056).
+ * The reading abilities.
  *
  * The point of these tests is the access rule. Every ability must hand out
  * exactly what the account may read on the site, nothing from a handbook it
@@ -425,7 +425,7 @@ final class AbilitiesTest extends WP_UnitTestCase {
 	 * Failed searches of the readable handbooks only.
 	 *
 	 * An editor reads a members handbook but not a restricted one it is not
-	 * named in (E-0075), so the searches there are not shown to it.
+	 * named in, so the searches there are not shown to it.
 	 *
 	 * @return void
 	 */

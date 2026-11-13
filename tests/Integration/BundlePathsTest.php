@@ -411,6 +411,24 @@ final class BundlePathsTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Section headings travel with the path, keyed like its lessons.
+	 *
+	 * @return void
+	 */
+	public function test_sections_travel_with_the_path(): void {
+		$f = $this->fixture();
+		Lessons::store_sections( $f['start'], array( $f['basics'] => 'Second part' ) );
+
+		$manifest = $this->export( $f['source'] );
+		$target   = $this->handbook( 'Target' );
+		$this->import( $manifest, HandbookImport::RULE_SKIP, $target );
+
+		$start      = $this->by_title( $this->in_handbook( Training::POST_TYPE, $target ), 'Start' );
+		$new_basics = $this->by_title( $this->in_handbook( Handbook::POST_TYPE, $target ), 'Basics' );
+		$this->assertSame( array( $new_basics => 'Second part' ), Lessons::sections( $start ) );
+	}
+
+	/**
 	 * Importing the same bundle again finds the path it created and updates it,
 	 * instead of adding a second one.
 	 *

@@ -82,7 +82,10 @@ final class HookDocumentationTest extends TestCase {
 
 		preg_match_all( '/living_handbook_[a-z_]+/', (string) file_get_contents( $path ), $matches );
 
-		$found = array_values( array_unique( $matches[0] ) );
+		// The post types and taxonomies share the prefix since 0.83.0, and the
+		// page names them where a hook is about them. They are not hooks.
+		$names = array( 'living_handbook_page', 'living_handbook_path', 'living_handbook_set', 'living_handbook_type', 'living_handbook_topic', 'living_handbook_role', 'living_handbook_audience' );
+		$found = array_values( array_diff( array_unique( $matches[0] ), $names ) );
 		sort( $found );
 
 		return $found;
@@ -139,5 +142,52 @@ final class HookDocumentationTest extends TestCase {
 			$headless,
 			"These hooks are mentioned but have no section of their own:\n  " . implode( "\n  ", $headless )
 		);
+	}
+
+	/**
+	 * Every hook says since when it exists, where it is fired.
+	 *
+	 * The WordPress documentation standard asks for @since on a hook, and
+	 * somebody who writes against a filter has to know the oldest version of
+	 * the plugin their code runs on. Up to 0.82.0 none of the hooks said so.
+	 *
+	 * Each name is looked for once per file; the docblock is the one that ends
+	 * directly above the statement that fires the hook.
+	 *
+	 * @return void
+	 */
+	public function test_every_hook_says_since_when(): void {
+		$undated  = array();
+		$iterator = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $this->root() . '/src' ) );
+		foreach ( $iterator as $file ) {
+			if ( ! is_object( $file ) || ! method_exists( $file, 'getExtension' ) || 'php' !== $file->getExtension() ) {
+				continue;
+			}
+			$code = (string) file_get_contents( (string) $file->getPathname() );
+			if ( ! preg_match_all( "/(?:apply_filters|do_action)\\s*\\(\\s*'(living_handbook_[a-z_]+)'/s", $code, $matches, PREG_OFFSET_CAPTURE ) ) {
+				continue;
+			}
+			foreach ( $matches[1] as $match ) {
+				$before = substr( $code, 0, (int) $match[1] );
+				$end    = strrpos( $before, '*/' );
+				$start  = false === $end ? false : strrpos( substr( $before, 0, $end ), '/**' );
+				if ( false === $end || false === $start ) {
+					$undated[] = $match[0] . ' (no docblock)';
+					continue;
+				}
+				$docblock = substr( $before, $start, $end - $start );
+				// A second place that fires a hook points at the first one.
+				if ( str_contains( $docblock, 'is documented in' ) ) {
+					continue;
+				}
+				// The docblock has to be the one of this statement, not one
+				// further up: nothing but the statement may lie between them.
+				if ( substr_count( substr( $before, $end ), ';' ) > 0 || ! str_contains( $docblock, '@since' ) ) {
+					$undated[] = $match[0] . ' in ' . basename( (string) $file->getPathname() );
+				}
+			}
+		}
+
+		$this->assertSame( array(), $undated, "These hooks have no @since in the docblock above them:\n  " . implode( "\n  ", $undated ) );
 	}
 }

@@ -3,6 +3,11 @@ includes:
 
 parameters:
 	level: 6
+	# WordPress hands most values through filters, which any plugin can bend:
+	# get_the_terms() is documented to return WP_Term objects, but a filter on
+	# it can return anything. The code checks such values on purpose, so a
+	# type that comes only from a docblock does not make the check redundant.
+	treatPhpDocTypesAsCertain: false
 	paths:
 		- living-handbook.php
 		- uninstall.php

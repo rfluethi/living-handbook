@@ -47,7 +47,7 @@ final class OneHandbookPerPageTest extends WP_UnitTestCase {
 	private function page(): int {
 		return (int) self::factory()->post->create(
 			array(
-				'post_type'   => 'handbook',
+				'post_type'   => 'living_handbook_page',
 				'post_status' => 'publish',
 			)
 		);
@@ -157,14 +157,14 @@ final class OneHandbookPerPageTest extends WP_UnitTestCase {
 				'term_order'       => 0,
 			)
 		);
-		clean_object_term_cache( $page, 'handbook' );
+		clean_object_term_cache( $page, 'living_handbook_page' );
 
 		$this->assertCount( 2, $this->assigned( $page ), 'Precondition: the page really is in two handbooks.' );
 
 		// The rule does not depend on the names, so renaming must not move the page.
 		$resolved = Handbooks::for_post( $page );
 		wp_update_term( $first, Handbooks::TAXONOMY, array( 'name' => 'Aardvark' ) );
-		clean_object_term_cache( $page, 'handbook' );
+		clean_object_term_cache( $page, 'living_handbook_page' );
 
 		$this->assertSame( min( $first, $second ), $resolved );
 		$this->assertSame( $resolved, Handbooks::for_post( $page ), 'Renaming a handbook must not move the page.' );

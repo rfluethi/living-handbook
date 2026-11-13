@@ -3,14 +3,14 @@
  * A handbook kept to administrators stays closed to editors, in the back end
  * as well as on the site.
  *
- * Until E-0075 (2026-10-27) everybody who may edit other people's posts read
+ * Up to 0.75.1 everybody who may edit other people's posts read
  * every handbook, and the back end showed every page to everybody who may edit
  * posts. A handbook could not be kept from the editors: they read it on the
  * site, opened its pages in the editor, found its files in the media library,
  * and could open it altogether by changing its visibility. Now only
  * administrators read everything; an editor reads what a handbook grants them,
  * and the back end follows the same rule for other people's pages. One's own
- * pages stay one's own (E-0069).
+ * pages stay one's own.
  *
  * @package LivingHandbook
  */
@@ -201,7 +201,7 @@ final class RestrictedFromEditorsTest extends WP_UnitTestCase {
 		$team   = $this->page( $this->admin, $this->team, 'Team page' );
 		$loose  = $this->page( $this->admin, 0, 'Not filed yet' );
 		wp_set_current_user( $this->editor );
-		set_current_screen( 'edit-handbook' );
+		set_current_screen( 'edit-living_handbook_page' );
 		$this->assertTrue( is_admin(), 'precondition: admin context' );
 
 		$listed = wp_list_pluck(

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A dynamic block in the single-handbook template. On a GitHub-synced
+ * A dynamic block in the single-page template of a handbook. On a GitHub-synced
  * page it renders a short note; on a page maintained in WordPress it renders
  * nothing, so the template can carry it unconditionally.
  */

@@ -1,6 +1,6 @@
 <?php
 /**
- * Hands out a protected file after the access check (E-0076, Konzept 10).
+ * Hands out a protected file after the access check.
  *
  * @package LivingHandbook
  */
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Answers index.php?lh_file=YYYY/MM/name.ext.
+ * Answers index.php?living_handbook_file=YYYY/MM/name.ext.
  *
  * The server rule of the protected folder sends every request there to this
  * address. respond() decides what the answer is and emit() sends it; the split
@@ -39,7 +39,7 @@ final class FileDelivery {
 	/**
 	 * Query argument the server rule writes.
 	 */
-	public const QUERY_VAR = 'lh_file';
+	public const QUERY_VAR = 'living_handbook_file';
 
 	/**
 	 * Name of the self-test file in the protected folder.
@@ -423,6 +423,8 @@ final class FileDelivery {
 		 * internal location (see living_handbook_protected_files_internal_path).
 		 * 'x-sendfile': Apache with mod_xsendfile. 'x-litespeed-location':
 		 * LiteSpeed.
+		 *
+		 * @since 0.79.0
 		 *
 		 * @param string $way The way, or ''.
 		 */

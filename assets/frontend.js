@@ -281,7 +281,7 @@
 			'.living-handbook-search__input'
 		);
 		if ( input && input.value.trim() ) {
-			params.set( 'lh_s', input.value.trim() );
+			params.set( 'living_handbook_search', input.value.trim() );
 		}
 		document
 			.querySelectorAll( '.living-handbook-facet__cb:checked' )
@@ -1384,6 +1384,16 @@
 	/**
 	 * Records the lesson on screen as read, when it was opened from a path.
 	 *
+	 * Since 0.83.0 a lesson counts once its end has been reached: the bar
+	 * below the text has come into view. Up to 0.82.0 opening it was enough,
+	 * so a lesson clicked by mistake was ticked off. A lesson short enough to
+	 * show the bar at once counts at once; so does every lesson in a browser
+	 * without IntersectionObserver, or under a template without the lower bar.
+	 *
+	 * The browser keeps the tick for everybody. For a signed-in reader it goes
+	 * to the server as well (Training\Progress), so it is there on the next
+	 * device. A failed request costs nothing but that.
+	 *
 	 * @return {void}
 	 */
 	function markLessonRead() {
@@ -1396,16 +1406,47 @@
 		if ( ! pathId || ! lessonId ) {
 			return;
 		}
-		const done = readPath( pathId );
-		if ( -1 === done.indexOf( lessonId ) ) {
-			done.push( lessonId );
-			writePath( pathId, done );
+
+		let recorded = false;
+		const record = () => {
+			if ( recorded ) {
+				return;
+			}
+			recorded = true;
+			const done = readPath( pathId );
+			if ( -1 === done.indexOf( lessonId ) ) {
+				done.push( lessonId );
+				writePath( pathId, done );
+			}
+			if ( settings.progress ) {
+				restFetch( settings.progress, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify( { path: pathId, lesson: lessonId } ),
+				} ).catch( () => {} );
+			}
+		};
+
+		const end = document.querySelector( '.living-handbook-pathbar--end' );
+		if ( ! end || ! ( 'IntersectionObserver' in window ) ) {
+			record();
+			return;
 		}
+		const observer = new window.IntersectionObserver( ( entries ) => {
+			if ( entries.some( ( entry ) => entry.isIntersecting ) ) {
+				observer.disconnect();
+				record();
+			}
+		} );
+		observer.observe( end );
 	}
 
 	/**
 	 * Ticks off the read lessons on a learning path page and updates the
 	 * progress sentence and the start button.
+	 *
+	 * What the server says a signed-in reader has read (data-read) and what
+	 * this browser remembers are both counted.
 	 *
 	 * @return {void}
 	 */
@@ -1420,7 +1461,16 @@
 			return;
 		}
 
-		const done = readPath( pathId );
+		let fromServer = [];
+		try {
+			const parsed = JSON.parse(
+				path.getAttribute( 'data-read' ) || '[]'
+			);
+			fromServer = Array.isArray( parsed ) ? parsed : [];
+		} catch {
+			fromServer = [];
+		}
+		const done = readPath( pathId ).concat( fromServer );
 		let read = 0;
 		let next = null;
 
@@ -1545,6 +1595,42 @@
 		} );
 	}
 
+	/* ---------- Print ---------- */
+
+	/**
+	 * Opens the closed sections of the page text while it is printed.
+	 *
+	 * A closed <details> prints as its summary line only, and what a reader
+	 * takes to a training on paper is then a list of headings. No style sheet
+	 * opens one in every browser, so the sections are opened when the print
+	 * dialog comes up and closed again afterwards, each as it was. The
+	 * navigation and the table of contents are <details> too, but they are not
+	 * printed (see the print rules in frontend.css) and are left alone.
+	 *
+	 * @return {void}
+	 */
+	function wirePrint() {
+		let opened = [];
+
+		window.addEventListener( 'beforeprint', () => {
+			opened = Array.from(
+				document.querySelectorAll(
+					'.wp-block-post-content details:not([open]), .entry-content details:not([open])'
+				)
+			);
+			opened.forEach( ( section ) => {
+				section.open = true;
+			} );
+		} );
+
+		window.addEventListener( 'afterprint', () => {
+			opened.forEach( ( section ) => {
+				section.open = false;
+			} );
+			opened = [];
+		} );
+	}
+
 	/* ---------- Init ---------- */
 
 	document.addEventListener( 'DOMContentLoaded', () => {
@@ -1560,5 +1646,6 @@
 			.forEach( wirePageSearch );
 		wireFeedback();
 		wireReviewConfirm();
+		wirePrint();
 	} );
 } )();

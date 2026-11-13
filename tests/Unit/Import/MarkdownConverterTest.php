@@ -84,4 +84,19 @@ final class MarkdownConverterTest extends TestCase {
 
 		$this->assertSame( strlen( $before ), MarkdownConverter::transport_marker_position( $markdown ) );
 	}
+
+	/**
+	 * Finds the English heading as well, and not a heading that only starts
+	 * the same way.
+	 *
+	 * @return void
+	 */
+	public function test_finds_english_marker(): void {
+		$body = "# Title\n\nText.\n\n";
+
+		$this->assertSame( strlen( $body ), MarkdownConverter::transport_marker_position( $body . "## Transport metadata\n* Order: 1\n" ) );
+		$this->assertSame( strlen( $body ), MarkdownConverter::transport_marker_position( $body . "## transport-metadata\n* Order: 1\n" ) );
+		$this->assertNull( MarkdownConverter::transport_marker_position( $body . "## Transport of goods\n\nText.\n" ) );
+		$this->assertNull( MarkdownConverter::transport_marker_position( $body . "## Transport metadatabase\n" ) );
+	}
 }

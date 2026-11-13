@@ -106,7 +106,7 @@ final class StaticExportHardeningTest extends WP_UnitTestCase {
 			array(
 				'post_type'    => 'wp_template',
 				'post_status'  => 'publish',
-				'post_name'    => 'single-handbook',
+				'post_name'    => 'single-living_handbook_page',
 				'post_title'   => 'Handbook page',
 				'post_content' => $content,
 			)

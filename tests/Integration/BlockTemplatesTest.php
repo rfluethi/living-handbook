@@ -29,12 +29,12 @@ final class BlockTemplatesTest extends WP_UnitTestCase {
 	/**
 	 * The template of the handbook entry page.
 	 */
-	private const ENTRY = 'living-handbook//taxonomy-handbook_set';
+	private const ENTRY = 'living-handbook//taxonomy-living_handbook_set';
 
 	/**
 	 * The template of a single handbook page.
 	 */
-	private const SINGLE = 'living-handbook//single-handbook';
+	private const SINGLE = 'living-handbook//single-living_handbook_page';
 
 	/**
 	 * Read a registered template's block markup.
@@ -79,7 +79,7 @@ final class BlockTemplatesTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_both_templates_are_registered(): void {
-		$this->assertSame( 'taxonomy-handbook_set', 'taxonomy-' . Handbooks::TAXONOMY );
+		$this->assertSame( 'taxonomy-living_handbook_set', 'taxonomy-' . Handbooks::TAXONOMY );
 
 		$registry = WP_Block_Templates_Registry::get_instance();
 		$this->assertTrue( $registry->is_registered( self::ENTRY ) );

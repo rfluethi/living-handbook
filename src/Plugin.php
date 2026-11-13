@@ -19,6 +19,7 @@ use LivingHandbook\Abilities\Abilities;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Admin\Maintenance;
 use LivingHandbook\Admin\MoveToHandbook;
+use LivingHandbook\Admin\ParentNotice;
 use LivingHandbook\Blocks\Blocks;
 use LivingHandbook\Blocks\MermaidBlock;
 use LivingHandbook\Blocks\Patterns;
@@ -31,12 +32,15 @@ use LivingHandbook\Files\ProtectCommand;
 use LivingHandbook\Files\ProtectedFiles;
 use LivingHandbook\Files\ProtectionAdmin;
 use LivingHandbook\Files\ServerRules;
+use LivingHandbook\Frontend\Breadcrumbs;
 use LivingHandbook\Frontend\Filters;
 use LivingHandbook\Frontend\FrontendRenderer;
 use LivingHandbook\Frontend\Headings;
 use LivingHandbook\Frontend\ReviewConfirm;
+use LivingHandbook\Frontend\Sitemap;
 use LivingHandbook\Frontend\Templates;
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\SyncSchedule;
 use LivingHandbook\Handbook\HandbookAdmin;
 use LivingHandbook\Handbook\HandbookVersion;
 use LivingHandbook\Handbook\Handbooks;
@@ -47,12 +51,17 @@ use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Privacy\Privacy;
 use LivingHandbook\Search\SearchLog;
+use LivingHandbook\Setup\NameMigration;
 use LivingHandbook\Setup\Onboarding;
 use LivingHandbook\Setup\Seeder;
 use LivingHandbook\Setup\Settings;
+use LivingHandbook\Setup\SiteHealth;
+use LivingHandbook\Support\LegacyArgs;
 use LivingHandbook\Support\Lock;
 use LivingHandbook\Taxonomy\Taxonomies;
 use LivingHandbook\Training\LessonPicker;
+use LivingHandbook\Training\Progress;
+use LivingHandbook\Training\ReadingTime;
 use LivingHandbook\Training\Training;
 
 /**
@@ -105,9 +114,13 @@ final class Plugin {
 	 * @return void
 	 */
 	public function boot(): void {
+		// First, so every module after it reads the current parameter names.
+		( new LegacyArgs() )->register();
 		( new Handbook() )->register();
 		( new Training() )->register();
 		( new LessonPicker() )->register();
+		( new ReadingTime() )->register();
+		( new Progress() )->register();
 		( new Taxonomies() )->register();
 		( new Handbooks() )->register();
 		( new HandbookAdmin() )->register();
@@ -117,11 +130,14 @@ final class Plugin {
 		( new Feedback() )->register();
 		( new FrontendRenderer() )->register();
 		( new Templates() )->register();
+		( new Breadcrumbs() )->register();
+		( new Sitemap() )->register();
 		( new Headings() )->register();
 		( new Filters() )->register();
 		( new ReviewConfirm() )->register();
 		( new Maintenance() )->register();
 		( new MoveToHandbook() )->register();
+		( new ParentNotice() )->register();
 		( new MarkdownImportPage() )->register();
 		( new HandbookExport() )->register();
 		( new StaticSite() )->register();
@@ -134,6 +150,7 @@ final class Plugin {
 		( new Patterns() )->register();
 		( new SourceNoteBlock() )->register();
 		( new Onboarding() )->register();
+		( new SiteHealth() )->register();
 		( new Privacy() )->register();
 		( new SearchLog() )->register();
 		( new ProtectedFiles() )->register();
@@ -190,10 +207,11 @@ final class Plugin {
 			return;
 		}
 
-		self::rename_meta_keys();
+		// Names first: everything after this reads the current ones.
+		NameMigration::run();
 		self::store_default_options();
 
-		GitSync::reschedule();
+		SyncSchedule::reschedule();
 
 		// 0.77.0: the count of failed searches has its own table and a daily
 		// cleanup. dbDelta() leaves a table of the right shape alone, so running
@@ -240,68 +258,8 @@ final class Plugin {
 		add_option( Training::OPTION_ENABLED, '0', '', true );
 		add_option( Settings::OPTION_PUBLIC_FEEDBACK, '0', '', true );
 		// Read only when a search finds nothing, so not autoloaded. On by
-		// default (E-0078).
+		// default.
 		add_option( SearchLog::OPTION_ENABLED, '1', '', false );
-	}
-
-	/**
-	 * Bring the meta keys of an older installation to their current names.
-	 *
-	 * The plugin writes two kinds of custom field: the editorial ones a person
-	 * fills in, under living_handbook_, and the bookkeeping it keeps about a
-	 * page, under the protected _lh_. Three keys were on neither side of that
-	 * line, and the two source keys were the expensive kind of wrong: without an
-	 * underscore they sit in the Custom Fields box of every handbook page, where
-	 * switching the source from GitHub to WordPress silently stops the sync, and
-	 * the other way round hands a hand-written page to the next one.
-	 *
-	 * The renames run in order, so an installation from before 0.16.0 arrives at
-	 * the current name in two steps. Each one is idempotent: once a key is
-	 * renamed, no row carries the old name.
-	 *
-	 * @return void
-	 */
-	private static function rename_meta_keys(): void {
-		global $wpdb;
-
-		$renames = array(
-			// 0.16.0: the feedback counters left the Custom Fields box.
-			'living_handbook_feedback_yes'     => '_living_handbook_feedback_yes',
-			'living_handbook_feedback_no'      => '_living_handbook_feedback_no',
-			'living_handbook_feedback_voters'  => '_living_handbook_feedback_voters',
-			// 0.56.0: one protected prefix, _lh_, instead of two.
-			'_living_handbook_feedback_yes'    => '_lh_feedback_yes',
-			'_living_handbook_feedback_no'     => '_lh_feedback_no',
-			'_living_handbook_feedback_voters' => '_lh_feedback_voters',
-			// 0.56.0: the source of a page is bookkeeping, not an editorial field.
-			'living_handbook_source'           => '_lh_source',
-			'living_handbook_markdown_source'  => '_lh_source_url',
-		);
-
-		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- One-time migration renaming meta keys, not a repeated runtime query.
-		$touched = array();
-		foreach ( $renames as $old_key => $new_key ) {
-			// Which pages are affected, before the rename makes them unfindable.
-			$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time migration; no API renames a meta key.
-				$wpdb->prepare( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s", $old_key )
-			);
-			if ( ! $ids ) {
-				continue;
-			}
-			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One statement per key instead of one per row; the cache is cleared below.
-				$wpdb->postmeta,
-				array( 'meta_key' => $new_key ),
-				array( 'meta_key' => $old_key )
-			);
-			$touched = array_merge( $touched, array_map( 'intval', $ids ) );
-		}
-		// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-
-		// The rows were changed underneath WordPress, so a persistent object cache
-		// would keep answering with the old keys.
-		if ( $touched ) {
-			wp_cache_delete_multiple( array_values( array_unique( $touched ) ), 'post_meta' );
-		}
 	}
 
 	/**
@@ -312,10 +270,10 @@ final class Plugin {
 	 * A network activation is refused. WordPress runs this callback once, on
 	 * the main site, and then marks the plugin active on every site of the
 	 * network: none of the others gets its terms, its overview page, its
-	 * schedule or its rewrite rules, and the uninstall cleans only the site it
-	 * runs on. The readme says multisite is not supported; this is where that
-	 * stops being a sentence and becomes a guard. Activating per site still
-	 * works, each site runs its own activation then.
+	 * schedule or its rewrite rules. The readme says a network is supported per
+	 * site, not network-wide (since 0.82.0); this is where that stops being a
+	 * sentence and becomes a guard. Activating per site runs the activation of
+	 * each site, and the uninstall cleans every site the plugin was set up on.
 	 *
 	 * @param bool $network_wide Whether the plugin is being activated for the whole network.
 	 * @return void
@@ -344,7 +302,7 @@ final class Plugin {
 		Seeder::seed();
 		Onboarding::activate();
 		self::store_default_options();
-		GitSync::schedule();
+		SyncSchedule::schedule();
 		SearchLog::install();
 		SearchLog::schedule();
 		ServerRules::ensure();
@@ -369,7 +327,7 @@ final class Plugin {
 	 * @return void
 	 */
 	public static function deactivate(): void {
-		GitSync::unschedule();
+		SyncSchedule::unschedule();
 		SearchLog::unschedule();
 		ProtectedFiles::unschedule();
 		delete_option( 'rewrite_rules' );

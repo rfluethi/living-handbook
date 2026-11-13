@@ -13,7 +13,9 @@ namespace LivingHandbook\Setup;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Files\ProtectionAdmin;
 use LivingHandbook\Frontend\Appearance;
+use LivingHandbook\Frontend\Sitemap;
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\SyncSchedule;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Search\SearchLog;
 use LivingHandbook\Taxonomy\Taxonomies;
@@ -159,8 +161,8 @@ final class Settings {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		// Re-apply the cron schedule whenever the frequency option changes or is
 		// first written.
-		add_action( 'update_option_' . GitSync::OPTION_SCHEDULE, array( $this, 'reschedule' ) );
-		add_action( 'add_option_' . GitSync::OPTION_SCHEDULE, array( $this, 'reschedule' ) );
+		add_action( 'update_option_' . SyncSchedule::OPTION_SCHEDULE, array( $this, 'reschedule' ) );
+		add_action( 'add_option_' . SyncSchedule::OPTION_SCHEDULE, array( $this, 'reschedule' ) );
 	}
 
 	/**
@@ -217,7 +219,7 @@ final class Settings {
 			self::COLOR_PICKER_HANDLE,
 			// Every entry passed sanitize_hex_color(), and wp_json_encode() escapes
 			// the result for a script context.
-			'jQuery(function($){$(".living-handbook-color").wpColorPicker({palettes:' . wp_json_encode( array_values( $palette ) ) . '});});'
+			'jQuery(function($){$(".living-handbook-color").wpColorPicker({palettes:' . wp_json_encode( $palette ) . '});});'
 		);
 	}
 
@@ -258,7 +260,7 @@ final class Settings {
 	public function register_settings(): void {
 		register_setting(
 			self::group( 'sync' ),
-			GitSync::OPTION_SCHEDULE,
+			SyncSchedule::OPTION_SCHEDULE,
 			array(
 				'type'              => 'string',
 				'sanitize_callback' => array( $this, 'sanitize_schedule' ),
@@ -329,6 +331,15 @@ final class Settings {
 			)
 		);
 		register_setting(
+			self::group( 'access' ),
+			Sitemap::OPTION_ENABLED,
+			array(
+				'type'              => 'integer',
+				'sanitize_callback' => array( Sitemap::class, 'sanitize_enabled' ),
+				'default'           => 0,
+			)
+		);
+		register_setting(
 			self::group( 'appearance' ),
 			Appearance::OPTION_COLORS,
 			array(
@@ -349,12 +360,12 @@ final class Settings {
 
 		add_settings_section( 'living_handbook_sync_section', '', '__return_null', self::tab_page( 'sync' ) );
 		add_settings_field(
-			GitSync::OPTION_SCHEDULE,
+			SyncSchedule::OPTION_SCHEDULE,
 			__( 'Automatic sync', 'living-handbook' ),
 			array( $this, 'render_schedule_field' ),
 			self::tab_page( 'sync' ),
 			'living_handbook_sync_section',
-			array( 'label_for' => GitSync::OPTION_SCHEDULE )
+			array( 'label_for' => SyncSchedule::OPTION_SCHEDULE )
 		);
 
 		add_settings_section( 'living_handbook_appearance_section', '', array( $this, 'render_appearance_intro' ), self::tab_page( 'appearance' ) );
@@ -434,6 +445,13 @@ final class Settings {
 			self::tab_page( 'access' ),
 			'living_handbook_access_section',
 			array( 'label_for' => self::OPTION_DENIED_PAGE )
+		);
+		add_settings_field(
+			Sitemap::OPTION_ENABLED,
+			__( 'Search engines', 'living-handbook' ),
+			array( $this, 'render_sitemap_field' ),
+			self::tab_page( 'access' ),
+			'living_handbook_access_section'
 		);
 		add_settings_field(
 			'living_handbook_protected_files',
@@ -559,7 +577,7 @@ final class Settings {
 	 */
 	public function sanitize_schedule( $value ): string {
 		$value   = is_string( $value ) ? $value : '';
-		$choices = array_keys( GitSync::schedule_choices() );
+		$choices = array_keys( SyncSchedule::schedule_choices() );
 		return in_array( $value, $choices, true ) ? $value : 'weekly';
 	}
 
@@ -739,7 +757,7 @@ final class Settings {
 			$count = is_wp_error( $count ) ? 0 : (int) $count;
 
 			printf(
-				'<p style="margin:0 0 0.75rem;"><label><input type="checkbox" name="%1$s[%2$s]" value="1"%3$s> <strong>%4$s</strong> <span class="description">%5$s</span></label><br><span class="description" style="margin-inline-start:1.7rem;display:inline-block;">%6$s</span></p>',
+				'<p style="margin:0 0 0.75rem;"><label><input type="checkbox" name="%1$s[%2$s]" value="1"%3$s> <strong>%4$s</strong> <span class="description">%5$s</span></label><br><span class="description" style="display:block;box-sizing:border-box;max-width:100%%;padding-inline-start:1.7rem;">%6$s</span></p>',
 				esc_attr( Taxonomies::OPTION_ENABLED ),
 				esc_attr( $taxonomy ),
 				checked( in_array( $taxonomy, $enabled, true ), true, false ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- checked() returns a safe attribute string.
@@ -787,6 +805,19 @@ final class Settings {
 	}
 
 	/**
+	 * Renders the switch for public handbooks in the XML sitemap.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @return void
+	 */
+	public function render_sitemap_field(): void {
+		$on = Sitemap::enabled();
+		echo '<label><input type="checkbox" name="' . esc_attr( Sitemap::OPTION_ENABLED ) . '" value="1" ' . checked( $on, true, false ) . '> ' . esc_html__( 'List public handbooks in the XML sitemap', 'living-handbook' ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- checked() returns a safe attribute string; the surrounding text is escaped.
+		echo '<p class="description">' . esc_html__( 'Off by default. When on, wp-sitemap.xml lists the pages, learning paths and entry pages of handbooks whose access is set to "Public", so search engines find them. Handbooks for members or for selected people stay out. An SEO plugin with its own sitemap follows its own settings.', 'living-handbook' ) . '</p>';
+	}
+
+	/**
 	 * Renders the switch for counting failed searches.
 	 *
 	 * A cleared checkbox sends nothing; options.php then stores what the
@@ -813,7 +844,7 @@ final class Settings {
 	 * @return void
 	 */
 	public function reschedule(): void {
-		GitSync::reschedule();
+		SyncSchedule::reschedule();
 	}
 
 	/**
@@ -822,9 +853,9 @@ final class Settings {
 	 * @return void
 	 */
 	public function render_schedule_field(): void {
-		$current = (string) get_option( GitSync::OPTION_SCHEDULE, 'weekly' );
-		echo '<select id="' . esc_attr( GitSync::OPTION_SCHEDULE ) . '" name="' . esc_attr( GitSync::OPTION_SCHEDULE ) . '">';
-		foreach ( GitSync::schedule_choices() as $key => $label ) {
+		$current = (string) get_option( SyncSchedule::OPTION_SCHEDULE, 'weekly' );
+		echo '<select id="' . esc_attr( SyncSchedule::OPTION_SCHEDULE ) . '" name="' . esc_attr( SyncSchedule::OPTION_SCHEDULE ) . '">';
+		foreach ( SyncSchedule::schedule_choices() as $key => $label ) {
 			printf(
 				'<option value="%1$s" %2$s>%3$s</option>',
 				esc_attr( $key ),
@@ -835,7 +866,7 @@ final class Settings {
 		echo '</select>';
 		echo '<p class="description">' . esc_html__( 'How often WordPress pulls GitHub pages in the background, in batches. GitHub pages are always synced when saved and via Sync now, regardless of this setting. The background sync runs on WordPress cron, which fires on site visits.', 'living-handbook' ) . '</p>';
 
-		$next = GitSync::next_scheduled();
+		$next = SyncSchedule::next_scheduled();
 		if ( $next > 0 ) {
 			echo '<p class="description">' . esc_html(
 				sprintf(

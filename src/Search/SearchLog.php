@@ -23,8 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * A handbook's search only ever tells the reader what it found. What it did
  * not find is the more useful half for the editors: a word people look for and
- * no page answers. This class keeps that half, under four rules (decision
- * E-0078):
+ * no page answers. This class keeps that half, under four rules:
+ *
  *
  * - What is stored is a count per search term, handbook, calendar week and
  *   source ("site" for the handbook's own search, "ai" for the search ability).
@@ -108,7 +108,7 @@ final class SearchLog {
 
 	/**
 	 * Puts the table on the list WordPress drops with a deleted site of a
-	 * network (E-0085). The name comes from the site's own prefix rather than
+	 * network. The name comes from the site's own prefix rather than
 	 * the current one: WordPress switches to the site before it asks, but a
 	 * caller of the filter need not.
 	 *
@@ -152,7 +152,7 @@ final class SearchLog {
 	/**
 	 * Whether failed searches are counted on this site.
 	 *
-	 * A missing option means on: the switch is on by default (E-0078), and
+	 * A missing option means on: the switch is on by default, and
 	 * Plugin::store_default_options() writes it on activation and update.
 	 *
 	 * @return bool
@@ -213,7 +213,10 @@ final class SearchLog {
 		global $wpdb;
 
 		$table = self::table();
-		$wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the plugin's own table, removed on uninstall.
+		// The table name goes in as an identifier (%i, WordPress 6.2), like in
+		// every other statement of this class, so no query is built by putting a
+		// variable into the string.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- the plugin's own table, removed on uninstall.
 	}
 
 	/**
@@ -248,6 +251,8 @@ final class SearchLog {
 		 * The value is held between 7 and 365. Counting is per calendar week, and
 		 * a week is deleted once its first day is older than this, so a search is
 		 * never kept longer than this many days.
+		 *
+		 * @since 0.77.0
 		 *
 		 * @param int $days Days to keep. Default 90.
 		 */
@@ -320,13 +325,13 @@ final class SearchLog {
 		$table = self::table();
 		$week  = self::week_of( $now > 0 ? $now : time() );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the plugin's own counting table; no WordPress API reads or writes it, and a cached count would be a wrong count.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own counting table; no WordPress API reads or writes it, and a cached count would be a wrong count.
 		$known = null !== $wpdb->get_var(
-			$wpdb->prepare( "SELECT hits FROM {$table} WHERE week = %s AND term_id = %d AND source = %s AND term = %s", $week, $term_id, $source, $term )
+			$wpdb->prepare( 'SELECT hits FROM %i WHERE week = %s AND term_id = %d AND source = %s AND term = %s', $table, $week, $term_id, $source, $term )
 		);
 		if ( ! $known ) {
 			$distinct = (int) $wpdb->get_var(
-				$wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE week = %s AND term_id = %d", $week, $term_id )
+				$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE week = %s AND term_id = %d', $table, $week, $term_id )
 			);
 			if ( $distinct >= self::MAX_TERMS ) {
 				return false;
@@ -337,7 +342,8 @@ final class SearchLog {
 		// lose a count, which a read followed by a write would.
 		$done = $wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table} (week, term_id, source, term, hits) VALUES (%s, %d, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1",
+				'INSERT INTO %i (week, term_id, source, term, hits) VALUES (%s, %d, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1',
+				$table,
 				$week,
 				$term_id,
 				$source,
@@ -362,7 +368,7 @@ final class SearchLog {
 		$cutoff = ( new DateTimeImmutable( '@' . ( $now - self::retention_days() * DAY_IN_SECONDS ) ) )->setTimezone( wp_timezone() )->format( 'Y-m-d' );
 		$table  = self::table();
 
-		$deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE week < %s", $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the plugin's own counting table.
+		$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE week < %s', $table, $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own counting table.
 
 		return is_int( $deleted ) ? $deleted : 0;
 	}
@@ -374,7 +380,8 @@ final class SearchLog {
 	 * finds nothing arrives as "mül", "müll", "mülle", "müller". A term that is
 	 * the beginning of another term of the same handbook, source and week is
 	 * therefore left out; the longer term carries the count. A real short word
-	 * that happens to begin a longer one is lost with it, a price E-0078 names.
+	 * that happens to begin a longer one is lost with it, a price accepted
+	 * with the rest of these rules.
 	 *
 	 * @param array<int, int> $term_ids Handbooks to read. The caller has checked access.
 	 * @param int             $days     How many days back, at most the retention period.
@@ -395,16 +402,18 @@ final class SearchLog {
 		$days  = max( 1, min( self::retention_days(), $days ) );
 		$since = self::week_of( $now - ( $days - 1 ) * DAY_IN_SECONDS );
 		$table = self::table();
-		$in    = implode( ',', $term_ids );
 
-		$sql  = "SELECT week, term_id, source, term, hits FROM {$table} WHERE term_id IN ({$in}) AND week >= %s";
-		$args = array( $since );
+		// One placeholder per handbook, so the ids are prepared like everything
+		// else instead of being joined into the statement.
+		$in   = implode( ',', array_fill( 0, count( $term_ids ), '%d' ) );
+		$sql  = "SELECT week, term_id, source, term, hits FROM %i WHERE term_id IN ({$in}) AND week >= %s";
+		$args = array_merge( array( $table ), array_map( 'intval', $term_ids ), array( $since ) );
 		if ( '' !== $source ) {
 			$sql   .= ' AND source = %s';
 			$args[] = $source;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own counting table; the ids are integers, the rest is prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the plugin's own counting table; the statement holds placeholders only, their number follows the number of handbooks.
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A );
 		if ( ! is_array( $rows ) ) {
 			return array();

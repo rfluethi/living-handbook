@@ -175,6 +175,9 @@ const sandbox = {
 		return Promise.resolve( respond( 200, { html: '<p>filtered</p>' } ) );
 	}
 };
+// The window takes the print listeners; these tests do not print.
+sandbox.addEventListener = () => {};
+sandbox.removeEventListener = () => {};
 sandbox.window = sandbox;
 
 vm.runInNewContext( fs.readFileSync( process.argv[ 2 ], 'utf8' ), sandbox );

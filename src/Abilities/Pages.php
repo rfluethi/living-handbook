@@ -32,11 +32,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * a published handbook page, has no password, may be read by the person
  * (AccessController::can_view_post(), the rule every other way into a handbook
  * uses) and is not marked with living_handbook_ai_exclude. Because the rule
- * sits here, no single ability can forget a part of it (Konzept 04, E-0056).
+ * sits here, no single ability can forget a part of it.
  *
  * Every page in an answer is described by reference(): its address and its
  * review status travel with it, so a model can link its source and say how
- * current it is (Konzept 04, precaution 3).
+ * current it is.
  */
 final class Pages {
 

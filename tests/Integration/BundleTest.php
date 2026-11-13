@@ -47,7 +47,7 @@ final class BundleTest extends WP_UnitTestCase {
 	private function make_handbook( string $name ): int {
 		$term_id = self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => $name,
 			)
 		);
@@ -66,14 +66,14 @@ final class BundleTest extends WP_UnitTestCase {
 	private function make_page( int $term_id, string $title, int $parent = 0 ): int {
 		$post_id = self::factory()->post->create(
 			array(
-				'post_type'    => 'handbook',
+				'post_type'    => 'living_handbook_page',
 				'post_status'  => 'publish',
 				'post_title'   => $title,
 				'post_parent'  => $parent,
 				'post_content' => '<!-- wp:paragraph --><p>Body of ' . $title . '</p><!-- /wp:paragraph -->',
 			)
 		);
-		wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+		wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 		return (int) $post_id;
 	}
 
@@ -85,7 +85,7 @@ final class BundleTest extends WP_UnitTestCase {
 	 * @return array<string, mixed>
 	 */
 	private function export( int $term_id, int $root = 0 ): array {
-		$term = get_term( $term_id, 'handbook_set' );
+		$term = get_term( $term_id, 'living_handbook_set' );
 		$this->assertInstanceOf( WP_Term::class, $term );
 		$media = array();
 		return ( new HandbookExport() )->build_manifest( $term, $media, $root );
@@ -122,14 +122,14 @@ final class BundleTest extends WP_UnitTestCase {
 			'intval',
 			get_posts(
 				array(
-					'post_type'      => 'handbook',
+					'post_type'      => 'living_handbook_page',
 					'post_status'    => 'any',
 					'posts_per_page' => -1,
 					'fields'         => 'ids',
 					'no_found_rows'  => true,
 					'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 						array(
-							'taxonomy' => 'handbook_set',
+							'taxonomy' => 'living_handbook_set',
 							'field'    => 'term_id',
 							'terms'    => $term_id,
 						),
@@ -292,9 +292,9 @@ final class BundleTest extends WP_UnitTestCase {
 		$handbook = $this->make_handbook( 'Source' );
 		$page     = $this->make_page( $handbook, 'Tagged page' );
 
-		$created = wp_insert_term( 'Guide', 'handbook_type', array( 'slug' => 'guide' ) );
+		$created = wp_insert_term( 'Guide', 'living_handbook_type', array( 'slug' => 'guide' ) );
 		$this->assertIsArray( $created );
-		wp_set_object_terms( $page, array( (int) $created['term_id'] ), 'handbook_type' );
+		wp_set_object_terms( $page, array( (int) $created['term_id'] ), 'living_handbook_type' );
 
 		$manifest = $this->export( $handbook );
 		$target   = $this->make_handbook( 'Target' );
@@ -303,7 +303,7 @@ final class BundleTest extends WP_UnitTestCase {
 		$ids = $this->pages_in( $target );
 		$this->assertCount( 1, $ids, 'report: ' . (string) wp_json_encode( $report ) );
 
-		$terms = wp_get_object_terms( $ids[0], 'handbook_type', array( 'fields' => 'slugs' ) );
+		$terms = wp_get_object_terms( $ids[0], 'living_handbook_type', array( 'fields' => 'slugs' ) );
 		$this->assertIsArray( $terms );
 		$this->assertContains( 'guide', $terms );
 	}

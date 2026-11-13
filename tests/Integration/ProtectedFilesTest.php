@@ -1,6 +1,6 @@
 <?php
 /**
- * File protection: where the files of handbook pages lie (E-0076).
+ * File protection: where the files of handbook pages lie.
  *
  * @package LivingHandbook
  */

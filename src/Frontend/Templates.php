@@ -144,10 +144,18 @@ final class Templates {
 		// ever rendered them, so a page with comments open showed nothing and the
 		// setting looked broken. It renders nothing on a page whose comments are
 		// closed, which is the default, so nothing appears until a site opens them.
-		$center = '<!-- wp:living-handbook/path-nav /-->'
+		$center = self::breadcrumbs()
+			. '<!-- wp:living-handbook/path-nav /-->'
 			. '<!-- wp:post-title {"level":1} /-->'
 			. '<!-- wp:living-handbook/toc {"variant":"mobile"} /-->'
 			. '<!-- wp:post-content /-->'
+			// The way on to the next lesson, where the lesson ends. The bar above
+			// the title alone meant scrolling back up after every page of a path.
+			. '<!-- wp:living-handbook/path-nav {"position":"bottom"} /-->'
+			// Outside a learning path: the page before and the page after, in the
+			// order of the navigation. Renders nothing on a lesson, where the bar
+			// above already says what comes next.
+			. '<!-- wp:living-handbook/page-nav /-->'
 			. '<!-- wp:living-handbook/feedback /-->'
 			. '<!-- wp:separator {"className":"living-handbook-divider"} --><hr class="wp-block-separator has-alpha-channel-opacity living-handbook-divider"/><!-- /wp:separator -->'
 			. '<!-- wp:living-handbook/git-source-note /-->'
@@ -197,7 +205,8 @@ final class Templates {
 	 * @return string
 	 */
 	private static function training_content(): string {
-		$center = '<!-- wp:post-title {"level":1} /-->'
+		$center = self::breadcrumbs()
+			. '<!-- wp:post-title {"level":1} /-->'
 			. '<!-- wp:post-content /-->'
 			. '<!-- wp:living-handbook/lessons /-->';
 
@@ -211,5 +220,21 @@ final class Templates {
 			. '</div><!-- /wp:columns -->';
 
 		return self::wrap( $columns );
+	}
+
+	/**
+	 * The core Breadcrumbs block above the title, where WordPress has it (7.0
+	 * and later). On 6.8 and 6.9 the template goes without: an unknown block
+	 * renders nothing on the page but stands in the site editor as an error.
+	 * Breadcrumbs adds the overview and the handbook to its trail.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @return string
+	 */
+	private static function breadcrumbs(): string {
+		return Breadcrumbs::available()
+			? '<!-- wp:breadcrumbs {"className":"living-handbook-breadcrumbs"} /-->'
+			: '';
 	}
 }

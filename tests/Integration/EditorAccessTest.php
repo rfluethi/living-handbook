@@ -269,7 +269,7 @@ final class EditorAccessTest extends WP_UnitTestCase {
 
 	/**
 	 * An editor does not read a handbook kept to administrators, on neither
-	 * level. Decided on 2026-10-27 (E-0075), replacing E-0070.
+	 * level. Since 0.76.0.
 	 *
 	 * @return void
 	 */

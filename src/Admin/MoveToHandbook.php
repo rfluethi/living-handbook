@@ -43,7 +43,7 @@ final class MoveToHandbook {
 	 * The path a page had before it was moved, relative to the site root and
 	 * without the leading and trailing slash, for example "about/team".
 	 */
-	public const META_MOVED_FROM = '_lh_moved_from';
+	public const META_MOVED_FROM = '_living_handbook_moved_from';
 
 	/**
 	 * The bulk action. One entry, not one per handbook: the handbook is chosen in
@@ -51,33 +51,33 @@ final class MoveToHandbook {
 	 * selected. A list of handbooks inside the bulk dropdown reads as a list of
 	 * unrelated actions and grows with every handbook a site adds.
 	 */
-	private const ACTION = 'lh_move_to_handbook';
+	private const ACTION = 'living_handbook_move_to_handbook';
 
 	/**
 	 * Name of the field carrying the chosen handbook.
 	 */
-	private const FIELD = 'lh_handbook';
+	private const FIELD = 'living_handbook_move_target';
 
 	/**
 	 * Query argument carrying the result back to the list screen.
 	 */
-	private const RESULT_ARG = 'lh_moved';
+	private const RESULT_ARG = 'living_handbook_moved';
 
 	/**
 	 * Query argument carrying the number of pages left alone.
 	 */
-	private const SKIPPED_ARG = 'lh_skipped';
+	private const SKIPPED_ARG = 'living_handbook_skipped';
 
 	/**
 	 * Query argument saying that no handbook was chosen.
 	 */
-	private const NO_HANDBOOK_ARG = 'lh_no_handbook';
+	private const NO_HANDBOOK_ARG = 'living_handbook_no_handbook_notice';
 
 	/**
 	 * Query argument saying that the chosen handbook may not be used by this
 	 * user (AccessController::may_use_handbook()).
 	 */
-	private const REFUSED_ARG = 'lh_handbook_refused';
+	private const REFUSED_ARG = 'living_handbook_move_refused';
 
 	/**
 	 * Set once a page has been moved, so a site that never used this feature

@@ -1,6 +1,6 @@
 <?php
 /**
- * The review button of the page footer, in the browser (E-0079).
+ * The review button of the page footer, in the browser.
  *
  * @package LivingHandbook
  */

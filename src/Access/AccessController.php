@@ -75,6 +75,24 @@ final class AccessController {
 	private static bool $listing_terms = false;
 
 	/**
+	 * How many core blocks that list terms are being rendered right now, one
+	 * inside the other. See TERM_LIST_BLOCKS.
+	 *
+	 * @var int
+	 */
+	private static int $term_list_depth = 0;
+
+	/**
+	 * The core blocks that print a list of terms of a taxonomy the site picks.
+	 *
+	 * While one of them renders, the handbooks the reader may not view are
+	 * left out of every term query (hide_handbooks_in_term_blocks()).
+	 *
+	 * @since 0.83.0
+	 */
+	private const TERM_LIST_BLOCKS = array( 'core/categories', 'core/tag-cloud', 'core/terms-query', 'core/term-template' );
+
+	/**
 	 * Per-request memo of term visibility decisions, keyed "term_id:user_id".
 	 *
 	 * A result set of one handbook shares one term, so the same decision is
@@ -121,7 +139,7 @@ final class AccessController {
 	 *
 	 * Administrators, by the manage_options capability. Up to 0.75.1 it was
 	 * everybody who may edit other people's posts, the editor role among them,
-	 * and a handbook could not be kept from the editors. Since 0.76.0 (E-0075)
+	 * and a handbook could not be kept from the editors. Since 0.76.0
 	 * an editor reads what a handbook grants them like everybody else. A site
 	 * with roles of its own can name another capability.
 	 *
@@ -136,6 +154,8 @@ final class AccessController {
 		/**
 		 * Filters the capability that reads every handbook regardless of its
 		 * visibility settings.
+		 *
+		 * @since 0.76.0
 		 *
 		 * @param string $capability Capability. Default 'manage_options'.
 		 */
@@ -333,7 +353,7 @@ final class AccessController {
 	 * page: an editor who may not read a handbook kept to administrators would
 	 * open its pages in the editor, and change its visibility in the handbook
 	 * settings (manage_categories, which every editor has). One's own pages stay
-	 * editable wherever they are (E-0069), and the files of a page follow it.
+	 * editable wherever they are, and the files of a page follow it.
 	 * map_meta_cap is asked everywhere, not only in wp-admin, so this also holds
 	 * for the block editor's REST requests and for may_edit().
 	 *
@@ -416,7 +436,7 @@ final class AccessController {
 		}
 
 		if ( array() !== $hidden ) {
-			$args['exclude'] = array_merge( wp_parse_id_list( $args['exclude'] ?? array() ), $hidden );
+			$args['exclude'] = array_merge( wp_parse_id_list( $args['exclude'] ?? array() ), $hidden ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An argument of get_terms(), not of a post query: the handbooks this user may not read.
 		}
 		return $args;
 	}
@@ -474,6 +494,28 @@ final class AccessController {
 		// staying untouched.
 		add_filter( 'oembed_request_post_id', array( $this, 'guard_oembed_request' ), 10, 2 );
 		add_filter( 'oembed_response_data', array( $this, 'guard_oembed_data' ), 10, 2 );
+
+		// The core Breadcrumbs block (WordPress 7.0) is a read channel of its
+		// own as well. It walks get_post_ancestors() and get_ancestors() and
+		// prints title and address of each one, without a query this class
+		// could filter. A public page below a page of a restricted handbook,
+		// or a public handbook below a restricted one, showed a guest the name
+		// of what they may not read. The block is not part of the plugin's
+		// templates, but a site can put it into any of them.
+		add_filter( 'block_core_breadcrumbs_items', array( $this, 'guard_breadcrumbs' ) );
+
+		// Three more core blocks list the terms of a taxonomy of the site's
+		// choosing: Categories, Tag Cloud and, since WordPress 6.9, Terms Query
+		// with its Term Template. Pointed at the handbooks they printed the name,
+		// the address and the number of pages of every handbook, also of those
+		// the reader may not view. The plugin's own lists (overview, menu) and the
+		// REST route never did. The handbooks cannot be taken out of every term
+		// query: the plugin's own lookups, the scheduled sync and the import among
+		// them, ask for a handbook by name as a guest and have to find it. So the
+		// rule holds exactly while one of these blocks renders.
+		add_filter( 'render_block_data', array( $this, 'enter_term_list_block' ), 10, 3 );
+		add_filter( 'render_block', array( $this, 'leave_term_list_block' ), 10, 2 );
+		add_action( 'pre_get_terms', array( $this, 'hide_handbooks_in_term_blocks' ) );
 
 		// Comments are a separate read channel that the post query does not
 		// cover: gate the comment queries, the comment feeds, and single comment
@@ -739,12 +781,16 @@ final class AccessController {
 		/**
 		 * Filters the heading of the built-in no-access page.
 		 *
+		 * @since 0.54.0
+		 *
 		 * @param string $title Heading.
 		 */
 		$title = (string) apply_filters( 'living_handbook_access_denied_title', $title );
 
 		/**
 		 * Filters the message of the built-in no-access page.
+		 *
+		 * @since 0.54.0
 		 *
 		 * @param string  $message Message shown to the signed-in visitor.
 		 * @param WP_User $user    The signed-in user.
@@ -1126,6 +1172,205 @@ final class AccessController {
 	}
 
 	/**
+	 * Removes what the reader may not view from the trail of the core
+	 * Breadcrumbs block.
+	 *
+	 * The filter hands over the finished items, label and address, and names
+	 * neither the post nor the term they stand for. So this works out which
+	 * ancestors the trail can contain, the pages above the current page and the
+	 * handbooks above its handbook or above the handbook being shown, and drops
+	 * the items that link to one the reader may not view. The comparison is by
+	 * address, which is what core built the item from.
+	 *
+	 * An item that is dropped leaves the trail one step shorter. That is the
+	 * same answer the navigation gives: the page is not there for this reader.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param array<int, array<string, mixed>>|mixed $items The breadcrumb items.
+	 * @return array<int, array<string, mixed>>|mixed
+	 */
+	public function guard_breadcrumbs( $items ) {
+		if ( ! is_array( $items ) || array() === $items ) {
+			return $items;
+		}
+
+		$user_id = get_current_user_id();
+		if ( self::reads_everything( $user_id ) ) {
+			return $items;
+		}
+
+		$hidden = self::hidden_breadcrumb_urls( $user_id );
+		if ( array() === $hidden ) {
+			return $items;
+		}
+
+		$kept = array();
+		foreach ( $items as $item ) {
+			$url = is_array( $item ) && isset( $item['url'] ) && is_string( $item['url'] ) ? untrailingslashit( $item['url'] ) : '';
+			if ( '' !== $url && isset( $hidden[ $url ] ) ) {
+				continue;
+			}
+			$kept[] = $item;
+		}
+
+		return $kept;
+	}
+
+	/**
+	 * Collects the addresses a breadcrumb trail of the current request could
+	 * link to and this reader may not view.
+	 *
+	 * @param int $user_id User ID (0 for a guest).
+	 * @return array<string, true> Addresses without a trailing slash, as keys.
+	 */
+	private static function hidden_breadcrumb_urls( int $user_id ): array {
+		$hidden   = array();
+		$term_ids = array();
+
+		// The block can stand in the template of a single page, where the post is
+		// the queried object, and inside a query loop, where it is the post of
+		// the current iteration.
+		$post_ids = array( (int) get_the_ID() );
+		if ( is_singular() ) {
+			$post_ids[] = (int) get_queried_object_id();
+		}
+
+		foreach ( array_unique( array_filter( $post_ids ) ) as $post_id ) {
+			if ( ! self::is_guarded( $post_id ) ) {
+				continue;
+			}
+			foreach ( get_post_ancestors( $post_id ) as $ancestor_id ) {
+				$ancestor_id = (int) $ancestor_id;
+				if ( self::is_guarded( $ancestor_id ) && ! self::can_view_post( $ancestor_id, $user_id ) ) {
+					$link = get_permalink( $ancestor_id );
+					if ( is_string( $link ) ) {
+						$hidden[ untrailingslashit( $link ) ] = true;
+					}
+				}
+			}
+			// With "prefers taxonomy" the trail of a page runs over its handbook.
+			$terms = get_the_terms( $post_id, Handbooks::TAXONOMY );
+			if ( is_array( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$term_ids[] = (int) $term->term_id;
+				}
+			}
+		}
+
+		if ( is_tax( Handbooks::TAXONOMY ) ) {
+			$term_ids[] = (int) get_queried_object_id();
+		}
+
+		foreach ( array_unique( array_filter( $term_ids ) ) as $term_id ) {
+			$chain   = get_ancestors( $term_id, Handbooks::TAXONOMY, 'taxonomy' );
+			$chain[] = $term_id;
+			foreach ( $chain as $candidate ) {
+				$candidate = (int) $candidate;
+				if ( self::can_view_term( $candidate, $user_id ) ) {
+					continue;
+				}
+				$link = get_term_link( $candidate, Handbooks::TAXONOMY );
+				if ( is_string( $link ) ) {
+					$hidden[ untrailingslashit( $link ) ] = true;
+				}
+			}
+		}
+
+		return $hidden;
+	}
+
+	/**
+	 * Notes that a core block that lists terms starts rendering.
+	 *
+	 * @since 0.83.0
+	 *
+	 * A block without a parent starts a new tree, and the count starts over
+	 * with it. Without that, a block that ended in an exception somebody
+	 * caught would never be counted out again, and the rule would hold for
+	 * the rest of the request, for lookups it was never meant for.
+	 *
+	 * @param array<string, mixed>|mixed $parsed_block The block about to be rendered.
+	 * @param array<string, mixed>|mixed $source_block The block as it was parsed (unused).
+	 * @param \WP_Block|null|mixed       $parent_block The block this one is rendered in, null at the top.
+	 * @return array<string, mixed>|mixed The block, unchanged.
+	 */
+	public function enter_term_list_block( $parsed_block, $source_block = null, $parent_block = null ) {
+		unset( $source_block );
+		if ( null === $parent_block ) {
+			self::$term_list_depth = 0;
+		}
+		if ( is_array( $parsed_block ) && in_array( $parsed_block['blockName'] ?? '', self::TERM_LIST_BLOCKS, true ) ) {
+			++self::$term_list_depth;
+		}
+		return $parsed_block;
+	}
+
+	/**
+	 * Notes that a core block that lists terms has finished rendering.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param string|mixed               $content      The rendered block.
+	 * @param array<string, mixed>|mixed $parsed_block The block that was rendered.
+	 * @return string|mixed The content, unchanged.
+	 */
+	public function leave_term_list_block( $content, $parsed_block ) {
+		if ( self::$term_list_depth > 0 && is_array( $parsed_block ) && in_array( $parsed_block['blockName'] ?? '', self::TERM_LIST_BLOCKS, true ) ) {
+			--self::$term_list_depth;
+		}
+		return $content;
+	}
+
+	/**
+	 * Leaves the handbooks the reader may not view out of the term lists of
+	 * core blocks.
+	 *
+	 * Applies to a query for handbooks made while one of TERM_LIST_BLOCKS
+	 * renders, and to nothing else. A query for the terms of given objects is
+	 * left alone even then: it does not list handbooks, it asks which handbook
+	 * a page is in, and can_view_post() depends on the honest answer.
+	 *
+	 * WP_Term_Query ignores "exclude" as soon as "include" is set, so a block
+	 * that names its terms has the hidden ones taken out of that list instead.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param \WP_Term_Query|mixed $query The term query about to run.
+	 * @return void
+	 */
+	public function hide_handbooks_in_term_blocks( $query ): void {
+		if ( self::$term_list_depth <= 0 || self::$listing_terms || ! $query instanceof \WP_Term_Query ) {
+			return;
+		}
+		$vars = $query->query_vars;
+		if ( ! in_array( Handbooks::TAXONOMY, (array) ( $vars['taxonomy'] ?? array() ), true ) || ! empty( $vars['object_ids'] ) ) {
+			return;
+		}
+		$user_id = get_current_user_id();
+		if ( self::reads_everything( $user_id ) ) {
+			return;
+		}
+
+		self::$listing_terms = true;
+		$hidden              = self::hidden_term_ids( $user_id );
+		self::$listing_terms = false;
+		if ( array() === $hidden ) {
+			return;
+		}
+
+		$include = wp_parse_id_list( $vars['include'] ?? array() );
+		if ( array() !== $include ) {
+			$include = array_values( array_diff( $include, $hidden ) );
+			// An empty list would mean "no restriction". Zero is no term's id.
+			$query->query_vars['include'] = array() === $include ? array( 0 ) : $include;
+			return;
+		}
+
+		$query->query_vars['exclude'] = array_values( array_unique( array_merge( wp_parse_id_list( $vars['exclude'] ?? array() ), $hidden ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An argument of a term query, not of a post query: the handbooks this reader may not view.
+	}
+
+	/**
 	 * Returns a 404 for single REST reads of non-viewable handbook pages.
 	 *
 	 * @param mixed   $response The prepared response.
@@ -1497,6 +1742,8 @@ final class AccessController {
 		/**
 		 * Filters whether a user may view a handbook page.
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param bool $allowed Whether access is granted.
 		 * @param int  $post_id Post ID.
 		 * @param int  $user_id User ID.
@@ -1554,7 +1801,7 @@ final class AccessController {
 		}
 		// In a network, being signed in is not being a member: a person is
 		// signed in on every site, but a member only of the sites they have an
-		// account on (E-0085). Without an account here, neither "members" nor a
+		// account on. Without an account here, neither "members" nor a
 		// name on the list of a restricted handbook lets them in; a super admin
 		// passed above.
 		if ( is_multisite() && ! is_user_member_of_blog( $user_id ) ) {

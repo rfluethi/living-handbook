@@ -79,7 +79,10 @@ final class MarkdownConverter {
 		if ( str_starts_with( $markdown, "\xEF\xBB\xBF" ) ) {
 			$markdown = substr( $markdown, 3 );
 		}
-		$markdown = $this->strip_front_matter( $markdown );
+		$markdown = self::to_utf8( $markdown );
+		// Front matter (MkDocs, Docusaurus, Hugo, Obsidian) fills the fields
+		// the transport block leaves empty; until 0.82.0 it was thrown away.
+		list( $front, $markdown ) = FrontMatter::split( $markdown );
 
 		$transport_raw = '';
 		$position      = self::transport_marker_position( $markdown );
@@ -88,13 +91,21 @@ final class MarkdownConverter {
 			$markdown      = rtrim( (string) substr( $markdown, 0, $position ) );
 			$markdown      = (string) preg_replace( '/\n-{3,}\s*$/', '', $markdown );
 		}
-		$transport = ( new TransportBlock() )->parse( $transport_raw );
+		$parser    = new TransportBlock();
+		$transport = $parser->parse( $transport_raw );
+		$from_yaml = FrontMatter::as_transport( $front );
+		if ( '' !== $from_yaml ) {
+			$transport = FrontMatter::merge( $transport, $parser->parse( $from_yaml ) );
+		}
 
 		$title   = '';
 		$heading = self::title_heading( $markdown );
 		if ( null !== $heading ) {
 			$title    = $heading['title'];
 			$markdown = substr_replace( $markdown, '', $heading['offset'], $heading['length'] );
+		} else {
+			// Docusaurus and Hugo pages often carry their title only up there.
+			$title = FrontMatter::title( $front );
 		}
 
 		$html = $this->to_html( $markdown );
@@ -119,8 +130,8 @@ final class MarkdownConverter {
 	/**
 	 * Returns the byte offset of the transport-block marker, or null if there is none.
 	 *
-	 * The marker is the heading «## Transport-Metadaten» (the transport block is
-	 * written in German, see TransportBlock). Two rules make
+	 * The marker is the heading «## Transport-Metadaten» or, in English,
+	 * «## Transport metadata» (see TransportBlock). Two rules make
 	 * the detection robust enough that a page can talk about the marker without
 	 * being cut in half by it. A marker inside a fenced code block is an example,
 	 * not a marker, so fenced lines are skipped. And when the marker appears more
@@ -141,7 +152,7 @@ final class MarkdownConverter {
 		foreach ( (array) preg_split( '/(?<=\n)/', $markdown ) as $line ) {
 			$line                     = (string) $line;
 			list( $is_fence, $fence ) = self::track_fence( $line, $fence );
-			if ( ! $is_fence && null === $fence && 1 === preg_match( '/^##[ \t]*Transport-Metadaten/i', $line ) ) {
+			if ( ! $is_fence && null === $fence && 1 === preg_match( TransportBlock::HEADING_PATTERN, $line ) ) {
 				$position = $offset;
 			}
 			$offset += strlen( $line );
@@ -216,14 +227,39 @@ final class MarkdownConverter {
 	}
 
 	/**
-	 * Remove a leading YAML front matter block, if present.
+	 * Returns the text as valid UTF-8.
 	 *
-	 * @param string $markdown Markdown.
+	 * The library accepts UTF-8 and nothing else: one byte outside it and
+	 * convert() throws. A file saved by an older Windows editor is Windows-1252,
+	 * and in German that is every file with an umlaut. Up to 0.82.0 such a file
+	 * ended the request with a fatal error: a ZIP import answered with an error
+	 * page, and a scheduled GitHub sync stopped at that page on every run, so
+	 * the pages after it were never refreshed.
+	 *
+	 * Text that is not UTF-8 is read as Windows-1252, the superset of ISO 8859-1
+	 * that Western editors write. For any other encoding the letters come out
+	 * wrong, which is visible and repairable; the import no longer fails. Without
+	 * the mbstring extension the invalid bytes are removed instead.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param string $markdown Text as read from the file.
 	 * @return string
 	 */
-	private function strip_front_matter( string $markdown ): string {
-		return (string) preg_replace( '/\A---\r?\n.*?\r?\n---\r?\n?/s', '', $markdown );
+	public static function to_utf8( string $markdown ): string {
+		if ( '' === $markdown || 1 === preg_match( '//u', $markdown ) ) {
+			return $markdown;
+		}
+		if ( function_exists( 'mb_convert_encoding' ) ) {
+			$converted = mb_convert_encoding( $markdown, 'UTF-8', 'Windows-1252' );
+			if ( is_string( $converted ) && 1 === preg_match( '//u', $converted ) ) {
+				return $converted;
+			}
+		}
+
+		return function_exists( 'wp_check_invalid_utf8' ) ? wp_check_invalid_utf8( $markdown, true ) : '';
 	}
+
 
 	/**
 	 * Convert Markdown to HTML, keeping embedded raw HTML but not unsafe links.
@@ -232,6 +268,9 @@ final class MarkdownConverter {
 	 * @return string
 	 */
 	private function to_html( string $markdown ): string {
+		// The libraries are loaded on demand. available() does it for the callers
+		// that ask first; a caller that does not must not meet a missing class.
+		Vendored::load();
 		$class = Vendored::name( self::CONVERTER );
 
 		/**

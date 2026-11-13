@@ -1,5 +1,5 @@
 /**
- * Handbook access fields on the handbook_set term screens.
+ * Handbook access fields on the living_handbook_set term screens.
  *
  * Shows the roles and users rows only while the frontend visibility is set to
  * "restricted", because they have no effect for any other setting. Enqueued on

@@ -252,15 +252,15 @@ final class HandbookAdminTest extends WP_UnitTestCase {
 		$admin    = new HandbookAdmin();
 		$handbook = $this->handbook();
 
-		$this->assertNotSame( '', $admin->access_column_value( '', 'lh_access', $handbook ), 'A handbook nobody configured is not blank.' );
+		$this->assertNotSame( '', $admin->access_column_value( '', 'living_handbook_access_level', $handbook ), 'A handbook nobody configured is not blank.' );
 
 		update_term_meta( $handbook, Handbooks::META_VISIBILITY, Handbooks::VISIBILITY_PUBLIC );
-		$public = $admin->access_column_value( '', 'lh_access', $handbook );
+		$public = $admin->access_column_value( '', 'living_handbook_access_level', $handbook );
 
 		update_term_meta( $handbook, Handbooks::META_VISIBILITY, Handbooks::VISIBILITY_RESTRICTED );
 		update_term_meta( $handbook, Handbooks::META_ROLES, array( 'editor' ) );
 		update_term_meta( $handbook, Handbooks::META_USERS, array( self::factory()->user->create() ) );
-		$restricted = $admin->access_column_value( '', 'lh_access', $handbook );
+		$restricted = $admin->access_column_value( '', 'living_handbook_access_level', $handbook );
 
 		$this->assertNotSame( $public, $restricted, 'Public and restricted must not read the same.' );
 		$this->assertStringContainsString( '1', $restricted, 'The number of people is part of the summary.' );

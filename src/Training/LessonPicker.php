@@ -58,6 +58,13 @@ final class LessonPicker {
 	private const FIELD = 'living_handbook_lessons';
 
 	/**
+	 * The form field carrying the section headings, one per lesson id.
+	 *
+	 * @since 0.83.0
+	 */
+	private const SECTION_FIELD = 'living_handbook_lesson_section';
+
+	/**
 	 * The REST route that answers the lesson search.
 	 */
 	public const REST_ROUTE = '/training-lessons';
@@ -245,6 +252,7 @@ final class LessonPicker {
 
 		$handbook = Handbooks::for_post( $post->ID );
 		$lessons  = Lessons::stored( $post->ID );
+		$sections = Lessons::sections( $post->ID );
 		?>
 		<div class="living-handbook-lessons" data-training="<?php echo esc_attr( (string) $post->ID ); ?>">
 			<input type="hidden" name="<?php echo esc_attr( self::FIELD ); ?>" value="<?php echo esc_attr( implode( ',', $lessons ) ); ?>" class="living-handbook-lessons__value">
@@ -286,6 +294,17 @@ final class LessonPicker {
 					}
 					?>
 					<li data-id="<?php echo esc_attr( (string) $lesson_id ); ?>">
+						<?php
+						// The heading field comes first, because the heading stands
+						// above the lesson on the page. Rendered here rather than by
+						// the script, so the stored headings survive a save without
+						// JavaScript.
+						$field_id = 'living-handbook-section-' . $lesson_id;
+						?>
+						<span class="living-handbook-lessons__section">
+							<label for="<?php echo esc_attr( $field_id ); ?>"><?php esc_html_e( 'Section heading before this lesson (optional)', 'living-handbook' ); ?></label>
+							<input type="text" id="<?php echo esc_attr( $field_id ); ?>" class="regular-text" name="<?php echo esc_attr( self::SECTION_FIELD . '[' . $lesson_id . ']' ); ?>" value="<?php echo esc_attr( $sections[ $lesson_id ] ?? '' ); ?>">
+						</span>
 						<span class="living-handbook-lessons__title"><?php echo esc_html( $title ); ?></span>
 					</li>
 				<?php endforeach; ?>
@@ -352,6 +371,16 @@ final class LessonPicker {
 		$ids = array_filter( array_map( 'absint', explode( ',', $raw ) ) );
 
 		Lessons::store( $post_id, array_values( $ids ) );
+
+		// Not an array, or not sent: the headings stay as they are. An array
+		// replaces them, keyed by lesson id; Lessons::store_sections() keeps
+		// only the lessons still in the list.
+		if ( isset( $_POST[ self::SECTION_FIELD ] ) && is_array( $_POST[ self::SECTION_FIELD ] ) ) {
+			$sections = map_deep( wp_unslash( $_POST[ self::SECTION_FIELD ] ), 'sanitize_text_field' );
+			Lessons::store_sections( $post_id, is_array( $sections ) ? $sections : array() );
+		} elseif ( '' === $raw ) {
+			Lessons::store_sections( $post_id, array() );
+		}
 	}
 
 	/**
@@ -381,9 +410,25 @@ final class LessonPicker {
 		// wp_localize_script(); the strings come from wp_set_script_translations().
 		wp_add_inline_script(
 			'living-handbook-training-lessons',
-			'var lhTraining = ' . wp_json_encode( array( 'searchPath' => '/living-handbook/v1' . self::REST_ROUTE ) ) . ';',
+			'var lhTraining = ' . wp_json_encode(
+				array(
+					'searchPath'   => '/living-handbook/v1' . self::REST_ROUTE,
+					'sectionField' => self::SECTION_FIELD,
+				)
+			) . ';',
 			'before'
 		);
 		wp_set_script_translations( 'living-handbook-training-lessons', 'living-handbook', LIVING_HANDBOOK_DIR . 'languages' );
+
+		// The heading field sits on its own line above the lesson title, in
+		// the grey of a field description, so the list still reads as a list.
+		wp_register_style( 'living-handbook-training-lessons', false, array(), LIVING_HANDBOOK_VERSION );
+		wp_enqueue_style( 'living-handbook-training-lessons' );
+		wp_add_inline_style(
+			'living-handbook-training-lessons',
+			'.living-handbook-lessons__list li{margin-bottom:1em}'
+			. '.living-handbook-lessons__section{display:block;margin-bottom:.25em}'
+			. '.living-handbook-lessons__section label{display:block;color:#50575e;font-size:12px}'
+		);
 	}
 }

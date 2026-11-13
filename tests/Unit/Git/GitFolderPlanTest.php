@@ -17,6 +17,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Unit\Git;
 
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\FolderPlan;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,7 +65,7 @@ final class GitFolderPlanTest extends TestCase {
 
 		$this->assertSame(
 			array( 'docs/guide.md', 'docs/sub/a.md', 'docs/deep/nested/page.md' ),
-			GitSync::markdown_under( $entries, 'docs' )
+			FolderPlan::markdown_under( $entries, 'docs' )
 		);
 	}
 
@@ -75,7 +76,7 @@ final class GitFolderPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function test_a_folder_with_an_index_is_represented_by_it(): void {
-		$plan = GitSync::plan_folder_import(
+		$plan = FolderPlan::plan_folder_import(
 			array( 'docs/sub/index.md', 'docs/sub/a.md' ),
 			'docs'
 		);
@@ -96,7 +97,7 @@ final class GitFolderPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function test_index_wins_over_readme(): void {
-		$plan = GitSync::plan_folder_import(
+		$plan = FolderPlan::plan_folder_import(
 			array( 'docs/sub/README.md', 'docs/sub/index.md' ),
 			'docs'
 		);
@@ -117,7 +118,7 @@ final class GitFolderPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function test_a_folder_without_an_index_still_becomes_a_level(): void {
-		$plan = GitSync::plan_folder_import( array( 'docs/sub/a.md' ), 'docs' );
+		$plan = FolderPlan::plan_folder_import( array( 'docs/sub/a.md' ), 'docs' );
 
 		$this->assertSame(
 			array( array( 'path' => 'docs/sub', 'index' => '' ) ),
@@ -132,7 +133,7 @@ final class GitFolderPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function test_intermediate_levels_are_filled_in_shallow_first(): void {
-		$plan = GitSync::plan_folder_import( array( 'docs/one/two/three/deep.md' ), 'docs' );
+		$plan = FolderPlan::plan_folder_import( array( 'docs/one/two/three/deep.md' ), 'docs' );
 
 		$this->assertSame(
 			array( 'docs/one', 'docs/one/two', 'docs/one/two/three' ),
@@ -148,7 +149,7 @@ final class GitFolderPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function test_the_readme_of_the_base_folder_is_kept(): void {
-		$plan = GitSync::plan_folder_import(
+		$plan = FolderPlan::plan_folder_import(
 			array( 'docs/README.md', 'docs/guide.md' ),
 			'docs'
 		);
@@ -170,7 +171,7 @@ final class GitFolderPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function test_a_flat_folder_stays_flat(): void {
-		$plan = GitSync::plan_folder_import( array( 'docs/a.md', 'docs/b.md' ), 'docs' );
+		$plan = FolderPlan::plan_folder_import( array( 'docs/a.md', 'docs/b.md' ), 'docs' );
 
 		$this->assertSame( array(), $plan['folders'] );
 		$this->assertCount( 2, $plan['files'] );

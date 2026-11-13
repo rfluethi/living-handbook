@@ -26,23 +26,23 @@ final class Taxonomies {
 	/**
 	 * Taxonomy of the page type, shown as a badge on a page and its card.
 	 */
-	public const PAGE_TYPE = 'handbook_type';
+	public const PAGE_TYPE = 'living_handbook_type';
 
 	/**
 	 * Taxonomy of the topics, shown as "Topics".
 	 */
-	public const TOPIC = 'handbook_topic';
+	public const TOPIC = 'living_handbook_topic';
 
 	/**
 	 * Taxonomy of the responsible role, shown as "Responsibility". The only flat
 	 * one of the four.
 	 */
-	public const ROLE = 'handbook_role';
+	public const ROLE = 'living_handbook_role';
 
 	/**
 	 * Taxonomy of the audiences.
 	 */
-	public const AUDIENCE = 'handbook_audience';
+	public const AUDIENCE = 'living_handbook_audience';
 
 	/**
 	 * Option naming which of the four classifying taxonomies this site uses: an
@@ -111,6 +111,8 @@ final class Taxonomies {
 		 *
 		 * The handbook grouping itself is not among them and cannot be switched
 		 * off: access hangs on it, and a page without a handbook is invisible.
+		 *
+		 * @since 0.71.0
 		 *
 		 * @param array<int, string> $enabled Taxonomy names that are in use.
 		 */
@@ -226,14 +228,14 @@ final class Taxonomies {
 			'show_in_rest'      => $enabled,
 			// No addresses of their own. These taxonomies are not public, there
 			// is no archive of a topic, and the front end filters by its own
-			// parameters (lh_type and the others, see Frontend\Filters). A rewrite
+			// parameters (living_handbook_filter_type and the others, see Frontend\Filters). A rewrite
 			// slug still made core write a permastruct for each, so every flush
 			// stored rules for /handbook-topic/... and the rest that led nowhere.
 			//
 			// The query var is left at its default on purpose. Core keeps it only
 			// in the admin for a taxonomy that is not publicly queryable, and the
 			// admin needs it: the filter dropdowns above the handbook list and the
-			// term links in its columns send ?handbook_topic=<slug>. Switching it
+			// term links in its columns send ?living_handbook_topic=<slug>. Switching it
 			// off turned those filters into no-ops (TaxonomyRewriteTest).
 			'rewrite'           => false,
 		);
@@ -267,20 +269,26 @@ final class Taxonomies {
 		switch ( $taxonomy ) {
 			case Handbooks::TAXONOMY:
 				return array(
-					'name'              => __( 'Handbooks', 'living-handbook' ),
-					'singular_name'     => __( 'Handbook', 'living-handbook' ),
-					'menu_name'         => __( 'Handbooks', 'living-handbook' ),
-					'all_items'         => __( 'Handbooks', 'living-handbook' ),
-					'edit_item'         => __( 'Edit handbook', 'living-handbook' ),
-					'view_item'         => __( 'View handbook', 'living-handbook' ),
-					'update_item'       => __( 'Update handbook', 'living-handbook' ),
-					'add_new_item'      => __( 'Add new handbook', 'living-handbook' ),
-					'new_item_name'     => __( 'New handbook name', 'living-handbook' ),
-					'search_items'      => __( 'Search handbooks', 'living-handbook' ),
-					'not_found'         => __( 'No handbooks found.', 'living-handbook' ),
-					'back_to_items'     => __( 'Back to handbooks', 'living-handbook' ),
-					'parent_item'       => __( 'Parent handbook', 'living-handbook' ),
-					'parent_item_colon' => __( 'Parent handbook:', 'living-handbook' ),
+					'name'                     => __( 'Handbooks', 'living-handbook' ),
+					'singular_name'            => __( 'Handbook', 'living-handbook' ),
+					'menu_name'                => __( 'Handbooks', 'living-handbook' ),
+					'all_items'                => __( 'Handbooks', 'living-handbook' ),
+					'edit_item'                => __( 'Edit handbook', 'living-handbook' ),
+					'view_item'                => __( 'View handbook', 'living-handbook' ),
+					'update_item'              => __( 'Update handbook', 'living-handbook' ),
+					'add_new_item'             => __( 'Add new handbook', 'living-handbook' ),
+					'new_item_name'            => __( 'New handbook name', 'living-handbook' ),
+					'search_items'             => __( 'Search handbooks', 'living-handbook' ),
+					'not_found'                => __( 'No handbooks found.', 'living-handbook' ),
+					'back_to_items'            => __( 'Back to handbooks', 'living-handbook' ),
+					'parent_item'              => __( 'Parent handbook', 'living-handbook' ),
+					'parent_item_colon'        => __( 'Parent handbook:', 'living-handbook' ),
+					// The texts below the fields of the handbook form. Left to
+					// WordPress, the parent field explains itself with "The term
+					// Jazz, for example, would be the parent of Bebop and Big Band".
+					'name_field_description'   => __( 'The name readers see on the overview, in the menu and above the pages of the handbook.', 'living-handbook' ),
+					'parent_field_description' => __( 'Places this handbook below another one; the overview and the menu then show it under its parent. Who may read a handbook is set on each one and is not inherited.', 'living-handbook' ),
+					'desc_field_description'   => __( 'Shown at the top of the entry page of the handbook.', 'living-handbook' ),
 				);
 
 			case self::PAGE_TYPE:

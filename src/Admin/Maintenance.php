@@ -43,6 +43,11 @@ final class Maintenance {
 	private const WIDGET_LINKS = 10;
 
 	/**
+	 * Style handle that carries the column widths of the page list.
+	 */
+	public const LIST_STYLE_HANDLE = 'living-handbook-list-table';
+
+	/**
 	 * Registers the hooks with WordPress.
 	 *
 	 * @return void
@@ -50,6 +55,7 @@ final class Maintenance {
 	public function register(): void {
 		add_action( 'wp_dashboard_setup', array( $this, 'add_widget' ) );
 		add_filter( 'manage_' . Handbook::POST_TYPE . '_posts_columns', array( $this, 'columns' ) );
+		add_filter( 'default_hidden_columns', array( $this, 'default_hidden_columns' ), 10, 2 );
 		add_action( 'manage_' . Handbook::POST_TYPE . '_posts_custom_column', array( $this, 'render_column' ), 10, 2 );
 		add_filter( 'manage_edit-' . Handbook::POST_TYPE . '_sortable_columns', array( $this, 'sortable_columns' ) );
 		add_filter( 'posts_clauses', array( $this, 'order_by_reviewed' ), 10, 2 );
@@ -279,6 +285,36 @@ final class Maintenance {
 	}
 
 	/**
+	 * Hides the author and the comments column of the page list until somebody
+	 * asks for them.
+	 *
+	 * The list has up to twelve columns. On a screen 1280 pixels wide that left
+	 * the title, the one column everybody reads, so narrow that it broke after
+	 * every few letters. Of all the columns these two say the least about a
+	 * handbook page: comments are closed unless a handbook opens them, and the
+	 * author is whoever created the page, not who keeps it current, which is
+	 * what the responsibility column is for. This is only the default for a
+	 * person who has never used Screen Options on this list; a saved choice is
+	 * left alone, and both columns are one checkbox away.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param string[]|mixed   $hidden Columns hidden by default.
+	 * @param \WP_Screen|mixed $screen The screen the list is on.
+	 * @return string[]|mixed
+	 */
+	public function default_hidden_columns( $hidden, $screen ) {
+		if ( ! is_array( $hidden ) || ! $screen instanceof \WP_Screen ) {
+			return $hidden;
+		}
+		if ( 'edit-' . Handbook::POST_TYPE !== $screen->id ) {
+			return $hidden;
+		}
+
+		return array_values( array_unique( array_merge( $hidden, array( 'author', 'comments' ) ) ) );
+	}
+
+	/**
 	 * Renders a custom column cell.
 	 *
 	 * @param string $column  Column key.
@@ -497,14 +533,18 @@ final class Maintenance {
 					'echo'            => false,
 					// A handbook the user may not read is not a filter they get to
 					// pick, nor a name they get to see.
+					// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An argument of the term dropdown, not of a post query.
 					'exclude'         => Handbooks::TAXONOMY === $taxonomy && ! AccessController::reads_everything( get_current_user_id() )
 						? AccessController::hidden_term_ids( get_current_user_id() )
 						: array(),
 				)
 			);
 
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_dropdown_categories escapes its own markup; the wrapper escapes its attributes.
-			echo ListScreen::wrap( $column, (string) $dropdown, $active );
+			/* translators: %s: what the list is filtered by, for example "Topic". */
+			$filter_label = sprintf( __( 'Filter by %s', 'living-handbook' ), $object->labels->singular_name );
+
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_dropdown_categories escapes its own markup; the wrapper escapes its attributes and the label.
+			echo ListScreen::wrap( $column, (string) $dropdown, $active, $filter_label, $taxonomy );
 		}
 	}
 
@@ -531,6 +571,20 @@ final class Maintenance {
 			LIVING_HANDBOOK_VERSION,
 			true
 		);
+
+		// The title keeps a share of the width whatever else is shown. WordPress
+		// gives the author and the date column a fixed share of their own, and
+		// with every column of this list switched on those shares left the title
+		// a few characters wide. Now the title is the column with the fixed
+		// share, and the others divide the rest among them.
+		wp_register_style( self::LIST_STYLE_HANDLE, false, array(), LIVING_HANDBOOK_VERSION );
+		wp_enqueue_style( self::LIST_STYLE_HANDLE );
+		wp_add_inline_style(
+			self::LIST_STYLE_HANDLE,
+			'.post-type-' . Handbook::POST_TYPE . ' .wp-list-table.fixed .column-title{width:24%;}'
+			. '.post-type-' . Handbook::POST_TYPE . ' .wp-list-table.fixed .column-author,'
+			. '.post-type-' . Handbook::POST_TYPE . ' .wp-list-table.fixed .column-date{width:auto;}'
+		);
 	}
 
 	/**
@@ -547,7 +601,7 @@ final class Maintenance {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reads the active list filter from the URL; nothing is written.
-		$current = isset( $_GET['lh_status'] ) ? sanitize_key( wp_unslash( (string) $_GET['lh_status'] ) ) : '';
+		$current = isset( $_GET['living_handbook_review_status'] ) ? sanitize_key( wp_unslash( (string) $_GET['living_handbook_review_status'] ) ) : '';
 
 		$options = array(
 			''                       => __( 'All review statuses', 'living-handbook' ),
@@ -557,7 +611,7 @@ final class Maintenance {
 			FreshnessStatus::NONE    => FreshnessStatus::label( FreshnessStatus::NONE ),
 		);
 
-		$select = '<select name="lh_status">';
+		$select = '<select name="living_handbook_review_status" id="living-handbook-filter-status">';
 		foreach ( $options as $value => $label ) {
 			$select .= sprintf(
 				'<option value="%1$s"%2$s>%3$s</option>',
@@ -571,7 +625,7 @@ final class Maintenance {
 		// Same rule as the taxonomy filters, and the same wrapper, so it follows
 		// the "Last reviewed" column live.
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built above from escaped values.
-		echo ListScreen::wrap( 'living_handbook_reviewed', $select, '' !== $current );
+		echo ListScreen::wrap( 'living_handbook_reviewed', $select, '' !== $current, __( 'Filter by review status', 'living-handbook' ), 'living-handbook-filter-status' );
 	}
 
 	/**
@@ -593,7 +647,7 @@ final class Maintenance {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reads the active list filter from the URL; the value is checked against the known statuses.
-		$status = isset( $_GET['lh_status'] ) ? sanitize_key( wp_unslash( (string) $_GET['lh_status'] ) ) : '';
+		$status = isset( $_GET['living_handbook_review_status'] ) ? sanitize_key( wp_unslash( (string) $_GET['living_handbook_review_status'] ) ) : '';
 		$valid  = FreshnessStatus::all();
 		if ( ! in_array( $status, $valid, true ) ) {
 			return;

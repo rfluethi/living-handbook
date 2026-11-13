@@ -1,6 +1,6 @@
 <?php
 /**
- * Start patterns for new handbook pages, one per page type (E-0080).
+ * Start patterns for new handbook pages, one per page type.
  *
  * @package LivingHandbook
  */

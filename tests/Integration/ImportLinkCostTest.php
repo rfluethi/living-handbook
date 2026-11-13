@@ -33,7 +33,7 @@ final class ImportLinkCostTest extends WP_UnitTestCase {
 	private function make_linked_pages( int $pages, int $links ): array {
 		$term_id = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Links ' . wp_generate_password( 6, false ),
 			)
 		);
@@ -44,12 +44,12 @@ final class ImportLinkCostTest extends WP_UnitTestCase {
 		for ( $i = 1; $i <= $pages; $i++ ) {
 			$post_id = (int) self::factory()->post->create(
 				array(
-					'post_type'   => 'handbook',
+					'post_type'   => 'living_handbook_page',
 					'post_status' => 'publish',
 					'post_title'  => $prefix . ' page ' . $i,
 				)
 			);
-			wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+			wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 			update_post_meta( $post_id, Postprocessor::META_SOURCE_PATH, 'docs/' . $prefix . '-' . $i . '.md' );
 			$ids[] = $post_id;
 		}

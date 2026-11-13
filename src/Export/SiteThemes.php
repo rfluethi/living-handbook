@@ -69,6 +69,8 @@ final class SiteThemes {
 		 * a theme that restyles individual components will need revisiting
 		 * whenever those components change.
 		 *
+		 * @since 0.73.0
+		 *
 		 * @param array<string, array{label: string, css: string}> $themes The available looks.
 		 */
 		$filtered = apply_filters( 'living_handbook_static_export_themes', $themes );

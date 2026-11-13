@@ -1,6 +1,6 @@
 <?php
 /**
- * The version of each handbook (E-0084).
+ * The version of each handbook.
  *
  * @package LivingHandbook
  */
@@ -410,8 +410,8 @@ final class HandbookVersionTest extends WP_UnitTestCase {
 		$term_id = $this->handbook();
 		HandbookVersion::set_edition( $term_id, '2' );
 		$admin = new HandbookAdmin();
-		$this->assertArrayHasKey( 'lh_version', $admin->access_column( array() ) );
-		$this->assertSame( '2.0', $admin->access_column_value( '', 'lh_version', $term_id ) );
+		$this->assertArrayHasKey( 'living_handbook_handbook_version', $admin->access_column( array() ) );
+		$this->assertSame( '2.0', $admin->access_column_value( '', 'living_handbook_handbook_version', $term_id ) );
 	}
 
 	/**

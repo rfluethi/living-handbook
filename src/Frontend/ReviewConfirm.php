@@ -1,6 +1,6 @@
 <?php
 /**
- * The one-click review confirmation on a handbook page (E-0079).
+ * The one-click review confirmation on a handbook page.
  *
  * @package LivingHandbook
  */

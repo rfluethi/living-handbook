@@ -44,7 +44,9 @@
 .living-handbook-anchor,
 .living-handbook-path,
 .living-handbook-pathbar,
+.living-handbook-pagenav,
 .living-handbook-paths,
+.living-handbook-breadcrumbs,
 .lh-source-note {
 
 	/* Every component that can stand on its own as a block declares the
@@ -533,7 +535,13 @@ h4:hover > .living-handbook-anchor,
 	margin: 0.2rem 0;
 }
 
+/* At least 24px high (WCAG 2.5.8, target size): two page titles stacked in a
+ * card were 19px each, with less than that between them. The row grows, the
+ * text stays where it was. */
 .living-handbook-card__preview a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
 	color: inherit;
 }
 
@@ -1048,7 +1056,7 @@ html:not(.living-handbook-js) .living-handbook-nav:not(.living-handbook-nav--js)
 
 /* ---------- Single page: review confirmation ---------- */
 
-/* For whoever may edit the page only (E-0079). Sized like the feedback
+/* For whoever may edit the page only. Sized like the feedback
  * buttons: at least 24px high (WCAG 2.5.8). */
 .living-handbook-review-confirm {
 	min-height: 24px;
@@ -1456,9 +1464,24 @@ html:not(.living-handbook-js) .living-handbook-nav:not(.living-handbook-nav--js)
 	flex: 1 1 auto;
 }
 
-.living-handbook-path__state {
+.living-handbook-path__state,
+.living-handbook-path__time {
 	color: var(--lh-muted);
 	font-size: 0.85em;
+}
+
+/* The breadcrumb trail above a handbook page or a learning path: a line of
+   orientation, not a headline, so smaller and quieter than the text. */
+.living-handbook-breadcrumbs {
+	color: var(--lh-muted);
+	font-size: 0.875em;
+	margin-block-end: 0.5em;
+}
+
+/* A section of a path: a heading, then its lessons numbered on. */
+.living-handbook-path__section {
+	font-size: 1.15em;
+	margin: 1.5em 0 0.25em;
 }
 
 .living-handbook-path__item.is-read .living-handbook-path__number::after {
@@ -1485,6 +1508,53 @@ html:not(.living-handbook-js) .living-handbook-nav:not(.living-handbook-nav--js)
 	border-radius: 4px;
 	margin: 0 0 1.5em;
 	padding: 0.75em 1em;
+}
+
+/* ---------- Single page: previous and next page ---------- */
+
+/* Two links below the text, the previous page at the start of the line and the
+ * next one at its end. With only one of them, "next" still sits at the end. */
+.living-handbook-pagenav {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 1em;
+	margin: 2em 0 1.5em;
+}
+
+.living-handbook-pagenav__step {
+	display: flex;
+	flex-direction: column;
+	max-width: 48%;
+	min-height: 24px;
+	text-decoration: none;
+	color: inherit;
+}
+
+.living-handbook-pagenav__step--next {
+	margin-inline-start: auto;
+	text-align: end;
+}
+
+.living-handbook-pagenav__direction {
+	color: var(--lh-muted);
+	font-size: 0.85em;
+}
+
+.living-handbook-pagenav__title {
+	color: var(--lh-accent);
+	text-decoration: underline;
+}
+
+.living-handbook-pagenav__step:hover .living-handbook-pagenav__title,
+.living-handbook-pagenav__step:focus-visible .living-handbook-pagenav__title {
+	text-decoration-thickness: 2px;
+}
+
+/* The second bar, below the text of the lesson: room above it instead of
+ * below. */
+.living-handbook-pathbar--end {
+	margin: 2em 0 1.5em;
 }
 
 .living-handbook-pathbar__where {
@@ -1540,15 +1610,15 @@ html:not(.living-handbook-js) .living-handbook-nav:not(.living-handbook-nav--js)
 	font-size: 0.85em;
 }
 
-/* The plugin version below an entry page, for people who are signed in
-   (E-0082). Quiet: it answers a support question, it is not content. */
+/* The plugin version below an entry page, for people who are signed in.
+   Quiet: it answers a support question, it is not content. */
 .living-handbook-version {
 	margin-block-start: 2rem;
 	color: var(--lh-muted);
 	font-size: calc(var(--lh-base, 1rem) * 0.8125);
 }
 
-/* The version of the handbook below the entry page (E-0084), for every
+/* The version of the handbook below the entry page, for every
    reader. A line of its own, above the plugin version. */
 .living-handbook-handbook-version {
 	margin-block-start: 2rem;
@@ -1558,4 +1628,81 @@ html:not(.living-handbook-js) .living-handbook-nav:not(.living-handbook-nav--js)
 
 .living-handbook-handbook-version + .living-handbook-version {
 	margin-block-start: 0.25rem;
+}
+
+/* ---------- Print ---------- */
+
+/* A handbook page on paper, or saved as a PDF: the page itself, its badges and
+ * its dates. Everything that only works on a screen stays out: the navigation,
+ * the search, the table of contents (its links go nowhere on paper), the
+ * feedback prompt, the review button, the links to the next lesson and the
+ * marks beside the headings. Closed sections are opened by the script before
+ * the print dialog shows (frontend.js, openForPrint).
+ *
+ * Only the plugin's own parts are touched. Header, footer and comments belong
+ * to the theme, and a theme that prints them badly does so on every page. */
+@media print {
+
+	.living-handbook-nav,
+	.living-handbook-menu,
+	.living-handbook-page-search,
+	.living-handbook-search,
+	.living-handbook-filterform,
+	.living-handbook-toc,
+	.living-handbook-feedback,
+	.living-handbook-review-confirm,
+	.living-handbook-pathbar__steps,
+	.living-handbook-pagenav,
+	.living-handbook-path__start,
+	.living-handbook-path__note,
+	.living-handbook-pagination,
+	.living-handbook-anchor,
+	.living-handbook-lightbox,
+	.living-handbook-reset,
+	.living-handbook-version {
+		display: none !important;
+	}
+
+	/* The columns of the template hold the navigation on the left and the table
+	 * of contents on the right. Without them the text takes the full width. */
+	:is(.living-handbook-page, .living-handbook-learning-path) .wp-block-columns {
+		display: block;
+	}
+
+	:is(.living-handbook-page, .living-handbook-learning-path) .wp-block-column {
+		flex-basis: auto !important;
+		max-width: none;
+	}
+
+	/* A heading stays with the text that follows it, and a figure, a table row
+	 * or a code block is not cut in two where the paper allows it. */
+	.living-handbook-page h1,
+	.living-handbook-page h2,
+	.living-handbook-page h3,
+	.living-handbook-page h4 {
+		break-after: avoid;
+	}
+
+	.living-handbook-page figure,
+	.living-handbook-page img,
+	.living-handbook-page pre,
+	.living-handbook-page tr,
+	.living-handbook-page blockquote {
+		break-inside: avoid;
+	}
+
+	/* A zoomable image is a button on screen; on paper it is the image. */
+	.living-handbook-zoom {
+		cursor: auto;
+	}
+
+	/* The address behind a link in the text, since paper cannot follow one.
+	 * Not for links within the site's own navigation chrome, and not for
+	 * anchors on the same page. */
+	.living-handbook-page .entry-content a[href^="http"]::after,
+	.living-handbook-page .wp-block-post-content a[href^="http"]::after {
+		content: " (" attr(href) ")";
+		font-size: 0.85em;
+		word-break: break-all;
+	}
 }

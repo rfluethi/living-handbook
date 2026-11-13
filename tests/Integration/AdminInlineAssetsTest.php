@@ -73,7 +73,7 @@ final class AdminInlineAssetsTest extends WP_UnitTestCase {
 
 		$this->assertTrue( wp_style_is( 'living-handbook-admin-menu', 'enqueued' ) );
 		$inline = implode( '', (array) wp_styles()->get_data( 'living-handbook-admin-menu', 'after' ) );
-		$this->assertStringContainsString( '#menu-posts-handbook', $inline );
+		$this->assertStringContainsString( '#menu-posts-living_handbook_page', $inline );
 	}
 
 	/**

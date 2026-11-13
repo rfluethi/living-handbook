@@ -15,6 +15,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\FolderImport;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
 use WP_UnitTestCase;
@@ -224,7 +225,7 @@ final class FolderImportArchiveTest extends WP_UnitTestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$result = ( new GitSync() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
+		$result = ( new FolderImport() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
 
 		$this->assertIsArray( $result );
 		$this->assertCount( 25, $result['pages'], 'Every page of the folder should be imported.' );
@@ -253,7 +254,7 @@ final class FolderImportArchiveTest extends WP_UnitTestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$result = ( new GitSync() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
+		$result = ( new FolderImport() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
 
 		$this->assertIsArray( $result );
 		$this->assertCount( 3, $result['pages'] );
@@ -311,7 +312,7 @@ final class FolderImportArchiveTest extends WP_UnitTestCase {
 		$term = wp_insert_term( 'Fallback handbook', Handbooks::TAXONOMY );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$result = ( new GitSync() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
+		$result = ( new FolderImport() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
 
 		$this->assertIsArray( $result );
 		$this->assertCount( 25, $result['pages'], 'The import has to finish without the archive.' );
@@ -338,7 +339,7 @@ final class FolderImportArchiveTest extends WP_UnitTestCase {
 		$this->rebuild_archive();
 		$this->serve_repository();
 
-		$result = ( new GitSync() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Image handbook' ), false );
+		$result = ( new FolderImport() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Image handbook' ), false );
 
 		$this->assertIsArray( $result );
 		$this->assertSame( 0, $this->raw_requests(), 'The image must not be fetched over HTTP either.' );
@@ -370,10 +371,10 @@ final class FolderImportArchiveTest extends WP_UnitTestCase {
 		$term = wp_insert_term( 'Path handbook', Handbooks::TAXONOMY );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$result = ( new GitSync() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
+		$result = ( new FolderImport() )->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', (int) $term['term_id'], false );
 
 		$first = (int) $result['pages'][0]['id'];
 		$this->assertSame( Handbook::POST_TYPE, get_post_type( $first ) );
-		$this->assertStringStartsWith( 'handbuch/de/', (string) get_post_meta( $first, '_lh_source_path', true ) );
+		$this->assertStringStartsWith( 'handbuch/de/', (string) get_post_meta( $first, '_living_handbook_source_path', true ) );
 	}
 }

@@ -69,8 +69,8 @@ final class MetaKeyMigrationTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * An installation from before 0.16.0 arrives at the current name in two
-	 * steps, in one upgrade run.
+	 * Keys of every generation, from before 0.16.0 and from 0.56.0 to 0.82.0,
+	 * arrive at the current name in one upgrade run.
 	 *
 	 * @return void
 	 */
@@ -80,7 +80,7 @@ final class MetaKeyMigrationTest extends WP_UnitTestCase {
 
 		update_post_meta( $old, 'living_handbook_feedback_yes', 3 );
 		update_post_meta( $old, 'living_handbook_feedback_voters', array( 7 ) );
-		update_post_meta( $middle, '_living_handbook_feedback_no', 5 );
+		update_post_meta( $middle, '_lh_feedback_no', 5 );
 
 		$this->upgrade();
 
@@ -88,7 +88,7 @@ final class MetaKeyMigrationTest extends WP_UnitTestCase {
 		$this->assertSame( array( 7 ), get_post_meta( $old, Feedback::VOTERS, true ) );
 		$this->assertSame( '5', (string) get_post_meta( $middle, Feedback::NO, true ) );
 		$this->assertSame( '', get_post_meta( $old, 'living_handbook_feedback_yes', true ) );
-		$this->assertSame( '', get_post_meta( $middle, '_living_handbook_feedback_no', true ) );
+		$this->assertSame( '', get_post_meta( $middle, '_lh_feedback_no', true ) );
 	}
 
 	/**

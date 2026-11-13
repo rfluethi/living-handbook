@@ -1,6 +1,6 @@
 <?php
 /**
- * Start patterns for new handbook pages (E-0080).
+ * Start patterns for new handbook pages.
  *
  * @package LivingHandbook
  */
@@ -21,7 +21,7 @@ use WP_UnitTestCase;
  * validator of @wordpress/blocks, which is JavaScript and not part of this
  * suite; for 0.78.0 it was run by hand and found all seven valid without a
  * fix. Here the markup is held against the PHP block parser and the rules of
- * E-0080.
+ * the patterns.
  */
 final class PatternsTest extends WP_UnitTestCase {
 

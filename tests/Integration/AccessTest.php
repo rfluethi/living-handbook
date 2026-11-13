@@ -30,7 +30,7 @@ final class AccessTest extends WP_UnitTestCase {
 	private function make_handbook( string $visibility, array $roles = array(), array $users = array() ): int {
 		$term_id = self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Handbook ' . wp_generate_password( 6, false ),
 			)
 		);
@@ -53,11 +53,11 @@ final class AccessTest extends WP_UnitTestCase {
 	private function make_page( int $term_id ): int {
 		$post_id = self::factory()->post->create(
 			array(
-				'post_type'   => 'handbook',
+				'post_type'   => 'living_handbook_page',
 				'post_status' => 'publish',
 			)
 		);
-		wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+		wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 		return (int) $post_id;
 	}
 
@@ -122,7 +122,7 @@ final class AccessTest extends WP_UnitTestCase {
 	public function test_no_handbook_is_fail_closed(): void {
 		$page = self::factory()->post->create(
 			array(
-				'post_type'   => 'handbook',
+				'post_type'   => 'living_handbook_page',
 				'post_status' => 'publish',
 			)
 		);
@@ -132,7 +132,7 @@ final class AccessTest extends WP_UnitTestCase {
 
 	/**
 	 * An administrator sees everything; an editor sees what the handbook grants
-	 * them, so a handbook can be kept to administrators. Up to E-0075 every
+	 * them, so a handbook can be kept to administrators. Up to 0.75.1 every
 	 * editor read every handbook.
 	 *
 	 * @return void
@@ -174,7 +174,7 @@ final class AccessTest extends WP_UnitTestCase {
 			'intval',
 			get_posts(
 				array(
-					'post_type'        => 'handbook',
+					'post_type'        => 'living_handbook_page',
 					'post_status'      => 'publish',
 					'fields'           => 'ids',
 					'suppress_filters' => true,
@@ -202,7 +202,7 @@ final class AccessTest extends WP_UnitTestCase {
 			'intval',
 			get_posts(
 				array(
-					'post_type'        => 'handbook',
+					'post_type'        => 'living_handbook_page',
 					'post_status'      => 'publish',
 					'fields'           => 'ids',
 					'suppress_filters' => true,
@@ -226,7 +226,7 @@ final class AccessTest extends WP_UnitTestCase {
 			'intval',
 			get_posts(
 				array(
-					'post_type'        => 'handbook',
+					'post_type'        => 'living_handbook_page',
 					'post_status'      => 'publish',
 					'fields'           => 'ids',
 					'suppress_filters' => true,

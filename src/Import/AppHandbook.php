@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Import;
 
-use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\FolderImport;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -152,6 +152,8 @@ final class AppHandbook {
 		 * github.com/.../tree/<branch>/<path> URL to pull from GitHub instead of
 		 * the bundled folder, or '' (the default) to use the bundled copy.
 		 *
+		 * @since 0.41.0
+		 *
 		 * @param string $default The default, an empty string (use the bundle).
 		 * @param string $locale  The current admin locale.
 		 */
@@ -177,7 +179,7 @@ final class AppHandbook {
 	 * @return array<string, mixed>|WP_Error The pages on success, a WP_Error on failure.
 	 */
 	public static function load( int $handbook_id, string $key = '', bool $managed = true ) {
-		$sync     = new GitSync();
+		$sync     = new FolderImport();
 		$override = self::override_url();
 		if ( '' !== $override && ( '' === $key || self::default_key() === $key ) ) {
 			// The override is about the app's own handbook, so it applies to the

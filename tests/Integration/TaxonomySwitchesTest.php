@@ -176,8 +176,8 @@ final class TaxonomySwitchesTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Onboarding', $out );
 		$this->assertStringContainsString( 'Guide', $out );
 
-		$_GET['lh_topic'] = array( 'onboarding' );
-		$this->assertArrayNotHasKey( 'lh_topic', Filters::current_selections() );
+		$_GET['living_handbook_filter_topic'] = array( 'onboarding' );
+		$this->assertArrayNotHasKey( 'living_handbook_filter_topic', Filters::current_selections() );
 		$_GET = array();
 	}
 
@@ -253,7 +253,9 @@ final class TaxonomySwitchesTest extends WP_UnitTestCase {
 		$this->assertNotEmpty( $manifest['pages'] );
 		$page = $manifest['pages'][0];
 
-		$this->assertArrayHasKey( Taxonomies::AUDIENCE, $page['terms'] );
-		$this->assertSame( array( 'Everyone' ), array_column( $page['terms'][ Taxonomies::AUDIENCE ], 'name' ) );
+		// The bundle names the taxonomy by its bundle key, which did not change
+		// with the taxonomy names in 0.83.0.
+		$this->assertArrayHasKey( 'handbook_audience', $page['terms'] );
+		$this->assertSame( array( 'Everyone' ), array_column( $page['terms']['handbook_audience'], 'name' ) );
 	}
 }

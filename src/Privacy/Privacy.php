@@ -15,6 +15,7 @@ use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Search\SearchLog;
+use LivingHandbook\Training\Progress;
 use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,6 +33,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   it, shown with name and avatar in the page footer.
  * - The access list of a handbook (Handbooks::META_USERS): the people a
  *   restricted handbook names one by one as readers.
+ * - Since 0.83.0, the progress of a signed-in reader through the learning
+ *   paths (Training\Progress), kept with the account. It is the person's own
+ *   data and nothing else depends on it, so it is exported and erased whole.
  *
  * Up to 0.75.1 none of them was reachable through Tools > Export Personal Data
  * or Erase Personal Data, and the privacy policy guide said nothing about the
@@ -88,6 +92,10 @@ final class Privacy {
 			'exporter_friendly_name' => __( 'Living Handbook access', 'living-handbook' ),
 			'callback'               => array( $this, 'export_access' ),
 		);
+		$exporters['living-handbook-progress'] = array(
+			'exporter_friendly_name' => __( 'Living Handbook learning paths', 'living-handbook' ),
+			'callback'               => array( $this, 'export_progress' ),
+		);
 
 		return $exporters;
 	}
@@ -105,6 +113,53 @@ final class Privacy {
 		);
 
 		return $erasers;
+	}
+
+	/**
+	 * Exports the progress through learning paths, one item per path.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param string $email_address The requester's email address.
+	 * @param int    $page          Batch number, from 1 (one batch holds everything).
+	 * @return array{data: array<int, array<string, mixed>>, done: bool}
+	 */
+	public function export_progress( string $email_address, int $page = 1 ): array {
+		unset( $page );
+		$user_id = self::user_id( $email_address );
+		$data    = array();
+		foreach ( 0 === $user_id ? array() : Progress::all( $user_id ) as $path_id => $lessons ) {
+			$read = array();
+			foreach ( $lessons as $lesson_id => $time ) {
+				$read[] = sprintf(
+					/* translators: 1: lesson title, 2: date and time it was read. */
+					__( '%1$s (%2$s)', 'living-handbook' ),
+					get_the_title( $lesson_id ),
+					wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), $time )
+				);
+			}
+			$data[] = array(
+				'group_id'          => 'living-handbook-progress',
+				'group_label'       => __( 'Learning paths', 'living-handbook' ),
+				'group_description' => __( 'The lessons of each learning path you have read while signed in, and when.', 'living-handbook' ),
+				'item_id'           => 'living-handbook-progress-' . $path_id,
+				'data'              => array(
+					array(
+						'name'  => __( 'Learning path', 'living-handbook' ),
+						'value' => get_the_title( $path_id ),
+					),
+					array(
+						'name'  => __( 'Lessons read', 'living-handbook' ),
+						'value' => implode( '; ', $read ),
+					),
+				),
+			);
+		}
+
+		return array(
+			'data' => $data,
+			'done' => true,
+		);
 	}
 
 	/**
@@ -247,6 +302,10 @@ final class Privacy {
 		$user_id = self::user_id( $email_address );
 		if ( 0 === $user_id ) {
 			return $result;
+		}
+
+		if ( 1 === $page && Progress::forget( $user_id ) ) {
+			$result['items_removed'] = true;
 		}
 
 		$batch = self::pages_with_voters( $page );
@@ -393,7 +452,7 @@ final class Privacy {
 					SearchLog::retention_days()
 				),
 			'<strong>' . __( 'Progress through learning paths', 'living-handbook' ) . '</strong> '
-				. __( 'Which lessons of a learning path you have opened is kept in your browser\'s local storage, so the path can mark them as read. It is not sent to this website and is gone when you clear your browser data.', 'living-handbook' ),
+				. __( 'Which lessons of a learning path you have read is kept in your browser\'s local storage, so the path can mark them as read. Without signing in, it is not sent to this website and is gone when you clear your browser data. When you are signed in, it is also stored with your user account, the lessons and the time you read them, so it is there on every device. Nobody else sees it. It is included when you ask for your personal data and deleted when you ask for it to be erased.', 'living-handbook' ),
 		);
 
 		return implode( "\n\n", $paragraphs );

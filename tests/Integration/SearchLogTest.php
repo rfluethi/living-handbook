@@ -1,6 +1,6 @@
 <?php
 /**
- * The count of failed searches (E-0078).
+ * The count of failed searches.
  *
  * What is stored, when it is stored, what is refused, and how long it stays.
  * The rules are privacy rules first: a test that fails here means the plugin
@@ -105,7 +105,7 @@ final class SearchLogTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The table has exactly the five columns E-0078 allows.
+	 * The table has exactly the five columns the privacy rules allow.
 	 *
 	 * Anyone who adds a user id or a time stamp has to change this test, and
 	 * with it the decision.
@@ -321,7 +321,7 @@ final class SearchLogTest extends WP_UnitTestCase {
 		$term    = get_term( $term_id, Handbooks::TAXONOMY );
 		$this->page( $term_id, 'Ferienregelung' );
 
-		Filters::filtered_results( $term, array( 'lh_type' => array( 'howto' ) ), 'nichts da', 1 );
+		Filters::filtered_results( $term, array( 'living_handbook_filter_type' => array( 'howto' ) ), 'nichts da', 1 );
 		Filters::filtered_results( $term, array(), 'nichts da', 2 );
 		$this->assertSame( array(), $this->rows() );
 

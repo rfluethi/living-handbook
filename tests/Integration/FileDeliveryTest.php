@@ -1,6 +1,6 @@
 <?php
 /**
- * Delivery of protected files: who gets a file, and how (E-0076).
+ * Delivery of protected files: who gets a file, and how.
  *
  * @package LivingHandbook
  */
@@ -111,7 +111,7 @@ final class FileDeliveryTest extends WP_UnitTestCase {
 	public function test_path_from_the_address(): void {
 		$prefix = (string) wp_parse_url( ProtectedFiles::folder()['url'], PHP_URL_PATH );
 		$this->assertSame( '2026/11/a&b c.pdf', FileDelivery::from_uri( $prefix . '/2026/11/a%26b%20c.pdf?x=1' ) );
-		$this->assertNull( FileDelivery::from_uri( '/?lh_file=2026/11/a.jpg' ) );
+		$this->assertNull( FileDelivery::from_uri( '/?living_handbook_file=2026/11/a.jpg' ) );
 		$this->assertNull( FileDelivery::normalise( (string) FileDelivery::from_uri( $prefix . '/2026/%2e%2e/%2e%2e/wp-config.php' ) ) );
 		$this->assertNull( FileDelivery::normalise( (string) FileDelivery::from_uri( $prefix . '/2026/a%00.jpg' ) ) );
 	}
@@ -170,7 +170,7 @@ final class FileDeliveryTest extends WP_UnitTestCase {
 
 	/**
 	 * A restricted handbook: only the people named get the file, and whoever
-	 * may edit the file. An editor is not named and may not (E-0075).
+	 * may edit the file. An editor is not named and may not.
 	 *
 	 * @return void
 	 */
@@ -308,7 +308,7 @@ final class FileDeliveryTest extends WP_UnitTestCase {
 		$this->assertTrue( ServerRules::ensure() );
 		$folder   = ProtectedFiles::folder();
 		$htaccess = (string) file_get_contents( $folder['path'] . '/.htaccess' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
-		$this->assertStringContainsString( 'index.php?lh_file=$1 [L,QSA,B]', $htaccess );
+		$this->assertStringContainsString( 'index.php?living_handbook_file=$1 [L,QSA,B]', $htaccess );
 		$this->assertStringContainsString( 'Require all denied', $htaccess );
 		$this->assertFileExists( $folder['path'] . '/index.php' );
 		$this->assertFileExists( $folder['path'] . '/' . FileDelivery::SELFTEST );

@@ -31,13 +31,13 @@ final class ExportQueryCostTest extends WP_UnitTestCase {
 	private function make_handbook( int $pages ): WP_Term {
 		$term_id = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Export ' . wp_generate_password( 6, false ),
 			)
 		);
 		update_term_meta( $term_id, 'living_handbook_visibility', 'public' );
 
-		$taxonomies = array( 'handbook_type', 'handbook_topic', 'handbook_role', 'handbook_audience' );
+		$taxonomies = array( 'living_handbook_type', 'living_handbook_topic', 'living_handbook_role', 'living_handbook_audience' );
 		$terms        = array();
 		foreach ( $taxonomies as $taxonomy ) {
 			$terms[ $taxonomy ] = (int) self::factory()->term->create(
@@ -51,11 +51,11 @@ final class ExportQueryCostTest extends WP_UnitTestCase {
 		for ( $i = 0; $i < $pages; $i++ ) {
 			$post_id = (int) self::factory()->post->create(
 				array(
-					'post_type'   => 'handbook',
+					'post_type'   => 'living_handbook_page',
 					'post_status' => 'publish',
 				)
 			);
-			wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+			wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 			foreach ( $taxonomies as $taxonomy ) {
 				wp_set_object_terms( $post_id, array( $terms[ $taxonomy ] ), $taxonomy );
 			}

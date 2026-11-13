@@ -38,17 +38,17 @@ final class Feedback {
 	 * counters were _living_handbook_, a third spelling next to
 	 * living_handbook_ and _lh_.
 	 */
-	public const YES = '_lh_feedback_yes';
+	public const YES = '_living_handbook_feedback_yes';
 
 	/**
 	 * Meta key of the "no" counter, see YES.
 	 */
-	public const NO = '_lh_feedback_no';
+	public const NO = '_living_handbook_feedback_no';
 
 	/**
 	 * Meta key holding the list of user IDs that already voted on a page.
 	 */
-	public const VOTERS = '_lh_feedback_voters';
+	public const VOTERS = '_living_handbook_feedback_voters';
 
 	/**
 	 * How many anonymous votes one page accepts per hour, by default.
@@ -260,6 +260,8 @@ final class Feedback {
 		/**
 		 * Filters how many anonymous votes one page accepts per hour.
 		 *
+		 * @since 0.57.0
+		 *
 		 * @param int $limit   Votes per page and hour. 0 or less switches it off.
 		 * @param int $post_id Page being voted on.
 		 */
@@ -268,7 +270,7 @@ final class Feedback {
 			return true;
 		}
 
-		$key   = 'lh_fb_' . $post_id . '_' . gmdate( 'YmdH' );
+		$key   = 'living_handbook_fb_' . $post_id . '_' . gmdate( 'YmdH' );
 		$count = (int) get_transient( $key );
 		if ( $count >= $limit ) {
 			return false;

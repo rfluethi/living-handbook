@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The same WordPress search as the handbook's own, over title and content,
  * without synonyms and without tolerance for typos. A model makes up for part
  * of that by searching again with other words, which is why the description
- * tells it to. A search with no hit and no filter is counted (E-0078), once
+ * tells it to. A search with no hit and no filter is counted, once
  * per handbook searched.
  */
 final class Search extends Ability {

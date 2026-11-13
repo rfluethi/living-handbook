@@ -4,7 +4,7 @@
  *
  * Page type, topic, responsibility and audience are registered with
  * public => false: there is no archive of a topic, and the front end filters
- * by its own parameters (lh_type, lh_topic, lh_role, lh_audience). They were
+ * by its own parameters (living_handbook_filter_type, living_handbook_filter_topic, living_handbook_filter_role, living_handbook_filter_audience). They were
  * still registered with a rewrite slug, and core adds the permastruct of a
  * taxonomy whenever rewrite is set, public or not. So every flush wrote rules
  * for /handbook-type/..., /handbook-topic/..., /handbook-role/... and

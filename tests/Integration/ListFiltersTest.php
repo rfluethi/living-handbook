@@ -23,6 +23,7 @@ namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Admin\Maintenance;
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\SourceAdmin;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Taxonomy\Taxonomies;
@@ -42,7 +43,7 @@ final class ListFiltersTest extends WP_UnitTestCase {
 	private const ROLE_COLUMN     = 'taxonomy-' . Taxonomies::ROLE;
 	private const AUDIENCE_COLUMN = 'taxonomy-' . Taxonomies::AUDIENCE;
 	private const REVIEW_COLUMN   = 'living_handbook_reviewed';
-	private const SOURCE_COLUMN   = 'lh_source';
+	private const SOURCE_COLUMN   = 'living_handbook_source_filter';
 
 	/**
 	 * Put the code on the handbook list screen and give every taxonomy a term,
@@ -106,7 +107,7 @@ final class ListFiltersTest extends WP_UnitTestCase {
 		ob_start();
 		$maintenance->taxonomy_filter_dropdowns( Handbook::POST_TYPE );
 		$maintenance->status_filter_dropdown( Handbook::POST_TYPE );
-		( new GitSync() )->source_filter_dropdown( Handbook::POST_TYPE );
+		( new SourceAdmin() )->source_filter_dropdown( Handbook::POST_TYPE );
 
 		return (string) ob_get_clean();
 	}
@@ -276,7 +277,7 @@ final class ListFiltersTest extends WP_UnitTestCase {
 		$this->hide( array( self::REVIEW_COLUMN ) );
 		$this->assertFalse( $this->visible( $this->filter_bar(), self::REVIEW_COLUMN ) );
 
-		$_GET['lh_status'] = 'overdue';
+		$_GET['living_handbook_review_status'] = 'overdue';
 		$this->assertTrue( $this->visible( $this->filter_bar(), self::REVIEW_COLUMN ) );
 	}
 
@@ -290,7 +291,7 @@ final class ListFiltersTest extends WP_UnitTestCase {
 		$this->hide( array( self::SOURCE_COLUMN ) );
 		$this->assertFalse( $this->visible( $this->filter_bar(), self::SOURCE_COLUMN ) );
 
-		$_GET['lh_source'] = 'github';
+		$_GET['living_handbook_source_filter'] = 'github';
 		$this->assertTrue( $this->visible( $this->filter_bar(), self::SOURCE_COLUMN ) );
 	}
 
@@ -307,5 +308,46 @@ final class ListFiltersTest extends WP_UnitTestCase {
 		$maintenance->status_filter_dropdown( 'page' );
 
 		$this->assertSame( '', (string) ob_get_clean() );
+	}
+
+	/**
+	 * Every filter has a name a screen reader can announce.
+	 *
+	 * Up to 0.82.0 none had: seven combo boxes in a row, and only the first
+	 * option of each said what it filtered. Core labels its own list filters
+	 * the same way ("Filter by category").
+	 *
+	 * @return void
+	 */
+	public function test_every_filter_has_an_accessible_name(): void {
+		$out = $this->filter_bar();
+
+		$this->assertGreaterThan( 0, preg_match_all( '#<select[^>]*\sid=["\']([^"\']+)["\']#', $out, $selects ) );
+		$this->assertSame( substr_count( $out, '<select' ), count( $selects[1] ), 'Every select has an id.' );
+		foreach ( $selects[1] as $id ) {
+			$this->assertMatchesRegularExpression(
+				'#<label class="screen-reader-text" for="' . preg_quote( $id, '#' ) . '">[^<]+</label>#',
+				$out,
+				'The filter ' . $id . ' has a label.'
+			);
+		}
+		$this->assertStringContainsString( '>Filter by review status</label>', $out );
+		$this->assertStringContainsString( '>Filter by source</label>', $out );
+	}
+
+	/**
+	 * Author and comments are hidden until somebody asks for them, on this
+	 * list only, and a column hidden by something else stays hidden.
+	 *
+	 * @return void
+	 */
+	public function test_author_and_comments_are_hidden_by_default(): void {
+		( new Maintenance() )->register();
+
+		$hidden = apply_filters( 'default_hidden_columns', array( 'slug' ), get_current_screen() );
+		$this->assertSame( array( 'slug', 'author', 'comments' ), $hidden );
+
+		set_current_screen( 'edit-page' );
+		$this->assertSame( array( 'slug' ), apply_filters( 'default_hidden_columns', array( 'slug' ), get_current_screen() ) );
 	}
 }

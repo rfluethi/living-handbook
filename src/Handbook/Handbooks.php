@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers the `handbook_set` grouping taxonomy (shown as "Handbooks"). Each
+ * Registers the `living_handbook_set` grouping taxonomy (shown as "Handbooks"). Each
  * handbook page belongs to exactly one handbook, and that is enforced here, in
  * enforce_single(), rather than left as a sentence in a comment. Which handbook
  * a page belongs to is answered in one place, for_post(). Every handbook carries
@@ -37,14 +37,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * a handbook, but reading the terms over REST is limited to users who may edit
  * posts: otherwise the names, descriptions and page counts of every handbook
  * (including members-only and restricted ones) would be listed anonymously under
- * /wp-json/wp/v2/handbook_set.
+ * /wp-json/wp/v2/living_handbook_set.
  */
 final class Handbooks {
 
 	/**
 	 * The taxonomy that groups pages into handbooks.
 	 */
-	public const TAXONOMY = 'handbook_set';
+	public const TAXONOMY = 'living_handbook_set';
 
 	/**
 	 * Term meta holding who may read a handbook: one of the VISIBILITY_* values.
@@ -389,6 +389,8 @@ final class Handbooks {
 				 * with the same caveat as the page slug, see
 				 * living_handbook_post_type_slug.
 				 *
+				 * @since 0.49.0
+				 *
 				 * @param string $slug The rewrite base. Default 'handbook-set'.
 				 */
 				'rewrite'               => array(
@@ -422,7 +424,7 @@ final class Handbooks {
 		if ( ! AccessController::reads_everything( $user_id ) ) {
 			$hidden = AccessController::hidden_term_ids( $user_id );
 			if ( array() !== $hidden ) {
-				$args['exclude'] = array_merge( wp_parse_id_list( $args['exclude'] ?? array() ), $hidden );
+				$args['exclude'] = array_merge( wp_parse_id_list( $args['exclude'] ?? array() ), $hidden ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An argument of get_terms(), not of a post query: the handbooks this user may not read.
 			}
 		}
 		return $args;

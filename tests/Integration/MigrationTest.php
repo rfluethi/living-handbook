@@ -188,18 +188,18 @@ final class MigrationTest extends WP_UnitTestCase {
 		$page = $this->page( 'About us' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-		$_REQUEST['lh_handbook'] = (string) $handbook;
-		$redirect                = ( new MoveToHandbook() )->handle_bulk_action( 'edit.php?post_type=page', 'lh_move_to_handbook', array( $page ) );
-		unset( $_REQUEST['lh_handbook'] );
+		$_REQUEST['living_handbook_move_target'] = (string) $handbook;
+		$redirect                = ( new MoveToHandbook() )->handle_bulk_action( 'edit.php?post_type=page', 'living_handbook_move_to_handbook', array( $page ) );
+		unset( $_REQUEST['living_handbook_move_target'] );
 
 		$this->assertSame( 'page', get_post_type( $page ) );
-		$this->assertStringContainsString( 'lh_handbook_refused=1', $redirect );
+		$this->assertStringContainsString( 'living_handbook_move_refused=1', $redirect );
 
-		$_REQUEST['lh_handbook_refused'] = '1';
+		$_REQUEST['living_handbook_move_refused'] = '1';
 		ob_start();
 		( new MoveToHandbook() )->notice();
 		$notice = (string) ob_get_clean();
-		unset( $_REQUEST['lh_handbook_refused'] );
+		unset( $_REQUEST['living_handbook_move_refused'] );
 
 		$this->assertStringContainsString( 'kept from you', $notice );
 		$this->assertStringNotContainsString( 'no handbook was chosen', $notice );
@@ -238,7 +238,7 @@ final class MigrationTest extends WP_UnitTestCase {
 		$actions = ( new MoveToHandbook() )->add_bulk_actions( array( 'edit' => 'Edit' ) );
 
 		$this->assertCount( 2, $actions, 'Two handbooks must still add exactly one action.' );
-		$this->assertArrayHasKey( 'lh_move_to_handbook', $actions );
+		$this->assertArrayHasKey( 'living_handbook_move_to_handbook', $actions );
 	}
 
 	/**
@@ -271,7 +271,7 @@ final class MigrationTest extends WP_UnitTestCase {
 		( new MoveToHandbook() )->render_handbook_select( 'page' );
 		$html = (string) ob_get_clean();
 
-		$this->assertStringContainsString( 'name="lh_handbook"', $html );
+		$this->assertStringContainsString( 'name="living_handbook_move_target"', $html );
 		$this->assertStringContainsString( '<option value="">', $html );
 		$this->assertStringContainsString( 'value="' . $term->term_id . '"', $html );
 
@@ -300,7 +300,7 @@ final class MigrationTest extends WP_UnitTestCase {
 					'slug'    => 'welcome',
 					'status'  => 'publish',
 					'content' => '<!-- wp:paragraph --><p>Hello.</p><!-- /wp:paragraph -->',
-					'terms'   => array( 'handbook_topic' => array( 'onboarding' ) ),
+					'terms'   => array( 'living_handbook_topic' => array( 'onboarding' ) ),
 					'meta'    => array(
 						'last_reviewed'   => '2026-01-01',
 						'review_interval' => 90,

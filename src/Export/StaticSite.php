@@ -622,6 +622,8 @@ final class StaticSite {
 		/**
 		 * Filters the HTML of one page of a static export.
 		 *
+		 * @since 0.72.0
+		 *
 		 * @param string  $html The complete document.
 		 * @param WP_Post $post The page it was built from.
 		 * @param string  $path Its path inside the export.
@@ -1225,6 +1227,8 @@ final class StaticSite {
 
 		/**
 		 * Filters how long one pass of a static export may take, in seconds.
+		 *
+		 * @since 0.72.0
 		 *
 		 * @param float $budget Seconds. Default 15, less where PHP's own limit is tight.
 		 */

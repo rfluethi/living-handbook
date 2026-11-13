@@ -82,6 +82,36 @@
 	}
 
 	/**
+	 * Creates the optional section heading field of a lesson row, the same
+	 * markup Training\LessonPicker::render() prints for stored lessons.
+	 *
+	 * @param {number} id Post ID of the lesson.
+	 * @return {HTMLSpanElement|null} The field with its label, or null when
+	 *                                the field name is not configured.
+	 */
+	function sectionField( id ) {
+		if ( typeof lhTraining === 'undefined' || ! lhTraining.sectionField ) {
+			return null;
+		}
+		const wrap = document.createElement( 'span' );
+		wrap.className = 'living-handbook-lessons__section';
+		const label = document.createElement( 'label' );
+		const input = document.createElement( 'input' );
+		input.type = 'text';
+		input.className = 'regular-text';
+		input.id = 'living-handbook-section-' + id;
+		input.name = lhTraining.sectionField + '[' + id + ']';
+		label.setAttribute( 'for', input.id );
+		label.textContent = __(
+			'Section heading before this lesson (optional)',
+			'living-handbook'
+		);
+		wrap.appendChild( label );
+		wrap.appendChild( input );
+		return wrap;
+	}
+
+	/**
 	 * Turns one lesson picker into a working control.
 	 *
 	 * @param {HTMLElement} root The picker, carrying data-training.
@@ -253,6 +283,10 @@
 			}
 			const item = document.createElement( 'li' );
 			item.setAttribute( 'data-id', String( id ) );
+			const section = sectionField( id );
+			if ( section ) {
+				item.appendChild( section );
+			}
 			const label = document.createElement( 'span' );
 			label.className = 'living-handbook-lessons__title';
 			label.textContent = title;

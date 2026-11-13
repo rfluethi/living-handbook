@@ -95,20 +95,20 @@ final class BundleMediaTest extends WP_UnitTestCase {
 
 		$term_id = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Media ' . wp_generate_password( 6, false ),
 			)
 		);
 		$post_id = (int) self::factory()->post->create(
 			array(
-				'post_type'    => 'handbook',
+				'post_type'    => 'living_handbook_page',
 				'post_status'  => 'publish',
 				'post_content' => '<!-- wp:image --><figure class="wp-block-image"><img src="' . esc_url( (string) $large[0] ) . '" alt=""/></figure><!-- /wp:image -->',
 			)
 		);
-		wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+		wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 
-		$term = get_term( $term_id, 'handbook_set' );
+		$term = get_term( $term_id, 'living_handbook_set' );
 		$this->assertInstanceOf( WP_Term::class, $term );
 		$path            = ( new HandbookExport() )->build_zip( $term );
 		$this->bundles[] = $path;
@@ -135,18 +135,18 @@ final class BundleMediaTest extends WP_UnitTestCase {
 	public function test_a_protected_image_travels(): void {
 		$term_id = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Intern ' . wp_generate_password( 6, false ),
 			)
 		);
 		update_term_meta( $term_id, 'living_handbook_visibility', 'members' );
 		$post_id = (int) self::factory()->post->create(
 			array(
-				'post_type'   => 'handbook',
+				'post_type'   => 'living_handbook_page',
 				'post_status' => 'publish',
 			)
 		);
-		wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+		wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 		$image = (int) self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg', $post_id );
 		try {
 			$this->assertTrue( \LivingHandbook\Files\ProtectedFiles::is_protected( $image ) );
@@ -158,7 +158,7 @@ final class BundleMediaTest extends WP_UnitTestCase {
 				)
 			);
 
-			$term = get_term( $term_id, 'handbook_set' );
+			$term = get_term( $term_id, 'living_handbook_set' );
 			$this->assertInstanceOf( WP_Term::class, $term );
 			$path            = ( new HandbookExport() )->build_zip( $term );
 			$this->bundles[] = $path;
@@ -176,7 +176,7 @@ final class BundleMediaTest extends WP_UnitTestCase {
 
 			// Back in, into another members handbook: the file is attached to its
 			// page and lands in the protected folder, and the page follows.
-			$target = (int) self::factory()->term->create( array( 'taxonomy' => 'handbook_set' ) );
+			$target = (int) self::factory()->term->create( array( 'taxonomy' => 'living_handbook_set' ) );
 			update_term_meta( $target, 'living_handbook_visibility', 'members' );
 			$report = ( new HandbookImport() )->import_manifest(
 				$manifest,
@@ -189,12 +189,12 @@ final class BundleMediaTest extends WP_UnitTestCase {
 			$this->assertContains( 'The bundle was made with Living Handbook ' . LIVING_HANDBOOK_VERSION . '.', $report['notes'], 'A real bundle names its version.' );
 			$pages = get_posts(
 				array(
-					'post_type'   => 'handbook',
+					'post_type'   => 'living_handbook_page',
 					'post_status' => 'any',
 					'fields'      => 'ids',
 					'tax_query'   => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- test.
 						array(
-							'taxonomy' => 'handbook_set',
+							'taxonomy' => 'living_handbook_set',
 							'terms'    => $target,
 						),
 					),
@@ -231,20 +231,20 @@ final class BundleMediaTest extends WP_UnitTestCase {
 
 		$term_id = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Fake ' . wp_generate_password( 6, false ),
 			)
 		);
 		$post_id = (int) self::factory()->post->create(
 			array(
-				'post_type'    => 'handbook',
+				'post_type'    => 'living_handbook_page',
 				'post_status'  => 'publish',
 				'post_content' => '<p><img src="' . esc_url( $fake ) . '" alt=""></p>',
 			)
 		);
-		wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+		wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 
-		$term = get_term( $term_id, 'handbook_set' );
+		$term = get_term( $term_id, 'living_handbook_set' );
 		$this->assertInstanceOf( WP_Term::class, $term );
 		$media    = array();
 		$manifest = ( new HandbookExport() )->build_manifest( $term, $media );

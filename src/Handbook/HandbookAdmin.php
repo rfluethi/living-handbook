@@ -2,7 +2,7 @@
 /**
  * Admin UI for a handbook's frontend access configuration.
  *
- * Adds fields to the `handbook_set` term add and edit screens so an editor can
+ * Adds fields to the `living_handbook_set` term add and edit screens so an editor can
  * set the visibility (public, members, restricted) and, for restricted
  * handbooks, the allowed roles and users. The roles and users fields are only
  * shown when the visibility is restricted (toggled by an enqueued script on the
@@ -145,7 +145,7 @@ final class HandbookAdmin {
 	}
 
 	/**
-	 * The version fields of a handbook (E-0084): the current version, the
+	 * The version fields of a handbook: the current version, the
 	 * edition by hand or from the GitHub tag, and the repository.
 	 *
 	 * @param WP_Term $term Handbook.
@@ -225,8 +225,8 @@ final class HandbookAdmin {
 	 * @return array<string, string>
 	 */
 	public function access_column( array $columns ): array {
-		$columns['lh_access']  = __( 'Access', 'living-handbook' );
-		$columns['lh_version'] = __( 'Version', 'living-handbook' );
+		$columns['living_handbook_access_level']     = __( 'Access', 'living-handbook' );
+		$columns['living_handbook_handbook_version'] = __( 'Version', 'living-handbook' );
 		return $columns;
 	}
 
@@ -239,10 +239,10 @@ final class HandbookAdmin {
 	 * @return string
 	 */
 	public function access_column_value( string $content, string $column, int $term_id ): string {
-		if ( 'lh_version' === $column ) {
+		if ( 'living_handbook_handbook_version' === $column ) {
 			return esc_html( HandbookVersion::get( $term_id ) );
 		}
-		if ( 'lh_access' !== $column ) {
+		if ( 'living_handbook_access_level' !== $column ) {
 			return $content;
 		}
 

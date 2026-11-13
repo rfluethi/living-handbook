@@ -17,10 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The most frequent searches without a hit, for the editors (E-0078).
+ * The most frequent searches without a hit, for the editors.
  *
  * Only handbooks the person may read are reported. A search term is what
- * someone typed and can contain a name; that is the cost E-0078 accepts, and
+ * someone typed and can contain a name; that is a cost the count accepts, and
  * the reason this needs the editors' right.
  */
 final class ListFailedSearches extends Ability {

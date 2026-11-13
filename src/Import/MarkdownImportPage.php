@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Import;
 
 use LivingHandbook\Access\AccessController;
+use LivingHandbook\Git\FolderImport;
 use LivingHandbook\Git\GitSync;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
@@ -78,12 +79,12 @@ final class MarkdownImportPage {
 	 * re-import reuses only its own uploads and uploads again when the source
 	 * changed. The uninstall removes both.
 	 */
-	public const META_IMPORT_FILE = '_lh_import_file';
+	public const META_IMPORT_FILE = '_living_handbook_import_file';
 
 	/**
 	 * Attachment meta holding the MD5 of an imported file's contents.
 	 */
-	public const META_IMPORT_HASH = '_lh_import_hash';
+	public const META_IMPORT_HASH = '_living_handbook_import_hash';
 
 	/**
 	 * Most entries a Markdown ZIP may have. The bundle import has its own
@@ -192,6 +193,9 @@ final class MarkdownImportPage {
 				'permission_callback' => static function (): bool {
 					return current_user_can( 'upload_files' );
 				},
+				// The archive arrives as the file field "zip", which the REST
+				// argument schema does not describe; the callback checks it.
+				'args'                => array(),
 			)
 		);
 		register_rest_route(
@@ -206,6 +210,41 @@ final class MarkdownImportPage {
 				'permission_callback' => static function (): bool {
 					return self::can_import() && current_user_can( 'upload_files' );
 				},
+				// Since 0.83.0 every route says what it takes. The callbacks
+				// still clean each value themselves: the schema turns a value of
+				// the wrong type into a 400 before they run, it does not replace
+				// their checks.
+				'args'                => array(
+					'url'          => array(
+						'description' => __( 'Address of a repository folder or a Markdown file on GitHub.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'title'        => array(
+						'description' => __( 'Title of the page a single file becomes.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'handbook'     => array(
+						'description' => __( 'Handbook to import into (term id), 0 for none.', 'living-handbook' ),
+						'type'        => 'integer',
+						'minimum'     => 0,
+					),
+					'job'          => array(
+						'description' => __( 'Id of a folder import that is being continued.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'app_handbook' => array(
+						'description' => __( 'Load the user manual of the plugin.', 'living-handbook' ),
+						'type'        => array( 'boolean', 'integer' ),
+					),
+					'app_entry'    => array(
+						'description' => __( 'Which part of the user manual to load.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'keep_source'  => array(
+						'description' => __( 'Keep the pages tied to their GitHub source.', 'living-handbook' ),
+						'type'        => array( 'boolean', 'integer' ),
+					),
+				),
 			)
 		);
 		register_rest_route(
@@ -215,6 +254,42 @@ final class MarkdownImportPage {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'create_callback' ),
 				'permission_callback' => array( __CLASS__, 'can_import' ),
+				'args'                => array(
+					'title'      => array(
+						'description' => __( 'Page title.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'content'    => array(
+						'description' => __( 'Page content, block markup.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'slug'       => array(
+						'description' => __( 'Slug, empty to derive it from the title.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'handbook'   => array(
+						'description' => __( 'Handbook (term id), 0 for none.', 'living-handbook' ),
+						'type'        => 'integer',
+						'minimum'     => 0,
+					),
+					'transport'  => array(
+						'description' => __( 'Fields read from the transport block and the front matter.', 'living-handbook' ),
+						'type'        => 'object',
+					),
+					'parent'     => array(
+						'description' => __( 'Parent page id, 0 for the top level.', 'living-handbook' ),
+						'type'        => 'integer',
+						'minimum'     => 0,
+					),
+					'sourcePath' => array(
+						'description' => __( 'Path of the source file within the import.', 'living-handbook' ),
+						'type'        => 'string',
+					),
+					'order'      => array(
+						'description' => __( 'Position among the pages of the same parent.', 'living-handbook' ),
+						'type'        => 'integer',
+					),
+				),
 			)
 		);
 		register_rest_route(
@@ -224,6 +299,13 @@ final class MarkdownImportPage {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'finalize_callback' ),
 				'permission_callback' => array( __CLASS__, 'can_import' ),
+				'args'                => array(
+					'ids' => array(
+						'description' => __( 'Ids of the pages just created, whose internal links are to be resolved.', 'living-handbook' ),
+						'type'        => 'array',
+						'items'       => array( 'type' => 'integer' ),
+					),
+				),
 			)
 		);
 	}
@@ -271,7 +353,11 @@ final class MarkdownImportPage {
 		if ( ! MarkdownConverter::available() ) {
 			return self::no_commonmark();
 		}
-		return ( new MarkdownConverter() )->convert( (string) $request->get_param( 'markdown' ) );
+		try {
+			return ( new MarkdownConverter() )->convert( (string) $request->get_param( 'markdown' ) );
+		} catch ( \Throwable $e ) {
+			return self::import_error( __( 'The Markdown could not be converted.', 'living-handbook' ), 422 );
+		}
 	}
 
 	/**
@@ -320,6 +406,8 @@ final class MarkdownImportPage {
 		 * limit against memory exhaustion; the real ceiling is the server's PHP
 		 * config (upload_max_filesize, post_max_size, memory_limit). Raise it in
 		 * code only if the server can handle it.
+		 *
+		 * @since 0.21.0
 		 *
 		 * @param int $bytes Default limit in bytes.
 		 */
@@ -434,7 +522,14 @@ final class MarkdownImportPage {
 		}
 
 		if ( '' !== $mkdocs_yaml && MkDocsImport::available() ) {
-			$specs = MkDocsImport::build_specs( $mkdocs_yaml, $markdown_files, $image_map, new MarkdownConverter(), $notes );
+			try {
+				$specs = MkDocsImport::build_specs( $mkdocs_yaml, $markdown_files, $image_map, new MarkdownConverter(), $notes );
+			} catch ( \Throwable $e ) {
+				// A page the library refuses: fall back to the plain import below,
+				// which leaves that one file out and says so.
+				$specs   = array();
+				$notes[] = __( 'The structure of the mkdocs.yml could not be applied, because one of its pages could not be converted. The pages were imported without it.', 'living-handbook' );
+			}
 			if ( ! empty( $specs ) ) {
 				return array(
 					'mode'   => 'mkdocs',
@@ -451,7 +546,14 @@ final class MarkdownImportPage {
 		$out       = array();
 		foreach ( $markdown_files as $path => $markdown ) {
 			$file_name = basename( $path );
-			$result    = $converter->convert( $markdown, $image_map );
+			try {
+				$result = $converter->convert( $markdown, $image_map );
+			} catch ( \Throwable $e ) {
+				// One file the library refuses must not cost the whole archive.
+				/* translators: %s: file name. */
+				$notes[] = sprintf( __( '%s could not be converted and was left out.', 'living-handbook' ), $file_name );
+				continue;
+			}
 			$transport = (array) $result['transport'];
 			$slug      = ( isset( $transport['slug'] ) && '' !== (string) $transport['slug'] )
 				? sanitize_title( (string) $transport['slug'] )
@@ -509,7 +611,8 @@ final class MarkdownImportPage {
 			return AppHandbook::load( $handbook_id, $key, $keep );
 		}
 
-		$git = new GitSync();
+		$git    = new GitSync();
+		$folder = new FolderImport( $git );
 
 		// A folder import that ran out of time comes back with a job id, and is
 		// carried on here. The saved job knows its own URL and target, so nothing
@@ -517,7 +620,7 @@ final class MarkdownImportPage {
 		// else halfway through.
 		$job = (string) preg_replace( '/[^A-Za-z0-9]/', '', (string) $request->get_param( 'job' ) );
 		if ( '' !== $job ) {
-			return $git->import_folder( '', 0, false, $job );
+			return $folder->import_folder( '', 0, false, $job );
 		}
 
 		$url = trim( (string) $request->get_param( 'url' ) );
@@ -528,7 +631,7 @@ final class MarkdownImportPage {
 
 		// A manual GitHub import stays a draft for review.
 		if ( false !== strpos( $url, '/tree/' ) ) {
-			return $git->import_folder( $url, $handbook_id, false );
+			return $folder->import_folder( $url, $handbook_id, false );
 		}
 
 		$post_id = $git->create_github_page( $url, $handbook_id, $title, false );
@@ -1206,7 +1309,7 @@ final class MarkdownImportPage {
 							<?php endif; ?>
 						<?php endforeach; ?>
 					</select>
-					<p class="description"><?php esc_html_e( 'Applied to the imported page(s). A "Handbuch" line in the transport block overrides it.', 'living-handbook' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Applied to the imported page(s). A "Handbook" line in the transport block overrides it.', 'living-handbook' ); ?></p>
 					<?php if ( empty( $handbooks ) ) : ?>
 						<p class="description"><?php esc_html_e( 'No handbooks yet. Create one first under Handbook, Handbooks.', 'living-handbook' ); ?></p>
 					<?php endif; ?>

@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   integration:
-    name: Integration tests (WordPress ${{ matrix.wordpress }}${{ matrix.multisite && ', multisite' || '' }})
+    name: Integration tests (WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}${{ matrix.multisite && ', multisite' || '' }})
     runs-on: ubuntu-latest
 
     services:
@@ -48,27 +48,37 @@ jobs:
         # WordPress/WordPress, which is trunk (7.2-beta at the time), so the
         # "current release" was never what it said.
         #
-        # - 6.8.11: the declared minimum ("Requires at least: 6.8"), in its
+        # - 6.8.12: the declared minimum ("Requires at least: 6.8"), in its
         #   newest maintenance release, which is what a site on 6.8 runs.
-        # - 7.1.3: the current release.
+        # - 7.1.4: the current release.
         # - trunk: the next release, allowed to fail.
+        #
+        # PHP is the declared minimum, 8.1, except in one row: the current
+        # release on PHP 8.5, the newest version WordPress 7.1 recommends.
         #
         # Move the numbers when a release or a maintenance release comes out;
         # git ls-remote --tags https://github.com/WordPress/WordPress.git lists
         # them.
         #
         # The multisite row runs the whole suite in a network with
-        # subdirectories (E-0085); MultisiteTest runs only there.
-        wordpress: [ '6.8.11', '7.1.3' ]
+        # subdirectories; MultisiteTest runs only there.
+        wordpress: [ '6.8.12', '7.1.4' ]
+        php: [ '8.1' ]
         experimental: [ false ]
         multisite: [ false ]
         include:
           - wordpress: trunk
+            php: '8.1'
             experimental: true
             multisite: false
-          - wordpress: '7.1.3'
+          - wordpress: '7.1.4'
+            php: '8.1'
             experimental: false
             multisite: true
+          - wordpress: '7.1.4'
+            php: '8.5'
+            experimental: false
+            multisite: false
 
     steps:
       - name: Checkout
@@ -77,8 +87,8 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.1'
-          extensions: mysqli, zip, mbstring
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, zip, mbstring, gd
           coverage: none
           tools: composer:v2
 

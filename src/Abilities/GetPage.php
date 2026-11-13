@@ -27,9 +27,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The content is rendered as a reader sees it and converted to text with
  * headings, lists and tables kept (TextConverter). In a handbook that is not
  * public, the addresses of uploaded files are left out and only the link text
- * or the image description remains: until the file protection of E-0076 is
- * built, whoever has such an address can open the file, and an address that
- * reached an AI provider is out of the site's hands.
+ * or the image description remains: the file protection covers the files
+ * attached to a page of such a handbook, not every upload a page links to,
+ * and an address that reached an AI provider is out of the site's hands.
  */
 final class GetPage extends Ability {
 

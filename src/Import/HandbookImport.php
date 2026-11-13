@@ -76,12 +76,12 @@ final class HandbookImport {
 	/**
 	 * Meta that identifies an imported page across sites.
 	 */
-	public const META_ORIGIN = '_lh_origin_id';
+	public const META_ORIGIN = '_living_handbook_origin_id';
 
 	/**
 	 * Meta holding the page's key inside the bundle it came from.
 	 */
-	public const META_BUNDLE_KEY = '_lh_bundle_key';
+	public const META_BUNDLE_KEY = '_living_handbook_bundle_key';
 
 	/**
 	 * Whether this run creates ordinary WordPress pages instead of handbook
@@ -111,7 +111,7 @@ final class HandbookImport {
 	/**
 	 * Meta that pins a page as never-overwrite, regardless of the run rule.
 	 */
-	public const META_PROTECTED = '_lh_import_protected';
+	public const META_PROTECTED = '_living_handbook_import_protected';
 
 	/**
 	 * Run rule: a page that already exists is left as it is.
@@ -282,6 +282,8 @@ final class HandbookImport {
 		/**
 		 * Filters the most entries a handbook bundle may have.
 		 *
+		 * @since 0.76.0
+		 *
 		 * @param int $entries The default limit, BUNDLE_MAX_ENTRIES.
 		 */
 		$max_entries = (int) apply_filters( 'living_handbook_bundle_max_entries', self::BUNDLE_MAX_ENTRIES );
@@ -298,6 +300,8 @@ final class HandbookImport {
 
 		/**
 		 * Filters the most bytes a handbook bundle may unpack to.
+		 *
+		 * @since 0.76.0
 		 *
 		 * @param int $bytes The default limit, BUNDLE_MAX_TOTAL_BYTES.
 		 */
@@ -407,6 +411,8 @@ final class HandbookImport {
 
 		/**
 		 * Filters the largest file of a handbook bundle that is read on import.
+		 *
+		 * @since 0.76.0
 		 *
 		 * @param int $bytes The default, the smaller of 128 MB and a quarter of the free memory.
 		 */
@@ -547,7 +553,7 @@ final class HandbookImport {
 	 * Attaches each imported file to the first imported page that uses it.
 	 *
 	 * The files arrive before the pages, unattached. A file of a handbook that
-	 * not everyone may read is protected through its page (E-0076): attached,
+	 * not everyone may read is protected through its page: attached,
 	 * it moves into the protected folder and the page follows its new address.
 	 * A file attached elsewhere already keeps its page, as in the Markdown
 	 * import.
@@ -721,6 +727,20 @@ final class HandbookImport {
 			}
 		}
 		Lessons::store( $post_id, $lessons );
+
+		// Section headings (0.83.0), keyed by lesson key like the lessons. A
+		// bundle from an older version has none, and the path keeps none.
+		$sections = array();
+		$given    = $path['sections'] ?? array();
+		// An object when the manifest did not pass through JSON (an export
+		// handed over in the same request), an array when it did.
+		$given = is_object( $given ) ? get_object_vars( $given ) : $given;
+		foreach ( ( is_array( $given ) ? $given : array() ) as $lesson_key => $heading ) {
+			if ( isset( $key_to_id[ (string) $lesson_key ] ) && is_scalar( $heading ) ) {
+				$sections[ $key_to_id[ (string) $lesson_key ] ] = (string) $heading;
+			}
+		}
+		Lessons::store_sections( $post_id, $sections );
 
 		if ( $missing > 0 ) {
 			$report['notes'][] = sprintf(
@@ -1130,9 +1150,10 @@ final class HandbookImport {
 	 * @return void
 	 */
 	private function apply_terms( int $post_id, array $terms ): void {
-		$allowed = array( Taxonomies::PAGE_TYPE, Taxonomies::TOPIC, Taxonomies::ROLE, Taxonomies::AUDIENCE );
-		foreach ( $allowed as $taxonomy ) {
-			$list = isset( $terms[ $taxonomy ] ) && is_array( $terms[ $taxonomy ] ) ? $terms[ $taxonomy ] : array();
+		foreach ( HandbookExport::BUNDLE_TERM_KEYS as $key => $taxonomy ) {
+			// The bundle key, and the taxonomy name for a bundle somebody wrote
+			// by hand against the names of 0.83.0 and later.
+			$list = isset( $terms[ $key ] ) && is_array( $terms[ $key ] ) ? $terms[ $key ] : ( isset( $terms[ $taxonomy ] ) && is_array( $terms[ $taxonomy ] ) ? $terms[ $taxonomy ] : array() );
 			$ids  = array();
 			foreach ( $list as $entry ) {
 				if ( ! is_array( $entry ) ) {

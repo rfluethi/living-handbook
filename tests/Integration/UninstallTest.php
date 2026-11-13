@@ -17,6 +17,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\SyncSchedule;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Setup\Onboarding;
@@ -52,7 +53,7 @@ final class UninstallTest extends WP_UnitTestCase {
 	private function uninstall(): void {
 		// The plugin was active on this site: in a network, the uninstall
 		// cleans only the sites that carry its version option, and the run
-		// before deleted it (E-0085).
+		// before deleted it.
 		update_option( \LivingHandbook\Plugin::DB_VERSION_OPTION, LIVING_HANDBOOK_VERSION );
 
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -105,7 +106,7 @@ final class UninstallTest extends WP_UnitTestCase {
 	public function test_content_survives_an_ordinary_uninstall(): void {
 		$content = $this->make_content();
 		update_option( Settings::OPTION_CUSTOM_CSS, '.x { color: red }' );
-		update_option( GitSync::OPTION_SCHEDULE, 'daily' );
+		update_option( SyncSchedule::OPTION_SCHEDULE, 'daily' );
 
 		$this->uninstall();
 
@@ -114,7 +115,7 @@ final class UninstallTest extends WP_UnitTestCase {
 		$this->assertInstanceOf( \WP_Term::class, get_term( $content['page_type'], Taxonomies::PAGE_TYPE ) );
 
 		$this->assertFalse( get_option( Settings::OPTION_CUSTOM_CSS ), 'The plugin settings are what an uninstall is for.' );
-		$this->assertFalse( get_option( GitSync::OPTION_SCHEDULE ) );
+		$this->assertFalse( get_option( SyncSchedule::OPTION_SCHEDULE ) );
 	}
 
 	/**
@@ -197,8 +198,8 @@ final class UninstallTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_cache_cleanup_only_takes_the_plugins_own_transients(): void {
-		set_transient( 'lh_areas_7_abc', 'areas', HOUR_IN_SECONDS );
-		set_transient( 'lh_preview_7_12_3_abc', 'preview', HOUR_IN_SECONDS );
+		set_transient( 'living_handbook_areas_7_abc', 'areas', HOUR_IN_SECONDS );
+		set_transient( 'living_handbook_preview_7_12_3_abc', 'preview', HOUR_IN_SECONDS );
 		set_transient( 'other_plugin_cache', 'keep me', HOUR_IN_SECONDS );
 		set_transient( 'lh_something_else', 'keep me too', HOUR_IN_SECONDS );
 		update_option( 'unrelated_option', 'keep me as well' );
@@ -250,7 +251,7 @@ final class UninstallTest extends WP_UnitTestCase {
 
 	/**
 	 * The count of failed searches goes with every uninstall, not only with
-	 * "Remove everything": it is the plugin's bookkeeping, not content (E-0078).
+	 * "Remove everything": it is the plugin's bookkeeping, not content.
 	 *
 	 * The test framework turns DROP TABLE into DROP TEMPORARY TABLE, so the
 	 * statement is caught on its way rather than the table looked for.
@@ -261,7 +262,8 @@ final class UninstallTest extends WP_UnitTestCase {
 		wp_schedule_event( time() + 300, 'daily', 'living_handbook_search_log_cleanup' );
 		$dropped = false;
 		$catch   = static function ( string $query ) use ( &$dropped ): string {
-			if ( false !== stripos( $query, 'DROP TABLE IF EXISTS ' . $GLOBALS['wpdb']->prefix . 'living_handbook_failed_searches' ) ) {
+			// The name goes in as an identifier since 0.83.0, so it arrives quoted.
+			if ( false !== stripos( str_replace( '`', '', $query ), 'DROP TABLE IF EXISTS ' . $GLOBALS['wpdb']->prefix . 'living_handbook_failed_searches' ) ) {
 				$dropped = true;
 			}
 			return $query;
@@ -278,7 +280,7 @@ final class UninstallTest extends WP_UnitTestCase {
 	/**
 	 * Protected files: an ordinary uninstall leaves them locked, as
 	 * deactivating does (fail-closed). "Remove everything" brings them back to
-	 * the normal folder first, because the media library stays (E-0074) and
+	 * the normal folder first, because the media library stays and
 	 * nothing would answer the rule any more.
 	 *
 	 * @return void
@@ -394,7 +396,7 @@ final class UninstallTest extends WP_UnitTestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$custom = $this->save_template( 'single-handbook', '<!-- wp:paragraph --><p>Ours, edited</p><!-- /wp:paragraph -->' );
+		$custom = $this->save_template( 'single-living_handbook_page', '<!-- wp:paragraph --><p>Ours, edited</p><!-- /wp:paragraph -->' );
 
 		// The theme's own single template, customised the same way: not ours.
 		$theme_own = $this->save_template( 'single', '<!-- wp:paragraph --><p>The theme, edited</p><!-- /wp:paragraph -->' );
@@ -458,13 +460,13 @@ final class UninstallTest extends WP_UnitTestCase {
 		set_transient( 'living_handbook_import_abc123', array( 'job' => 'abc123' ), HOUR_IN_SECONDS );
 		set_transient( 'living_handbook_static_def456', array( 'job' => 'def456' ), HOUR_IN_SECONDS );
 		set_transient( 'living_handbook_bundle_report_7', array( 'ok' => 1 ), 120 );
-		set_transient( 'lh_fb_42_2026102612', 3, 2 * HOUR_IN_SECONDS );
+		set_transient( 'living_handbook_fb_42_2026102612', 3, 2 * HOUR_IN_SECONDS );
 		set_transient( 'other_plugin_import_abc', 'keep me', HOUR_IN_SECONDS );
 
 		$this->uninstall();
 
 		$this->assertFalse( $this->option_row( 'living_handbook_moved_pages' ) );
-		foreach ( array( 'living_handbook_import_abc123', 'living_handbook_static_def456', 'living_handbook_bundle_report_7', 'lh_fb_42_2026102612' ) as $name ) {
+		foreach ( array( 'living_handbook_import_abc123', 'living_handbook_static_def456', 'living_handbook_bundle_report_7', 'living_handbook_fb_42_2026102612' ) as $name ) {
 			$this->assertFalse( $this->option_row( '_transient_' . $name ), $name . ' should be gone.' );
 			$this->assertFalse( $this->option_row( '_transient_timeout_' . $name ), 'The timeout of ' . $name . ' too.' );
 		}
@@ -501,19 +503,19 @@ final class UninstallTest extends WP_UnitTestCase {
 	 */
 	public function test_the_opt_in_removes_the_import_meta_but_keeps_the_images(): void {
 		$image = self::factory()->attachment->create( array( 'post_mime_type' => 'image/png' ) );
-		update_post_meta( $image, '_lh_import_file', 'diagram.png' );
-		update_post_meta( $image, '_lh_import_hash', 'abc123' );
+		update_post_meta( $image, '_living_handbook_import_file', 'diagram.png' );
+		update_post_meta( $image, '_living_handbook_import_hash', 'abc123' );
 		update_post_meta( $image, '_wp_attachment_image_alt', 'A diagram' );
 
 		$this->uninstall();
-		$this->assertSame( 'diagram.png', get_post_meta( $image, '_lh_import_file', true ), 'An ordinary uninstall keeps it.' );
+		$this->assertSame( 'diagram.png', get_post_meta( $image, '_living_handbook_import_file', true ), 'An ordinary uninstall keeps it.' );
 
 		update_option( GitSync::OPTION_UNINSTALL, true );
 		$this->uninstall();
 
 		$this->assertSame( 'attachment', get_post_type( $image ), 'The image stays, on purpose.' );
-		$this->assertSame( '', get_post_meta( $image, '_lh_import_file', true ) );
-		$this->assertSame( '', get_post_meta( $image, '_lh_import_hash', true ) );
+		$this->assertSame( '', get_post_meta( $image, '_living_handbook_import_file', true ) );
+		$this->assertSame( '', get_post_meta( $image, '_living_handbook_import_hash', true ) );
 		$this->assertSame( 'A diagram', get_post_meta( $image, '_wp_attachment_image_alt', true ), 'Meta that is not the plugin\'s stays.' );
 	}
 
@@ -525,14 +527,14 @@ final class UninstallTest extends WP_UnitTestCase {
 	 */
 	public function test_the_opt_in_takes_the_bundle_keys_off_ordinary_pages(): void {
 		$page = (int) self::factory()->post->create( array( 'post_type' => 'page' ) );
-		update_post_meta( $page, '_lh_origin_id', 'https://example.org#7' );
-		update_post_meta( $page, '_lh_bundle_key', 'intro' );
+		update_post_meta( $page, '_living_handbook_origin_id', 'https://example.org#7' );
+		update_post_meta( $page, '_living_handbook_bundle_key', 'intro' );
 		update_option( GitSync::OPTION_UNINSTALL, 1 );
 
 		$this->uninstall();
 
 		$this->assertSame( 'page', get_post_type( $page ), 'The page itself stays.' );
-		$this->assertSame( '', get_post_meta( $page, '_lh_origin_id', true ) );
-		$this->assertSame( '', get_post_meta( $page, '_lh_bundle_key', true ) );
+		$this->assertSame( '', get_post_meta( $page, '_living_handbook_origin_id', true ) );
+		$this->assertSame( '', get_post_meta( $page, '_living_handbook_bundle_key', true ) );
 	}
 }

@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The reading abilities of Living Handbook (Konzept 04, E-0056).
+ * The reading abilities of Living Handbook.
  *
  * Registered only where the Abilities API exists, WordPress 6.9 and later; the
  * plugin itself still runs from 6.8. Each ability reads, none writes content.
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   high-level public flag, 6.9 only show_in_rest, the MCP Adapter mcp.public
  *   before public. Set together, the exposure is the same on every version.
  * - The annotations readonly, not destructive, idempotent. The search counts a
- *   search without a hit (E-0078); that is bookkeeping about the search, not a
+ *   search without a hit; that is bookkeeping about the search, not a
  *   change to anything a reader or an editor sees, and it is not counted as
  *   writing here.
  */

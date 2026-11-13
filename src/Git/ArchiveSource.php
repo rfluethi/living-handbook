@@ -268,6 +268,8 @@ final class ArchiveSource {
 		 * A host added here is trusted to serve archive content. It does not
 		 * become an allowed source for individual pages, that list is separate.
 		 *
+		 * @since 0.55.0
+		 *
 		 * @param string[] $hosts Allowed host names. Default codeload.github.com and api.github.com.
 		 */
 		$allowed = apply_filters( 'living_handbook_archive_allowed_hosts', array_merge( self::ARCHIVE_HOSTS, array( 'api.github.com' ) ) );
@@ -295,6 +297,8 @@ final class ArchiveSource {
 
 		/**
 		 * Filters the largest repository archive that is downloaded, in bytes.
+		 *
+		 * @since 0.55.0
 		 *
 		 * @param int $bytes Maximum size. Default 50 MB.
 		 */

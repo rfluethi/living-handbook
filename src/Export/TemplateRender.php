@@ -3,7 +3,7 @@
  * Render a handbook page for the export the way the site renders it.
  *
  * The export renders the block template, the same
- * `living-handbook//single-handbook` the front end uses, and the edited version
+ * `living-handbook//single-living_handbook_page` the front end uses, and the edited version
  * of it when there is one. What comes out has the blocks where the site put
  * them, because it is the same markup going through the same renderers. A page
  * built here by hand, in an order decided here, would ignore every change a
@@ -45,7 +45,7 @@ final class TemplateRender {
 	/**
 	 * The template the single handbook page uses.
 	 */
-	private const TEMPLATE = 'single-handbook';
+	private const TEMPLATE = 'single-' . Handbook::POST_TYPE;
 
 	/**
 	 * Blocks that are cut before rendering, by their full name.
@@ -59,6 +59,9 @@ final class TemplateRender {
 		// The theme's header and footer, with a site navigation that leads
 		// nowhere once the page is a file.
 		'core/template-part',
+		// The trail leads to the site's home page, the overview and the handbook
+		// entry page, none of which is part of the export.
+		'core/breadcrumbs',
 		// Everything below needs a server to answer it.
 		'living-handbook/feedback',
 		'living-handbook/search',

@@ -1,6 +1,6 @@
 <?php
 /**
- * Where the files of a handbook page live (E-0076, Konzept 10).
+ * Where the files of a handbook page live.
  *
  * @package LivingHandbook
  */

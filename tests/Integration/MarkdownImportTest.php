@@ -504,6 +504,46 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The import routes describe their arguments, and a value of the wrong
+	 * type is refused before the callback runs.
+	 *
+	 * @return void
+	 */
+	public function test_import_routes_describe_their_arguments(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$routes = rest_get_server()->get_routes();
+		foreach ( array( '/convert', '/create', '/finalize', '/import-github' ) as $route ) {
+			$this->assertNotEmpty( $routes[ '/living-handbook/v1' . $route ][0]['args'], $route );
+		}
+
+		$request = new \WP_REST_Request( 'POST', '/living-handbook/v1/finalize' );
+		$request->set_param( 'ids', 'abc' );
+		$this->assertSame( 400, rest_do_request( $request )->get_status() );
+
+		$request = new \WP_REST_Request( 'POST', '/living-handbook/v1/create' );
+		$request->set_param( 'handbook', 'not a number' );
+		$this->assertSame( 400, rest_do_request( $request )->get_status() );
+	}
+
+	/**
+	 * Front matter fills the fields the transport block leaves open, and its
+	 * title stands in when the text has no heading.
+	 *
+	 * @return void
+	 */
+	public function test_front_matter_fills_what_the_transport_block_leaves_open(): void {
+		$result = ( new MarkdownConverter() )->convert(
+			"---\ntitle: Aus dem Kopf\ndescription: Kurz.\nsidebar_position: 2\ntype: Anleitung\n---\nText.\n\n## Transport-Metadaten\n* Seitentyp: Referenz\n"
+		);
+
+		$this->assertSame( 'Aus dem Kopf', $result['title'] );
+		$this->assertSame( 'Referenz', $result['transport']['page_type'] );
+		$this->assertSame( 'Kurz.', $result['transport']['excerpt'] );
+		$this->assertSame( 2, $result['transport']['order'] );
+		$this->assertStringNotContainsString( 'sidebar', $result['html'] );
+	}
+
+	/**
 	 * Two sources that share a path ("index.md" in two MkDocs projects) stay two
 	 * pages when they go into two handbooks, also when one handbook sits below
 	 * the other. The lookup used to include the child handbooks, so an import

@@ -57,7 +57,7 @@ final class SearchAndFilterBlocksTest extends WP_UnitTestCase {
 			)
 		);
 		wp_set_object_terms( $post_id, array( $this->term_id ), Handbooks::TAXONOMY );
-		wp_set_object_terms( $post_id, array( 'Onboarding' ), 'handbook_topic' );
+		wp_set_object_terms( $post_id, array( 'Onboarding' ), 'living_handbook_topic' );
 
 		$link = get_term_link( $this->term_id, Handbooks::TAXONOMY );
 		$this->go_to( is_string( $link ) ? $link : '/' );
@@ -126,7 +126,7 @@ final class SearchAndFilterBlocksTest extends WP_UnitTestCase {
 		$out = ( new Blocks() )->render_search_form( array() );
 
 		$this->assertStringContainsString( 'living-handbook-start__search', $out );
-		$this->assertStringContainsString( 'name="lh_s"', $out );
+		$this->assertStringContainsString( 'name="living_handbook_search"', $out );
 		$this->assertStringContainsString( (string) get_term_link( $this->term_id, Handbooks::TAXONOMY ), $out );
 	}
 
@@ -166,7 +166,7 @@ final class SearchAndFilterBlocksTest extends WP_UnitTestCase {
 		$out = ( new Blocks() )->render_search_form( array( 'buttonPosition' => 'no-button' ) );
 
 		$this->assertStringNotContainsString( '<button', $out );
-		$this->assertStringContainsString( 'name="lh_s"', $out );
+		$this->assertStringContainsString( 'name="living_handbook_search"', $out );
 		$this->assertStringContainsString( 'method="get"', $out );
 	}
 

@@ -18,6 +18,7 @@ use LivingHandbook\Frontend\Entry;
 use LivingHandbook\Frontend\Filters;
 use LivingHandbook\Frontend\Navigation;
 use LivingHandbook\Frontend\PageMeta;
+use LivingHandbook\Frontend\PageNav;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
@@ -104,6 +105,7 @@ final class Blocks {
 			'filters'     => array( $this, 'render_filters' ),
 			'lessons'     => array( $this, 'render_lessons' ),
 			'path-nav'    => array( $this, 'render_path_nav' ),
+			'page-nav'    => array( $this, 'render_page_nav' ),
 			'paths'       => array( $this, 'render_paths' ),
 		);
 		foreach ( $blocks as $dir => $callback ) {
@@ -164,7 +166,24 @@ final class Blocks {
 	 * @return string
 	 */
 	public function render_path_nav( array $attributes ): string {
-		$markup = PathView::render_path_nav();
+		$markup = PathView::render_path_nav( 'bottom' === ( $attributes['position'] ?? 'top' ) );
+
+		return '' === $markup ? '' : self::with_block_attributes( $markup, $attributes );
+	}
+
+	/**
+	 * Renders the links to the previous and the next page of the handbook.
+	 *
+	 * Returns an empty string where there is nothing to link to, and while the
+	 * page is read as a lesson of a learning path (PageNav::render()).
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @return string
+	 */
+	public function render_page_nav( array $attributes ): string {
+		$markup = PageNav::render();
 
 		return '' === $markup ? '' : self::with_block_attributes( $markup, $attributes );
 	}

@@ -15,7 +15,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Git\ArchiveSource;
-use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\FolderImport;
 use LivingHandbook\Handbook\Handbooks;
 use WP_Error;
 use WP_UnitTestCase;
@@ -274,7 +274,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$this->serve_repository();
 		$this->stop_after_every_page();
 
-		$git    = new GitSync();
+		$git    = new FolderImport();
 		$result = $git->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Chunked handbook' ), false );
 
 		$this->assertIsArray( $result );
@@ -320,7 +320,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$this->serve_repository();
 		$this->stop_after_every_page();
 
-		$git    = new GitSync();
+		$git    = new FolderImport();
 		$result = $git->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Linked handbook' ), false );
 		$this->assertIsArray( $result );
 
@@ -346,7 +346,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 
 		$pages = get_posts(
 			array(
-				'post_type'      => 'handbook',
+				'post_type'      => 'living_handbook_page',
 				'post_status'    => 'any',
 				'posts_per_page' => -1,
 				'title'          => 'Page 01',
@@ -376,7 +376,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$this->limit_from_the_second_file();
 		$this->serve_repository();
 
-		$git    = new GitSync();
+		$git    = new FolderImport();
 		$result = $git->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Limited handbook' ), false );
 
 		$this->assertIsArray( $result );
@@ -388,7 +388,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 
 		$imported = get_posts(
 			array(
-				'post_type'      => 'handbook',
+				'post_type'      => 'living_handbook_page',
 				'post_status'    => 'any',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
@@ -411,7 +411,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$this->limit_from_the_second_file();
 		$this->serve_repository();
 
-		$result = ( new GitSync() )->import_folder_complete( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Limited at once' ), false );
+		$result = ( new FolderImport() )->import_folder_complete( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Limited at once' ), false );
 
 		$this->assertIsArray( $result );
 		$this->assertArrayHasKey( 'retry_after', $result, 'It has to say when asking again makes sense.' );
@@ -429,7 +429,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$this->make_repository( 5 );
 		$this->serve_repository();
 
-		$git   = new GitSync();
+		$git   = new FolderImport();
 		$whole = $git->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Whole handbook' ), false );
 		$this->assertIsArray( $whole );
 		$this->assertArrayNotHasKey( 'job', $whole, 'A small import finishes in one pass.' );
@@ -455,7 +455,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$this->serve_repository();
 		$this->stop_after_every_page();
 
-		$git = new GitSync();
+		$git = new FolderImport();
 		$git->import_folder_complete( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Archive handbook' ), false );
 
 		$this->assertSame( 1, $this->requests_matching( '/zipball/' ), 'Every pass reopens the file the first one downloaded.' );
@@ -472,7 +472,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$this->serve_repository();
 		$this->stop_after_every_page();
 
-		$git    = new GitSync();
+		$git    = new FolderImport();
 		$result = $git->import_folder( 'https://github.com/example/repo/tree/main/handbuch/de', $this->handbook( 'Owned handbook' ), false );
 		$this->assertArrayHasKey( 'job', $result );
 
@@ -491,7 +491,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 	public function test_a_forgotten_job_is_reported(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		$result = ( new GitSync() )->import_folder( '', 0, false, 'nosuchjobatall' );
+		$result = ( new FolderImport() )->import_folder( '', 0, false, 'nosuchjobatall' );
 
 		$this->assertInstanceOf( WP_Error::class, $result );
 		$this->assertSame( 410, $result->get_error_data()['status'] ?? 0 );
@@ -528,7 +528,7 @@ final class FolderImportChunkedTest extends WP_UnitTestCase {
 		$old = (string) tempnam( sys_get_temp_dir(), 'lh-archive' );
 		touch( $old, time() - 3 * HOUR_IN_SECONDS );
 
-		( new GitSync() )->import_folder( 'not a tree url' );
+		( new FolderImport() )->import_folder( 'not a tree url' );
 
 		$this->assertFileDoesNotExist( $old );
 	}

@@ -187,7 +187,7 @@ final class TrainingAccessTest extends WP_UnitTestCase {
 	/**
 	 * The single REST item of a learning path is emptied for a caller who may
 	 * not read it. Without this the type would hand out its title and content
-	 * under /wp/v2/lh_training/<id>.
+	 * under /wp/v2/living_handbook_path/<id>.
 	 *
 	 * @return void
 	 */

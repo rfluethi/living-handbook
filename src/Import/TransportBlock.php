@@ -14,9 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Turns the German transport block (a bullet list of «Label: Value» lines) into
- * a normalised array. Placeholders such as [JJJJ-MM-TT] or [Rolle] count as
- * empty; [ANNAHME: X] resolves to X. Pure string handling, no WordPress calls.
+ * Turns the transport block (a bullet list of «Label: Value» lines) into a
+ * normalised array. Placeholders such as [JJJJ-MM-TT] or [Rolle] count as
+ * empty; [ANNAHME: X] and [ASSUMPTION: X] resolve to X. Pure string handling,
+ * no WordPress calls.
  *
  * Some fields accept more than one label. The taxonomy that is shown as "Topics"
  * in the interface ("Themen" in German) accepts, in order of preference,
@@ -24,9 +25,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  * interface label and is the preferred one for new drafts; «Bereich» and the
  * older «Themengebiet» keep the existing corpus of drafts working.
  *
- * The labels are German because the drafts this block travels with are; they
- * are data, not interface text. One value has a meaning of its own:
- * «Eltern-Seite: oberste Ebene» puts the page at the top level
+ * The labels are data, not interface text, so they are not translated with
+ * the site: a file has to mean the same on every installation. They began as
+ * German only, because the first drafts were. Since 0.83.0 every field has an
+ * English label as well, and a team that writes in English no longer has to
+ * head its data sheet «Prüfintervall». Both are read on every site, whatever
+ * its language; within one field the German label wins when a block carries
+ * both. The export keeps writing the German ones, which every version reads.
+ *
+ * One value has a meaning of its own: «Eltern-Seite: oberste Ebene», or
+ * «Parent page: top level», puts the page at the top level
  * (Postprocessor::apply_transport()).
  */
 final class TransportBlock {
@@ -37,19 +45,47 @@ final class TransportBlock {
 	 *
 	 * @var array<string, string[]>
 	 */
-	private const LABELS = array(
-		'page_type' => array( 'seitentyp' ),
-		'role'      => array( 'verantwortliche rolle' ),
-		'topic'     => array( 'thema', 'bereich', 'themengebiet' ),
-		'audiences' => array( 'zielgruppe' ),
-		'handbook'  => array( 'handbuch' ),
-		'parent'    => array( 'eltern-seite' ),
-		'order'     => array( 'reihenfolge' ),
-		'excerpt'   => array( 'textauszug' ),
-		'reviewed'  => array( 'letzte prüfung' ),
-		'interval'  => array( 'prüfintervall' ),
+	public const LABELS = array(
+		'page_type' => array( 'seitentyp', 'page type' ),
+		'role'      => array( 'verantwortliche rolle', 'responsible role' ),
+		'topic'     => array( 'thema', 'bereich', 'themengebiet', 'topic' ),
+		'audiences' => array( 'zielgruppe', 'audience', 'audiences' ),
+		'handbook'  => array( 'handbuch', 'handbook' ),
+		'parent'    => array( 'eltern-seite', 'parent page' ),
+		'order'     => array( 'reihenfolge', 'order' ),
+		'excerpt'   => array( 'textauszug', 'excerpt' ),
+		'reviewed'  => array( 'letzte prüfung', 'last reviewed' ),
+		'interval'  => array( 'prüfintervall', 'review interval' ),
 		'slug'      => array( 'slug' ),
 	);
+
+	/**
+	 * The heading that starts the block, as a pattern for one line: «##
+	 * Transport-Metadaten», or in English «## Transport metadata». Matched
+	 * without regard to case.
+	 *
+	 * @since 0.83.0
+	 */
+	public const HEADING_PATTERN = '/^##[ \t]*Transport(?:-Metadaten|[ -]metadata)\b/i';
+
+	/**
+	 * The parent values that mean the top level rather than a page title.
+	 *
+	 * @since 0.83.0
+	 */
+	private const TOP_LEVEL = array( 'oberste ebene', 'top level' );
+
+	/**
+	 * Determines whether a parent value names the top level.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param string $value Value of the parent line.
+	 * @return bool
+	 */
+	public static function is_top_level( string $value ): bool {
+		return in_array( mb_strtolower( trim( $value ) ), self::TOP_LEVEL, true );
+	}
 
 	/**
 	 * Parses the raw transport section.
@@ -126,7 +162,7 @@ final class TransportBlock {
 	 */
 	private function value( array $values, string $key ): string {
 		$value = isset( $values[ $key ] ) ? $values[ $key ] : '';
-		if ( preg_match( '/\[ANNAHME:\s*(.+?)\]/', $value, $assumption ) ) {
+		if ( preg_match( '/\[(?:ANNAHME|ASSUMPTION):\s*(.+?)\]/', $value, $assumption ) ) {
 			$value = trim( $assumption[1] );
 		}
 		if ( preg_match( '/^\[.*\]$/', trim( $value ) ) ) {

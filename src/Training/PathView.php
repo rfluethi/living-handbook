@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Renders the lesson list on a learning path, and the path bar on a lesson.
  *
  * How a lesson knows which path it is being read in: the links out of a path
- * carry it in the URL (`?lh_path=<id>`). A page can sit in several paths, and
+ * carry it in the URL (`?living_handbook_path_id=<id>`). A page can sit in several paths, and
  * nothing on the page itself could say which one the reader came through. The
  * alternative, remembering it in the browser, would make the same URL mean
  * different things for different people and break the moment somebody shares a
@@ -40,7 +40,7 @@ final class PathView {
 	/**
 	 * The query argument that carries the path a lesson is read in.
 	 */
-	public const QUERY_ARG = 'lh_path';
+	public const QUERY_ARG = 'living_handbook_path_id';
 
 	/**
 	 * Returns the learning path the current request is being read in, or 0.
@@ -102,24 +102,64 @@ final class PathView {
 				. '</p></div>';
 		}
 
-		$items = '';
+		// Sections (0.83.0): a heading stands before the lesson it was given
+		// to. When this reader does not see that lesson, the heading moves on
+		// to the next one they do see, so a group never loses its title. The
+		// list is split into one numbered list per section, numbered on.
+		$stored_ids = Lessons::stored( $post->ID );
+		$visible    = array_flip( wp_list_pluck( $lessons, 'ID' ) );
+		$sections   = Lessons::sections( $post->ID );
+		$headings   = array();
+		$pending    = '';
+		foreach ( $stored_ids as $stored_id ) {
+			$pending = $sections[ $stored_id ] ?? $pending;
+			if ( isset( $visible[ $stored_id ] ) && '' !== $pending ) {
+				$headings[ $stored_id ] = $pending;
+				$pending                = '';
+			}
+		}
+
+		// The word counts of all lessons in one query, not one per lesson.
+		update_meta_cache( 'post', array_keys( $visible ) );
+
+		// Read on the server for a signed-in reader (Progress), in the browser
+		// for everybody; the script merges the two.
+		$read    = array_flip( Progress::read( $user_id, $post->ID ) );
+		$minutes = array();
+		$groups  = '';
+		$items   = '';
+		$open_at = 1;
 		foreach ( $lessons as $index => $lesson ) {
+			if ( isset( $headings[ $lesson->ID ] ) ) {
+				$groups .= self::lesson_group( $items, $open_at );
+				$groups .= '<h2 class="living-handbook-path__section">' . esc_html( $headings[ $lesson->ID ] ) . '</h2>';
+				$items   = '';
+				$open_at = $index + 1;
+			}
 			$permalink = get_permalink( $lesson->ID );
 			$url       = is_string( $permalink ) ? self::lesson_url( $permalink, $post->ID ) : '';
+			$time      = ReadingTime::label( ReadingTime::minutes( array( $lesson->ID ) ) );
+			$is_read   = isset( $read[ $lesson->ID ] );
 
-			$items .= sprintf(
-				'<li class="living-handbook-path__item" data-lesson="%1$s">'
+			$minutes[] = $lesson->ID;
+			$items    .= sprintf(
+				'<li class="living-handbook-path__item%6$s" data-lesson="%1$s">'
 				. '<span class="living-handbook-path__number" aria-hidden="true">%2$s</span>'
 				. '<a class="living-handbook-path__link" href="%3$s">%4$s</a>'
-				. '<span class="living-handbook-path__state" data-done-label="%5$s"></span>'
+				. '%7$s'
+				. '<span class="living-handbook-path__state" data-done-label="%5$s">%8$s</span>'
 				. '</li>',
 				esc_attr( (string) $lesson->ID ),
 				esc_html( (string) ( $index + 1 ) ),
 				esc_url( $url ),
 				esc_html( get_the_title( $lesson->ID ) ),
-				esc_attr__( 'read', 'living-handbook' )
+				esc_attr__( 'read', 'living-handbook' ),
+				$is_read ? ' is-read' : '',
+				'' === $time ? '' : ' <span class="living-handbook-path__time">' . esc_html( $time ) . '</span>',
+				$is_read ? esc_html__( 'read', 'living-handbook' ) : ''
 			);
 		}
+		$groups .= self::lesson_group( $items, $open_at );
 
 		$first      = $lessons[0];
 		$first_link = get_permalink( $first->ID );
@@ -127,6 +167,11 @@ final class PathView {
 
 		/* translators: %d: number of lessons in a learning path. */
 		$count_label = sprintf( _n( '%d lesson', '%d lessons', $total, 'living-handbook' ), $total );
+		$total_time  = ReadingTime::label( ReadingTime::minutes( $minutes ) );
+		if ( '' !== $total_time ) {
+			/* translators: 1: number of lessons ("8 lessons"), 2: reading time ("about 35 minutes"). */
+			$count_label = sprintf( __( '%1$s, %2$s', 'living-handbook' ), $count_label, $total_time );
+		}
 
 		// The progress line ("2 of 8 lessons read") is written by the script,
 		// which knows how many have been read, but its plural form follows the
@@ -140,22 +185,44 @@ final class PathView {
 			_n( '%1$d of %2$d lesson read', '%1$d of %2$d lessons read', $total, 'living-handbook' )
 		);
 
+		$note = $user_id > 0
+			? __( 'What you have read is saved with your account and counts once you reach the end of a lesson.', 'living-handbook' )
+			: __( 'What you have read is remembered in this browser only, so it is gone when you clear the browser data or switch device.', 'living-handbook' );
+
 		return sprintf(
-			'<div class="living-handbook-path" data-path="%1$s" data-total="%2$s" data-progress="%8$s">'
+			'<div class="living-handbook-path" data-path="%1$s" data-total="%2$s" data-progress="%8$s" data-read="%9$s">'
 			. '<p class="living-handbook-path__progress" role="status">%3$s</p>'
-			. '<ol class="living-handbook-path__list">%4$s</ol>'
+			. '%4$s'
 			. '<p class="living-handbook-path__start"><a class="living-handbook-path__button" href="%5$s">%6$s</a></p>'
 			. '<p class="living-handbook-path__note">%7$s</p>'
 			. '</div>',
 			esc_attr( (string) $post->ID ),
 			esc_attr( (string) $total ),
 			esc_html( $count_label ),
-			$items,
+			$groups,
 			esc_url( $start ),
 			esc_html__( 'Start', 'living-handbook' ),
-			esc_html__( 'What you have read is remembered in this browser only, so it is gone when you clear the browser data or switch device.', 'living-handbook' ),
-			esc_attr( $progress )
+			esc_html( $note ),
+			esc_attr( $progress ),
+			esc_attr( (string) wp_json_encode( array_keys( $read ) ) )
 		);
+	}
+
+	/**
+	 * One numbered list of lessons, numbered from where the section starts.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param string $items Rendered list items.
+	 * @param int    $start Number of the first item.
+	 * @return string Empty when there are no items.
+	 */
+	private static function lesson_group( string $items, int $start ): string {
+		if ( '' === $items ) {
+			return '';
+		}
+
+		return '<ol class="living-handbook-path__list"' . ( $start > 1 ? ' start="' . esc_attr( (string) $start ) . '"' : '' ) . '>' . $items . '</ol>';
 	}
 
 	/**
@@ -188,6 +255,11 @@ final class PathView {
 		// The lessons of all paths at once, rather than path by path.
 		$lessons = Lessons::visible_ids_for( wp_list_pluck( $paths, 'ID' ), $user_id );
 
+		$all_lessons = array_merge( array(), ...array_values( $lessons ) );
+		if ( array() !== $all_lessons ) {
+			update_meta_cache( 'post', $all_lessons );
+		}
+
 		$items = '';
 		foreach ( $paths as $path ) {
 			$permalink = get_permalink( $path->ID );
@@ -195,18 +267,20 @@ final class PathView {
 				continue;
 			}
 			$count = count( $lessons[ $path->ID ] ?? array() );
+			/* translators: %d: number of lessons in a learning path. */
+			$label = sprintf( _n( '%d lesson', '%d lessons', $count, 'living-handbook' ), $count );
+			// The word counts are post meta, read for all lessons in one query.
+			$time = ReadingTime::label( ReadingTime::minutes( $lessons[ $path->ID ] ?? array() ) );
+			if ( '' !== $time ) {
+				/* translators: 1: number of lessons ("8 lessons"), 2: reading time ("about 35 minutes"). */
+				$label = sprintf( __( '%1$s, %2$s', 'living-handbook' ), $label, $time );
+			}
 
 			$items .= sprintf(
 				'<li class="living-handbook-paths__item"><a href="%1$s">%2$s</a> <span class="living-handbook-paths__count">%3$s</span></li>',
 				esc_url( $permalink ),
 				esc_html( get_the_title( $path->ID ) ),
-				esc_html(
-					sprintf(
-						/* translators: %d: number of lessons in a learning path. */
-						_n( '%d lesson', '%d lessons', $count, 'living-handbook' ),
-						$count
-					)
-				)
+				esc_html( $label )
 			);
 		}
 
@@ -259,9 +333,13 @@ final class PathView {
 	 * not in the path renders nothing rather than an error, because the argument
 	 * can be stale, guessed or simply wrong, and none of that is worth a message.
 	 *
+	 * @since 0.83.0 The $at_end parameter.
+	 *
+	 * @param bool $at_end Whether this is the bar below the text rather than the
+	 *                     one above the title.
 	 * @return string
 	 */
-	public static function render_path_nav(): string {
+	public static function render_path_nav( bool $at_end = false ): string {
 		if ( ! Training::is_enabled() ) {
 			return '';
 		}
@@ -306,14 +384,22 @@ final class PathView {
 			$links .= self::step_link( $lessons[ $position ], $training_id, __( 'Next', 'living-handbook' ), 'next' );
 		}
 
+		// The bar stands twice in the shipped template: above the title, and
+		// again below the text, where a reader who has finished the lesson
+		// looks for the next one. Two navigation landmarks need two names, or a
+		// screen reader lists "Learning path" twice.
+		$label = $at_end
+			? __( 'Learning path, continue', 'living-handbook' )
+			: __( 'Learning path', 'living-handbook' );
+
 		return sprintf(
-			'<nav class="living-handbook-pathbar" data-path="%1$s" data-lesson="%2$s" aria-label="%3$s">'
+			'<nav class="living-handbook-pathbar%8$s" data-path="%1$s" data-lesson="%2$s" aria-label="%3$s">'
 			. '<p class="living-handbook-pathbar__where"><a href="%4$s">%5$s</a> <span class="living-handbook-pathbar__position">%6$s</span></p>'
 			. '<p class="living-handbook-pathbar__steps">%7$s</p>'
 			. '</nav>',
 			esc_attr( (string) $training_id ),
 			esc_attr( (string) $post->ID ),
-			esc_attr__( 'Learning path', 'living-handbook' ),
+			esc_attr( $label ),
 			esc_url( $path_url ),
 			esc_html( get_the_title( $training_id ) ),
 			esc_html(
@@ -324,7 +410,8 @@ final class PathView {
 					$total
 				)
 			),
-			$links
+			$links,
+			$at_end ? ' living-handbook-pathbar--end' : ''
 		);
 	}
 
@@ -345,7 +432,8 @@ final class PathView {
 
 		return sprintf(
 			'<a class="living-handbook-pathbar__step living-handbook-pathbar__step--%1$s" href="%2$s" rel="%1$s">'
-			. '<span class="living-handbook-pathbar__direction">%3$s</span>'
+			// The space is for the accessible name, see Frontend\PageNav::render().
+			. '<span class="living-handbook-pathbar__direction">%3$s</span> '
 			. '<span class="living-handbook-pathbar__title">%4$s</span></a>',
 			esc_attr( $direction ),
 			esc_url( self::lesson_url( $permalink, $training_id ) ),

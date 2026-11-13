@@ -10,11 +10,12 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\SourceAdmin;
 use LivingHandbook\PostType\Handbook;
 use WP_UnitTestCase;
 
 /**
- * GitSync::sync_error_notice().
+ * SourceAdmin::sync_error_notice().
  */
 final class SyncErrorNoticeTest extends WP_UnitTestCase {
 
@@ -44,7 +45,7 @@ final class SyncErrorNoticeTest extends WP_UnitTestCase {
 		);
 		foreach ( $ids as $id ) {
 			update_post_meta( (int) $id, GitSync::META_SOURCE, GitSync::SOURCE_GITHUB );
-			update_post_meta( (int) $id, '_lh_sync_error', '1' );
+			update_post_meta( (int) $id, '_living_handbook_sync_error', '1' );
 		}
 		return array_map( 'intval', $ids );
 	}
@@ -59,7 +60,7 @@ final class SyncErrorNoticeTest extends WP_UnitTestCase {
 		set_current_screen( 'edit-' . Handbook::POST_TYPE );
 
 		ob_start();
-		( new GitSync() )->sync_error_notice();
+		( new SourceAdmin() )->sync_error_notice();
 		return (string) ob_get_clean();
 	}
 

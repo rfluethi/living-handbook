@@ -38,7 +38,7 @@ final class EditorWrapperTest extends TestCase {
 		$decoded = json_decode( $output, true );
 		$this->assertIsArray( $decoded, 'Output: ' . $output );
 
-		$this->assertCount( 14, $decoded, 'blocks.js registers the fourteen server-rendered blocks.' );
+		$this->assertCount( 15, $decoded, 'blocks.js registers the fifteen server-rendered blocks.' );
 		$this->assertSame( array(), array_keys( array_filter( $decoded, static fn( $wrapped ) => true !== $wrapped ) ), 'Blocks whose editor view is not inside the block wrapper.' );
 	}
 }

@@ -32,13 +32,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * It does not sanitize and does not need to: the result is text, nothing in
  * it is rendered as markup by the plugin. What the model then does with
- * instructions inside a page is the risk Konzept 04 names, not one this can
+ * instructions inside a page is a known risk of AI access, not one this can
  * remove.
  *
  * The optional $hide_url callback decides, for each link and image address,
  * whether the address may be shown. In a restricted handbook the uploads are
- * reachable by anyone who has their address until the file protection of
- * E-0076 exists, so the ability passes a callback that hides upload addresses
+ * reachable by anyone who has their address unless they are attached to a
+ * page of that handbook (Files\ProtectedFiles), so the ability passes a callback that hides upload addresses
  * there and keeps only the link text or the image's alternative text.
  */
 final class TextConverter {

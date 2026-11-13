@@ -42,7 +42,7 @@ final class Handbook {
 	/**
 	 * Name of the post type of a handbook page.
 	 */
-	public const POST_TYPE = 'handbook';
+	public const POST_TYPE = 'living_handbook_page';
 
 	/**
 	 * Style handle that carries the divider of the admin submenu.
@@ -119,15 +119,38 @@ final class Handbook {
 	 * @return void
 	 */
 	public function register_post_type(): void {
+		// Every label WordPress shows somewhere is named. A label left out falls
+		// back to the one for pages, and the editor then confirms "Page
+		// published." for a handbook page, and a screen reader announces the
+		// list as "Pages list".
 		$labels = array(
-			'name'          => __( 'Handbook', 'living-handbook' ),
-			'singular_name' => __( 'Handbook page', 'living-handbook' ),
-			'menu_name'     => __( 'Handbook', 'living-handbook' ),
-			'all_items'     => __( 'Handbook pages', 'living-handbook' ),
-			'add_new'       => __( 'New pages', 'living-handbook' ),
-			'add_new_item'  => __( 'Add new handbook page', 'living-handbook' ),
-			'edit_item'     => __( 'Edit handbook page', 'living-handbook' ),
-			'search_items'  => __( 'Search handbook pages', 'living-handbook' ),
+			'name'                     => __( 'Handbook', 'living-handbook' ),
+			'singular_name'            => __( 'Handbook page', 'living-handbook' ),
+			'menu_name'                => __( 'Handbook', 'living-handbook' ),
+			'all_items'                => __( 'Handbook pages', 'living-handbook' ),
+			'add_new'                  => __( 'New pages', 'living-handbook' ),
+			'add_new_item'             => __( 'Add new handbook page', 'living-handbook' ),
+			'new_item'                 => __( 'New handbook page', 'living-handbook' ),
+			'edit_item'                => __( 'Edit handbook page', 'living-handbook' ),
+			'view_item'                => __( 'View handbook page', 'living-handbook' ),
+			'view_items'               => __( 'View handbook pages', 'living-handbook' ),
+			'search_items'             => __( 'Search handbook pages', 'living-handbook' ),
+			'not_found'                => __( 'No handbook pages found.', 'living-handbook' ),
+			'not_found_in_trash'       => __( 'No handbook pages found in Trash.', 'living-handbook' ),
+			'parent_item_colon'        => __( 'Parent handbook page:', 'living-handbook' ),
+			'insert_into_item'         => __( 'Insert into handbook page', 'living-handbook' ),
+			'uploaded_to_this_item'    => __( 'Uploaded to this handbook page', 'living-handbook' ),
+			'filter_items_list'        => __( 'Filter handbook pages list', 'living-handbook' ),
+			'items_list_navigation'    => __( 'Handbook pages list navigation', 'living-handbook' ),
+			'items_list'               => __( 'Handbook pages list', 'living-handbook' ),
+			'item_published'           => __( 'Handbook page published.', 'living-handbook' ),
+			'item_published_privately' => __( 'Handbook page published privately.', 'living-handbook' ),
+			'item_reverted_to_draft'   => __( 'Handbook page reverted to draft.', 'living-handbook' ),
+			'item_trashed'             => __( 'Handbook page trashed.', 'living-handbook' ),
+			'item_scheduled'           => __( 'Handbook page scheduled.', 'living-handbook' ),
+			'item_updated'             => __( 'Handbook page updated.', 'living-handbook' ),
+			'item_link'                => __( 'Handbook page link', 'living-handbook' ),
+			'item_link_description'    => __( 'A link to a handbook page.', 'living-handbook' ),
 		);
 
 		register_post_type(
@@ -155,6 +178,8 @@ final class Handbook {
 				 * collide. A site that needs a different base (a localized one, say)
 				 * can filter it, but changing it on a live site rewrites every page
 				 * URL and needs the permalinks flushed and old links redirected.
+				 *
+				 * @since 0.49.0
 				 *
 				 * @param string $slug The rewrite base. Default 'handbook'.
 				 */
@@ -212,7 +237,7 @@ final class Handbook {
 				return self::submenu_rank( (string) ( $a[2] ?? '' ), $order ) <=> self::submenu_rank( (string) ( $b[2] ?? '' ), $order );
 			}
 		);
-		$submenu[ $parent ] = array_values( $items ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reordering the admin submenu means writing the $submenu global; core does the same.
+		$submenu[ $parent ] = $items; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reordering the admin submenu means writing the $submenu global; core does the same.
 	}
 
 	/**

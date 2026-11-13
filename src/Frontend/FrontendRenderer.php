@@ -19,6 +19,7 @@ use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Training\Training;
 use LivingHandbook\Setup\Onboarding;
 use LivingHandbook\Setup\Settings;
+use LivingHandbook\Training\Progress;
 use WP_HTML_Tag_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -106,6 +107,17 @@ final class FrontendRenderer {
 			wp_add_inline_style( 'living-handbook', $appearance );
 		}
 
+		// On paper the address is printed behind a link (frontend.css, print
+		// rules), because paper cannot follow one. That is for links that lead
+		// elsewhere. A link to another page of this site is navigation, and its
+		// address would fill the line without telling the reader anything. The
+		// style sheet cannot know the address of the site, so this one rule
+		// comes from here. Before the Custom CSS, which may overrule it.
+		wp_add_inline_style(
+			'living-handbook',
+			'@media print{.living-handbook-page a[href^="' . esc_url( home_url( '/' ) ) . '"]::after{content:none !important;}}'
+		);
+
 		// The Custom CSS field keeps the customisation with the plugin, so it is
 		// removed on uninstall, unlike CSS kept in the theme.
 		$custom_css = trim( (string) get_option( Settings::OPTION_CUSTOM_CSS, '' ) );
@@ -145,6 +157,9 @@ final class FrontendRenderer {
 				// search count in Filters::rest_search(), the path progress in
 				// PathView::render_lessons().
 				'pathContinue'    => __( 'Continue', 'living-handbook' ),
+				// Where a signed-in reader's progress is kept (Training\Progress);
+				// a guest's stays in the browser.
+				'progress'        => is_user_logged_in() ? esc_url_raw( rest_url( Filters::REST_NAMESPACE . Progress::REST_ROUTE ) ) : '',
 			)
 		);
 
@@ -213,6 +228,11 @@ final class FrontendRenderer {
 	public function body_class( array $classes ): array {
 		if ( is_singular( Handbook::POST_TYPE ) || is_tax( Handbooks::TAXONOMY ) ) {
 			$classes[] = 'living-handbook-page';
+		}
+		// A class of its own for the page of a learning path, so the rules written
+		// for handbook pages do not start applying to it. The print rules use it.
+		if ( is_singular( Training::POST_TYPE ) ) {
+			$classes[] = 'living-handbook-learning-path';
 		}
 		return $classes;
 	}
@@ -373,6 +393,8 @@ final class FrontendRenderer {
 
 		/**
 		 * Filters the label of the injected top-level handbook submenu.
+		 *
+		 * @since 0.12.0
 		 *
 		 * @param string $label Menu label.
 		 */

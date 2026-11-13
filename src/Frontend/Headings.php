@@ -93,6 +93,8 @@ final class Headings {
 		/**
 		 * Filters whether headings get an id and an anchor link.
 		 *
+		 * @since 0.65.0
+		 *
 		 * @param bool $enabled Whether to add them. Default true.
 		 */
 		if ( ! apply_filters( 'living_handbook_heading_anchors', true ) ) {

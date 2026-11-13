@@ -16,6 +16,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\SourceAdmin;
 use LivingHandbook\PostType\Handbook;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -26,7 +27,7 @@ use WP_REST_Server;
 use WP_UnitTestCase;
 
 /**
- * GitSync::save_meta() and GitSync::sync_now() against upload_files.
+ * SourceAdmin::save_meta() and SourceAdmin::sync_now() against upload_files.
  */
 final class GitSyncRightsTest extends WP_UnitTestCase {
 
@@ -110,7 +111,7 @@ final class GitSyncRightsTest extends WP_UnitTestCase {
 			'living_handbook_source'          => GitSync::SOURCE_GITHUB,
 			'living_handbook_markdown_source' => self::URL,
 		);
-		( new GitSync() )->save_meta( $post_id );
+		( new SourceAdmin() )->save_meta( $post_id );
 	}
 
 	/**
@@ -163,7 +164,7 @@ final class GitSyncRightsTest extends WP_UnitTestCase {
 
 		$refused = false;
 		try {
-			( new GitSync() )->sync_now();
+			( new SourceAdmin() )->sync_now();
 		} catch ( WPDieException $e ) {
 			$refused = true;
 		} catch ( RuntimeException $e ) {
@@ -186,7 +187,7 @@ final class GitSyncRightsTest extends WP_UnitTestCase {
 	public function test_a_contributor_cannot_set_the_source_over_rest(): void {
 		$post_id = $this->own_draft( 'contributor' );
 		// The test case resets the registered meta between tests.
-		( new GitSync() )->register_meta();
+		( new SourceAdmin() )->register_meta();
 
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server();
@@ -251,7 +252,7 @@ final class GitSyncRightsTest extends WP_UnitTestCase {
 	public function test_the_source_box_says_why_github_is_not_offered(): void {
 		$post_id = $this->own_draft( 'contributor' );
 		ob_start();
-		( new GitSync() )->render_meta_box( get_post( $post_id ) );
+		( new SourceAdmin() )->render_meta_box( get_post( $post_id ) );
 		$html = (string) ob_get_clean();
 
 		$this->assertMatchesRegularExpression( '/value="github"[^>]*disabled/', $html );

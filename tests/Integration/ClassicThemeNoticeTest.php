@@ -38,7 +38,7 @@ final class ClassicThemeNoticeTest extends WP_UnitTestCase {
 		parent::set_up();
 		$this->theme = get_stylesheet();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		set_current_screen( 'edit-handbook' );
+		set_current_screen( 'edit-living_handbook_page' );
 	}
 
 	/**
@@ -95,7 +95,7 @@ final class ClassicThemeNoticeTest extends WP_UnitTestCase {
 		set_current_screen( 'dashboard' );
 		$this->assertSame( '', $this->notice() );
 
-		set_current_screen( 'edit-handbook' );
+		set_current_screen( 'edit-living_handbook_page' );
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( '', $this->notice() );
 	}

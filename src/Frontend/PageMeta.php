@@ -97,8 +97,8 @@ final class PageMeta {
 			$items     .= self::item( __( 'Responsible role', 'living-handbook' ), esc_html( $role ), '' );
 		}
 
-		// The version of the handbook, for every reader and without a date
-		// (E-0084). Not the plugin's, which only signed-in people see (E-0082).
+		// The version of the handbook, for every reader and without a date.
+		// Not the plugin's, which only signed-in people see.
 		$term_id = Handbooks::for_post( $post_id );
 		if ( $show_version && $term_id > 0 ) {
 			$items .= self::item( __( 'Handbook version', 'living-handbook' ), esc_html( HandbookVersion::get( $term_id ) ), '' );

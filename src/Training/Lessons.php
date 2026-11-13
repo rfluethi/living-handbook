@@ -112,6 +112,77 @@ final class Lessons {
 	}
 
 	/**
+	 * Sanitizes the section headings of a path: lesson id => heading.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array<int, string>
+	 */
+	public static function sanitize_sections( $value ): array {
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $value as $lesson => $heading ) {
+			$lesson  = absint( $lesson );
+			$heading = is_scalar( $heading ) ? trim( sanitize_text_field( (string) $heading ) ) : '';
+			if ( $lesson > 0 && '' !== $heading ) {
+				$out[ $lesson ] = mb_substr( $heading, 0, 200 );
+			}
+			if ( count( $out ) >= self::MAX ) {
+				break;
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The section headings of a path, for the lessons it still lists.
+	 *
+	 * A heading belongs to the lesson it stands before, not to a position, so
+	 * it moves with the lesson when the order changes. When that lesson is one
+	 * this reader does not see, the heading moves on to the next lesson they
+	 * do see (PathView::render_lessons()).
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param int $training_id Learning path id.
+	 * @return array<int, string> Lesson id => heading.
+	 */
+	public static function sections( int $training_id ): array {
+		if ( $training_id <= 0 ) {
+			return array();
+		}
+
+		return array_intersect_key(
+			self::sanitize_sections( get_post_meta( $training_id, Training::META_SECTIONS, true ) ),
+			array_flip( self::stored( $training_id ) )
+		);
+	}
+
+	/**
+	 * Stores the section headings of a path.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param int                 $training_id Learning path id.
+	 * @param array<mixed, mixed> $sections    Lesson id => heading.
+	 * @return void
+	 */
+	public static function store_sections( int $training_id, array $sections ): void {
+		$clean = array_intersect_key( self::sanitize_sections( $sections ), array_flip( self::stored( $training_id ) ) );
+		if ( array() === $clean ) {
+			delete_post_meta( $training_id, Training::META_SECTIONS );
+
+			return;
+		}
+
+		update_post_meta( $training_id, Training::META_SECTIONS, $clean );
+	}
+
+	/**
 	 * Returns the lessons of a path that this person actually sees, in order.
 	 *
 	 * Four things drop a lesson out: it no longer exists, it is not published,

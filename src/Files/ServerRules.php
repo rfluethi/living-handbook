@@ -127,7 +127,7 @@ final class ServerRules {
 	 * the file lies at /wp-content/uploads/sites/2/... and answers there too.
 	 * The multisite rules of nginx rewrite the first to the second before a
 	 * location is chosen, so the location guards the second, or the file
-	 * would be served by its address without the site's path (E-0085).
+	 * would be served by its address without the site's path.
 	 *
 	 * @param string $path Path of the folder's address.
 	 * @return string
@@ -147,7 +147,7 @@ final class ServerRules {
 
 	/**
 	 * Whether the rule sends the browser on instead of WordPress: a site of a
-	 * network with subdirectories, other than the main site (E-0085).
+	 * network with subdirectories, other than the main site.
 	 *
 	 * WordPress tells the sites of such a network apart by the path of the
 	 * address, and the files of /team-b/ lie under /wp-content/uploads/sites/2/,
@@ -175,6 +175,8 @@ final class ServerRules {
 		/**
 		 * Filters the internal nginx location that holds the protected
 		 * folder, for X-Accel-Redirect.
+		 *
+		 * @since 0.79.0
 		 *
 		 * @param string $path Location, with leading and trailing slash.
 		 */

@@ -1,6 +1,6 @@
 <?php
 /**
- * The Markdown export and its way back in (E-0083).
+ * The Markdown export and its way back in.
  *
  * @package LivingHandbook
  */

@@ -2,7 +2,7 @@
 /**
  * A URL decides the shape of a parameter, not the code that reads it.
  *
- * ?lh_type=x is a string, ?lh_type[]=x a list, ?lh_type[a][]=x a list of
+ * ?living_handbook_filter_type=x is a string, ?living_handbook_filter_type[]=x a list, ?living_handbook_filter_type[a][]=x a list of
  * lists. The facet filter read all three with array_map( 'sanitize_title' ),
  * and the third one reached sanitize_title() as an array. In PHP 8 that is a
  * TypeError, so any visitor could put a handbook page on the "critical error"
@@ -45,7 +45,7 @@ final class RequestShapeTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function tear_down(): void {
-		unset( $_GET['lh_type'], $_GET['lh_topic'] );
+		unset( $_GET['living_handbook_filter_type'], $_GET['living_handbook_filter_topic'] );
 		parent::tear_down();
 	}
 
@@ -55,13 +55,13 @@ final class RequestShapeTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_nested_value_on_the_page_is_dropped(): void {
-		$_GET['lh_type']  = array( 'a' => array( 'x' ), 'how-to' );
-		$_GET['lh_topic'] = 'tools';
+		$_GET['living_handbook_filter_type']  = array( 'a' => array( 'x' ), 'how-to' );
+		$_GET['living_handbook_filter_topic'] = 'tools';
 
 		$selections = Filters::current_selections();
 
-		$this->assertSame( array( 'how-to' ), $selections['lh_type'] ?? null );
-		$this->assertSame( array( 'tools' ), $selections['lh_topic'] ?? null, 'A plain string still counts as one value.' );
+		$this->assertSame( array( 'how-to' ), $selections['living_handbook_filter_type'] ?? null );
+		$this->assertSame( array( 'tools' ), $selections['living_handbook_filter_topic'] ?? null, 'A plain string still counts as one value.' );
 	}
 
 	/**
@@ -80,7 +80,7 @@ final class RequestShapeTest extends WP_UnitTestCase {
 
 		$request = new WP_REST_Request( 'GET', '/' . Filters::REST_NAMESPACE . Filters::REST_ROUTE );
 		$request->set_param( 'term_id', $term );
-		$request->set_param( 'lh_type', array( 'a' => array( 'x' ) ) );
+		$request->set_param( 'living_handbook_filter_type', array( 'a' => array( 'x' ) ) );
 
 		$response = rest_do_request( $request );
 

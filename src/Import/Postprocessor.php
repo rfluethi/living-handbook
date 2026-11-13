@@ -36,25 +36,19 @@ final class Postprocessor {
 	 * Meta holding the parent title a transport block named, until the
 	 * finalize pass has resolved it (see resolve_parent()).
 	 */
-	public const PARENT_META = '_lh_import_parent_title';
+	public const PARENT_META = '_living_handbook_import_parent_title';
 
 	/**
 	 * Meta holding a page's path in its source (folder or MkDocs import, GitHub
 	 * sync), the precise key for re-imports and for resolving links.
 	 */
-	public const META_SOURCE_PATH = '_lh_source_path';
-
-	/**
-	 * The "Eltern-Seite" value that means the top level rather than a page
-	 * title; matched without regard to case.
-	 */
-	private const TOP_LEVEL = 'oberste Ebene';
+	public const META_SOURCE_PATH = '_living_handbook_source_path';
 
 	/**
 	 * Which of order and excerpt the transport block set, so a later sync can
 	 * tell its own value from one that came from elsewhere.
 	 */
-	public const META_TRANSPORT_SET = '_lh_transport_set';
+	public const META_TRANSPORT_SET = '_living_handbook_transport_set';
 
 	/**
 	 * Returns whether a page's menu order was set by its transport block.
@@ -193,7 +187,7 @@ final class Postprocessor {
 		}
 
 		$parent_title = trim( (string) ( $transport['parent'] ?? '' ) );
-		if ( '' !== $parent_title && 0 !== strcasecmp( self::TOP_LEVEL, $parent_title ) ) {
+		if ( '' !== $parent_title && ! TransportBlock::is_top_level( $parent_title ) ) {
 			update_post_meta( $post_id, self::PARENT_META, $parent_title );
 		} else {
 			delete_post_meta( $post_id, self::PARENT_META );

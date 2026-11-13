@@ -6,11 +6,13 @@
 	"category": "living-handbook",
 	"icon": "admin-links",
 	"description": "Shows a note on pages synced from GitHub; renders nothing on other pages.",
+	"keywords": [ "handbook", "living handbook", "documentation" ],
 	"textdomain": "living-handbook",
 	"editorScript": "living-handbook-git-source-note-block",
 	"style": "living-handbook",
 	"example": {},
 	"supports": {
+		"html": false,
 		"anchor": true
 	},
 	"attributes": {

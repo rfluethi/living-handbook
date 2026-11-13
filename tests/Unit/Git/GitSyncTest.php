@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Unit\Git;
 
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\FolderPlan;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -108,7 +109,7 @@ final class GitSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function test_a_tree_url_offers_every_split_of_branch_and_folder(): void {
-		$candidates = GitSync::tree_url_candidates( 'https://github.com/acme/docs/tree/feature/x/handbuch/de' );
+		$candidates = FolderPlan::tree_url_candidates( 'https://github.com/acme/docs/tree/feature/x/handbuch/de' );
 
 		$this->assertSame( array( 'feature', 'feature/x', 'feature/x/handbuch' ), array_column( $candidates, 'branch' ) );
 		$this->assertSame( array( 'x/handbuch/de', 'handbuch/de', 'de' ), array_column( $candidates, 'path' ) );
@@ -120,7 +121,7 @@ final class GitSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function test_a_tree_url_is_decoded(): void {
-		$candidates = GitSync::tree_url_candidates( 'https://github.com/acme/docs/tree/release%2F2/Benutzer%20Handbuch?tab=readme#top' );
+		$candidates = FolderPlan::tree_url_candidates( 'https://github.com/acme/docs/tree/release%2F2/Benutzer%20Handbuch?tab=readme#top' );
 
 		$this->assertSame( 'release/2', $candidates[0]['branch'] );
 		$this->assertSame( 'Benutzer Handbuch', $candidates[0]['path'] );
@@ -132,8 +133,8 @@ final class GitSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function test_a_tree_url_without_a_folder_is_refused(): void {
-		$this->assertSame( array(), GitSync::tree_url_candidates( 'https://github.com/acme/docs/tree/main' ) );
-		$this->assertSame( array(), GitSync::tree_url_candidates( 'https://github.com/acme/docs/blob/main/a.md' ) );
-		$this->assertSame( array(), GitSync::tree_url_candidates( 'https://github.com/acme/docs/tree/main/../secret' ) );
+		$this->assertSame( array(), FolderPlan::tree_url_candidates( 'https://github.com/acme/docs/tree/main' ) );
+		$this->assertSame( array(), FolderPlan::tree_url_candidates( 'https://github.com/acme/docs/blob/main/a.md' ) );
+		$this->assertSame( array(), FolderPlan::tree_url_candidates( 'https://github.com/acme/docs/tree/main/../secret' ) );
 	}
 }

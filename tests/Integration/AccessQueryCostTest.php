@@ -33,7 +33,7 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 	private function make_handbook_with_pages( int $pages ): int {
 		$term_id = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Cost ' . wp_generate_password( 6, false ),
 			)
 		);
@@ -42,11 +42,11 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 		for ( $i = 0; $i < $pages; $i++ ) {
 			$post_id = (int) self::factory()->post->create(
 				array(
-					'post_type'   => 'handbook',
+					'post_type'   => 'living_handbook_page',
 					'post_status' => 'publish',
 				)
 			);
-			wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+			wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 		}
 		return $term_id;
 	}
@@ -109,13 +109,13 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 	public function test_priming_does_not_weaken_the_rule(): void {
 		$public  = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Public ' . wp_generate_password( 6, false ),
 			)
 		);
 		$private = (int) self::factory()->term->create(
 			array(
-				'taxonomy' => 'handbook_set',
+				'taxonomy' => 'living_handbook_set',
 				'name'     => 'Private ' . wp_generate_password( 6, false ),
 			)
 		);
@@ -128,11 +128,11 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 			foreach ( array( $public, $private ) as $term_id ) {
 				$post_id = (int) self::factory()->post->create(
 					array(
-						'post_type'   => 'handbook',
+						'post_type'   => 'living_handbook_page',
 						'post_status' => 'publish',
 					)
 				);
-				wp_set_object_terms( $post_id, array( $term_id ), 'handbook_set' );
+				wp_set_object_terms( $post_id, array( $term_id ), 'living_handbook_set' );
 				if ( $term_id === $public ) {
 					$public_ids[] = $post_id;
 				} else {
@@ -146,7 +146,7 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 
 		$query = new WP_Query(
 			array(
-				'post_type'      => 'handbook',
+				'post_type'      => 'living_handbook_page',
 				'post__in'       => array_merge( $public_ids, $private_ids ),
 				'posts_per_page' => 10,
 				'no_found_rows'  => true,
@@ -168,18 +168,18 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 	 */
 	private function pages_with_a_topic( int $pages ): array {
 		$handbook = $this->make_handbook_with_pages( 0 );
-		$topic    = (int) self::factory()->term->create( array( 'taxonomy' => 'handbook_topic' ) );
+		$topic    = (int) self::factory()->term->create( array( 'taxonomy' => 'living_handbook_topic' ) );
 
 		$ids = array();
 		for ( $i = 0; $i < $pages; $i++ ) {
 			$id = (int) self::factory()->post->create(
 				array(
-					'post_type'   => 'handbook',
+					'post_type'   => 'living_handbook_page',
 					'post_status' => 'publish',
 				)
 			);
-			wp_set_object_terms( $id, array( $handbook ), 'handbook_set' );
-			wp_set_object_terms( $id, array( $topic ), 'handbook_topic' );
+			wp_set_object_terms( $id, array( $handbook ), 'living_handbook_set' );
+			wp_set_object_terms( $id, array( $topic ), 'living_handbook_topic' );
 			$ids[] = $id;
 		}
 		return $ids;
@@ -200,7 +200,7 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 		wp_cache_flush();
 		$query = new WP_Query(
 			array(
-				'post_type'              => 'handbook',
+				'post_type'              => 'living_handbook_page',
 				'post__in'               => $ids,
 				'posts_per_page'         => -1,
 				'no_found_rows'          => true,
@@ -211,8 +211,8 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 
 		$this->assertCount( 4, $query->posts, 'The pages are public and come back.' );
 		foreach ( $ids as $id ) {
-			$this->assertIsArray( wp_cache_get( $id, 'handbook_set_relationships' ), 'The handbook of a page was not read for the decision.' );
-			$this->assertFalse( wp_cache_get( $id, 'handbook_topic_relationships' ), 'The topics were read although the query turned the term cache off.' );
+			$this->assertIsArray( wp_cache_get( $id, 'living_handbook_set_relationships' ), 'The handbook of a page was not read for the decision.' );
+			$this->assertFalse( wp_cache_get( $id, 'living_handbook_topic_relationships' ), 'The topics were read although the query turned the term cache off.' );
 		}
 	}
 
@@ -227,7 +227,7 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 		wp_cache_flush();
 		$query = new WP_Query(
 			array(
-				'post_type'      => 'handbook',
+				'post_type'      => 'living_handbook_page',
 				'post__in'       => $ids,
 				'posts_per_page' => -1,
 				'no_found_rows'  => true,
@@ -238,7 +238,7 @@ final class AccessQueryCostTest extends WP_UnitTestCase {
 		global $wpdb;
 		$before = $wpdb->num_queries;
 		foreach ( $ids as $id ) {
-			get_the_terms( $id, 'handbook_topic' );
+			get_the_terms( $id, 'living_handbook_topic' );
 		}
 		$this->assertSame( 0, $wpdb->num_queries - $before, 'Reading the topics of the result cost queries.' );
 	}

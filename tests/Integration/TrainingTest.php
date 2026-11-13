@@ -287,6 +287,55 @@ final class TrainingTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The bar stands a second time below the text of a lesson, so the way on is
+	 * where the lesson ends, and the two landmarks do not share one name.
+	 *
+	 * @return void
+	 */
+	public function test_the_path_bar_stands_below_the_lesson_as_well(): void {
+		$one  = $this->page( 'First' );
+		$two  = $this->page( 'Second' );
+		$path = $this->path( array( $one, $two ) );
+
+		$this->go_to( add_query_arg( PathView::QUERY_ARG, $path, (string) get_permalink( $one ) ) );
+		$this->assertTrue( have_posts() );
+		the_post();
+
+		$top = do_blocks( '<!-- wp:living-handbook/path-nav /-->' );
+		$end = do_blocks( '<!-- wp:living-handbook/path-nav {"position":"bottom"} /-->' );
+
+		$this->assertStringContainsString( 'aria-label="Learning path"', $top );
+		$this->assertStringContainsString( 'aria-label="Learning path, continue"', $end );
+		$this->assertStringContainsString( 'living-handbook-pathbar--end', $end );
+		$this->assertStringContainsString( 'Second', $end, 'The next lesson is offered at the end.' );
+
+		$template = get_block_template( 'living-handbook//single-' . Handbook::POST_TYPE );
+		$this->assertNotNull( $template );
+		$content = (string) $template->content;
+		$this->assertSame( 2, substr_count( $content, 'wp:living-handbook/path-nav' ) );
+		$this->assertLessThan(
+			strpos( $content, 'wp:living-handbook/path-nav {"position":"bottom"}' ),
+			strpos( $content, 'wp:post-content' ),
+			'The second bar comes after the text.'
+		);
+	}
+
+	/**
+	 * The editor names a learning path when it confirms an action, and not a
+	 * "post".
+	 *
+	 * @return void
+	 */
+	public function test_labels_name_the_learning_path(): void {
+		$labels = get_post_type_object( Training::POST_TYPE )->labels;
+
+		$this->assertSame( 'Learning path published.', $labels->item_published );
+		$this->assertSame( 'Learning paths list', $labels->items_list );
+		$this->assertSame( 'Handbook page published.', get_post_type_object( Handbook::POST_TYPE )->labels->item_published );
+		$this->assertSame( 'Handbook pages list', get_post_type_object( Handbook::POST_TYPE )->labels->items_list );
+	}
+
+	/**
 	 * A page that is not in the path renders nothing, even when the URL claims
 	 * it is. The argument can be stale, shared or guessed, and none of that is
 	 * worth an error message on an otherwise fine page.

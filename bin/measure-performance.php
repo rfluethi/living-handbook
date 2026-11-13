@@ -180,7 +180,7 @@ if ( ! class_exists( 'LivingHandbook\Frontend\Entry' ) ) {
 
 $lh_slug = (string) ( getenv( 'LH_MEASURE_HANDBOOK' ) ?: 'performance-test' );
 $lh_top  = (int) ( getenv( 'LH_MEASURE_TOP' ) ?: 5 );
-$lh_term = get_term_by( 'slug', $lh_slug, 'handbook_set' );
+$lh_term = get_term_by( 'slug', $lh_slug, 'living_handbook_set' );
 
 if ( ! $lh_term instanceof WP_Term ) {
 	lh_measure_say( sprintf( 'No handbook with the slug "%s". Run bin/seed-performance.php first.', $lh_slug ) );
@@ -192,8 +192,8 @@ wp_set_current_user( 0 );
 
 $lh_pages = get_posts(
 	array(
-		'post_type'        => 'handbook',
-		'handbook_set'     => $lh_slug,
+		'post_type'        => 'living_handbook_page',
+		'living_handbook_set'     => $lh_slug,
 		'numberposts'      => 1,
 		'orderby'          => 'ID',
 		'order'            => 'DESC',
@@ -204,8 +204,8 @@ $lh_page  = $lh_pages ? $lh_pages[0] : null;
 
 lh_measure_say( sprintf( 'Handbook "%s": %d pages.', $lh_term->name, (int) $lh_term->count ) );
 
-$lh_entry_template  = lh_measure_template( 'taxonomy-handbook_set' );
-$lh_single_template = lh_measure_template( 'single-handbook' );
+$lh_entry_template  = lh_measure_template( 'taxonomy-living_handbook_set' );
+$lh_single_template = lh_measure_template( 'single-living_handbook_page' );
 
 // The entry page: the handbook's landing view, areas plus recently updated.
 if ( '' === $lh_entry_template ) {
@@ -221,7 +221,7 @@ if ( '' === $lh_entry_template ) {
 			// measured the navigation of whichever sorted first by name.
 			$query                     = new WP_Query(
 				array(
-					'handbook_set' => $lh_slug,
+					'living_handbook_set' => $lh_slug,
 				)
 			);
 			$previous                  = $GLOBALS['wp_query'];
@@ -248,7 +248,7 @@ if ( ! $lh_page ) {
 			$query                   = new WP_Query(
 				array(
 					'p'         => $lh_page->ID,
-					'post_type' => 'handbook',
+					'post_type' => 'living_handbook_page',
 				)
 			);
 			$previous                = $GLOBALS['wp_query'];

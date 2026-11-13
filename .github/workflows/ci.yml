@@ -76,8 +76,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # 8.1 is the declared minimum, 8.4 is what current hosts ship.
-        php: [ '8.1', '8.2', '8.3', '8.4' ]
+        # 8.1 is the declared minimum, 8.4 is what current hosts ship, and
+        # 8.5 is what WordPress 7.1 recommends alongside it.
+        php: [ '8.1', '8.2', '8.3', '8.4', '8.5' ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -127,12 +128,13 @@ jobs:
       # get_posts() as a logged-out visitor. A handbook page in no handbook is
       # invisible to a visitor by design (AccessController::restrict_query fails
       # closed), so the lookup finds nothing and Plugin Check aborts the whole
-      # run with "Unable to retrieve post URL for post type: handbook", before
+      # run with "Unable to retrieve post URL for post type: living_handbook_page", before
       # it reports a single finding.
       #
-      # offloading_files reports nine false positives: the GitHub host names of
-      # the import's allowlist, the URL rewrite that turns a GitHub page address
-      # into its raw file, and the privacy text that names GitHub and Gravatar.
+      # offloading_files reports ten false positives: the GitHub host names of
+      # the import's allowlist and of the tag lookup, the URL rewrite that turns
+      # a GitHub page address into its raw file, and the privacy text that names
+      # GitHub and Gravatar, in the source and in both compiled translations.
       # The plugin fetches Markdown from GitHub on purpose and serves none of
       # its own assets from elsewhere. Explain both at the wordpress.org review.
       - name: Plugin Check

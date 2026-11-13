@@ -15,6 +15,11 @@
 	"attributes": {
 		"anchor": {
 			"type": "string"
+		},
+		"position": {
+			"type": "string",
+			"enum": [ "top", "bottom" ],
+			"default": "top"
 		}
 	},
 	"supports": {

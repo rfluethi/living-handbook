@@ -20,14 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Every handbook carries a version such as "2.1.14" (E-0084).
+ * Every handbook carries a version such as "2.1.14".
  *
  * - The edition ("2.1") is set by hand on the handbook, or comes from the
  *   newest version tag of the GitHub repository its pages are synced from.
  * - The count ("14") is the plugin's: one more for every day on which the
  *   published content of the handbook changed. A new edition starts it at 0.
  *
- * It is the version of a handbook's content, not of the plugin (E-0082), and
+ * It is the version of a handbook's content, not of the plugin, and
  * it carries no date, so a handbook that stays right for a long time does not
  * look old.
  */
@@ -325,7 +325,7 @@ final class HandbookVersion {
 	 * @return bool
 	 */
 	private static function counts( WP_Post $post ): bool {
-		return Handbook::POST_TYPE === $post->post_type && 'revision' !== $post->post_type;
+		return Handbook::POST_TYPE === $post->post_type;
 	}
 
 	/**

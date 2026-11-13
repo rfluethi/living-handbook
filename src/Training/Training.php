@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers the `lh_training` post type, shown as "Learning paths".
+ * Registers the `living_handbook_path` post type, shown as "Learning paths".
  *
  * A learning path is an ordered selection of existing handbook pages, nothing
  * more: the pages stay where they are, keep their own freshness, access and
  * navigation, and a path only says which of them to read in which order. There
  * is deliberately no second place where content lives.
  *
- * The internal name is `lh_training` and stays that way. It was chosen before
+ * The internal name is `living_handbook_path` and stays that way. It was chosen before
  * the interface settled on "learning path", and renaming a post type is a data
  * migration on every installation that already has one, in exchange for a
  * string nobody ever sees.
@@ -37,10 +37,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Training {
 
 	/**
-	 * The post type name. Internal, and not renamed to match the label: see the
-	 * class comment.
+	 * The post type name. Up to 0.82.0 it was "lh_training", a prefix too short
+	 * for the plugin directory; Setup\NameMigration moves older content over.
 	 */
-	public const POST_TYPE = 'lh_training';
+	public const POST_TYPE = 'living_handbook_path';
 
 	/**
 	 * Option holding whether this site runs learning paths. '1' for on, absent
@@ -64,7 +64,16 @@ final class Training {
 	 * bookkeeping the plugin writes about a path rather than a field somebody
 	 * fills in by hand.
 	 */
-	public const META_LESSONS = '_lh_training_lessons';
+	public const META_LESSONS = '_living_handbook_training_lessons';
+
+	/**
+	 * Post meta holding the section headings of a path: lesson id => heading
+	 * that starts before it. Sections only group; the lesson list keeps the
+	 * order (Lessons::sections()).
+	 *
+	 * @since 0.83.0
+	 */
+	public const META_SECTIONS = '_living_handbook_training_sections';
 
 	/**
 	 * Determines whether this site runs learning paths.
@@ -76,6 +85,8 @@ final class Training {
 
 		/**
 		 * Filters whether the learning paths module is active.
+		 *
+		 * @since 0.75.0
 		 *
 		 * @param bool $enabled Whether the module is switched on.
 		 */
@@ -132,15 +143,29 @@ final class Training {
 		$enabled = self::is_enabled();
 
 		$labels = array(
-			'name'          => __( 'Learning paths', 'living-handbook' ),
-			'singular_name' => __( 'Learning path', 'living-handbook' ),
-			'menu_name'     => __( 'Learning paths', 'living-handbook' ),
-			'all_items'     => __( 'Learning paths', 'living-handbook' ),
-			'add_new'       => __( 'New learning path', 'living-handbook' ),
-			'add_new_item'  => __( 'Add new learning path', 'living-handbook' ),
-			'edit_item'     => __( 'Edit learning path', 'living-handbook' ),
-			'search_items'  => __( 'Search learning paths', 'living-handbook' ),
-			'not_found'     => __( 'No learning paths yet.', 'living-handbook' ),
+			'name'                     => __( 'Learning paths', 'living-handbook' ),
+			'singular_name'            => __( 'Learning path', 'living-handbook' ),
+			'menu_name'                => __( 'Learning paths', 'living-handbook' ),
+			'all_items'                => __( 'Learning paths', 'living-handbook' ),
+			'add_new'                  => __( 'New learning path', 'living-handbook' ),
+			'add_new_item'             => __( 'Add new learning path', 'living-handbook' ),
+			'new_item'                 => __( 'New learning path', 'living-handbook' ),
+			'edit_item'                => __( 'Edit learning path', 'living-handbook' ),
+			'view_item'                => __( 'View learning path', 'living-handbook' ),
+			'view_items'               => __( 'View learning paths', 'living-handbook' ),
+			'search_items'             => __( 'Search learning paths', 'living-handbook' ),
+			'not_found'                => __( 'No learning paths yet.', 'living-handbook' ),
+			'not_found_in_trash'       => __( 'No learning paths found in Trash.', 'living-handbook' ),
+			'filter_items_list'        => __( 'Filter learning paths list', 'living-handbook' ),
+			'items_list_navigation'    => __( 'Learning paths list navigation', 'living-handbook' ),
+			'items_list'               => __( 'Learning paths list', 'living-handbook' ),
+			// Without these the editor confirms "Post published." for a path.
+			'item_published'           => __( 'Learning path published.', 'living-handbook' ),
+			'item_published_privately' => __( 'Learning path published privately.', 'living-handbook' ),
+			'item_reverted_to_draft'   => __( 'Learning path reverted to draft.', 'living-handbook' ),
+			'item_trashed'             => __( 'Learning path trashed.', 'living-handbook' ),
+			'item_scheduled'           => __( 'Learning path scheduled.', 'living-handbook' ),
+			'item_updated'             => __( 'Learning path updated.', 'living-handbook' ),
 		);
 
 		register_post_type(
@@ -169,6 +194,8 @@ final class Training {
 				 * live site rewrites every path URL and needs the permalinks
 				 * flushed.
 				 *
+				 * @since 0.75.0
+				 *
 				 * @param string $slug The rewrite base. Default 'learning-path'.
 				 */
 				'rewrite'             => array( 'slug' => (string) apply_filters( 'living_handbook_training_slug', 'learning-path' ) ),
@@ -195,6 +222,21 @@ final class Training {
 				'single'            => true,
 				'show_in_rest'      => false,
 				'sanitize_callback' => array( Lessons::class, 'sanitize' ),
+				'auth_callback'     => static function ( bool $allowed, string $meta_key, int $post_id ): bool {
+					unset( $allowed, $meta_key );
+
+					return current_user_can( 'edit_post', $post_id );
+				},
+			)
+		);
+		register_post_meta(
+			self::POST_TYPE,
+			self::META_SECTIONS,
+			array(
+				'type'              => 'object',
+				'single'            => true,
+				'show_in_rest'      => false,
+				'sanitize_callback' => array( Lessons::class, 'sanitize_sections' ),
 				'auth_callback'     => static function ( bool $allowed, string $meta_key, int $post_id ): bool {
 					unset( $allowed, $meta_key );
 

@@ -529,6 +529,17 @@
 		)
 	);
 
+	// Renders from the page being read and its place in the handbook, which the
+	// editor does not have. Registered here for the same reason as the
+	// learning path blocks above.
+	dynamic(
+		'living-handbook/page-nav',
+		__(
+			'Previous and next page: the page before and the page after this one in the reading order of the handbook.',
+			'living-handbook'
+		)
+	);
+
 	registerBlockType( 'living-handbook/search', {
 		edit( props ) {
 			return el(

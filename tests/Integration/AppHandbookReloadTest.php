@@ -17,13 +17,13 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Tests\Integration;
 
-use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\FolderImport;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
 use WP_UnitTestCase;
 
 /**
- * GitSync::import_local_folder() run twice on a folder that changed.
+ * FolderImport::import_local_folder() run twice on a folder that changed.
  */
 final class AppHandbookReloadTest extends WP_UnitTestCase {
 
@@ -114,7 +114,7 @@ final class AppHandbookReloadTest extends WP_UnitTestCase {
 	 */
 	public function test_a_page_whose_file_is_gone_is_named_and_kept(): void {
 		$term = (int) self::factory()->term->create( array( 'taxonomy' => Handbooks::TAXONOMY ) );
-		$sync = new GitSync();
+		$sync = new FolderImport();
 
 		$sync->import_local_folder( $this->dir, $term, true, true );
 		$this->assertCount( 2, $this->pages( $term ) );
@@ -137,7 +137,7 @@ final class AppHandbookReloadTest extends WP_UnitTestCase {
 	 */
 	public function test_a_page_loaded_without_the_connection_is_left_alone(): void {
 		$term = (int) self::factory()->term->create( array( 'taxonomy' => Handbooks::TAXONOMY ) );
-		$sync = new GitSync();
+		$sync = new FolderImport();
 
 		$sync->import_local_folder( $this->dir, $term, true, false );
 		$alpha = $this->pages( $term )['Alpha'];
@@ -163,7 +163,7 @@ final class AppHandbookReloadTest extends WP_UnitTestCase {
 	 */
 	public function test_a_tied_page_is_still_refreshed(): void {
 		$term = (int) self::factory()->term->create( array( 'taxonomy' => Handbooks::TAXONOMY ) );
-		$sync = new GitSync();
+		$sync = new FolderImport();
 
 		$sync->import_local_folder( $this->dir, $term, true, true );
 		$this->write( 'alpha.md', "# Alpha\n\nThe new shipped text.\n" );

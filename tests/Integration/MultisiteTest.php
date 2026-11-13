@@ -1,6 +1,6 @@
 <?php
 /**
- * Living Handbook on the sites of a network (E-0085).
+ * Living Handbook on the sites of a network.
  *
  * Runs only in the multisite run of the suite (WP_MULTISITE=1).
  *
@@ -14,6 +14,7 @@ namespace LivingHandbook\Tests\Integration;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Files\ServerRules;
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\SyncSchedule;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Plugin;
 use LivingHandbook\PostType\Handbook;
@@ -177,11 +178,11 @@ final class MultisiteTest extends WP_UnitTestCase {
 		$site = (int) self::factory()->blog->create( array( 'path' => '/team-b/' ) );
 		switch_to_blog( $site );
 		$this->assertTrue( ServerRules::redirects() );
-		$this->assertStringContainsString( 'RewriteRule ^(.*)$ /team-b/index.php?lh_file=$1 [R=302,NE,L,QSA,B]', ServerRules::htaccess() );
+		$this->assertStringContainsString( 'RewriteRule ^(.*)$ /team-b/index.php?living_handbook_file=$1 [R=302,NE,L,QSA,B]', ServerRules::htaccess() );
 		$this->assertSame( '/lh-protected-internal-' . $site . '/', ServerRules::internal_path() );
 		$nginx = ServerRules::nginx();
 		$this->assertStringContainsString( 'location ^~ /wp-content/uploads/sites/' . $site . '/living-handbook-protected/ {', $nginx, 'The location guards the folder below the root, not the address with /team-b/.' );
-		$this->assertStringContainsString( '/team-b/index.php?lh_file=$1 redirect;', $nginx );
+		$this->assertStringContainsString( '/team-b/index.php?living_handbook_file=$1 redirect;', $nginx );
 		$this->assertStringContainsString( 'location /lh-protected-internal-' . $site . '/ {', $nginx );
 
 		// Loaded on the site itself, WordPress gives the files an address
@@ -235,7 +236,7 @@ final class MultisiteTest extends WP_UnitTestCase {
 		foreach ( array( $keep, $remove ) as $site ) {
 			switch_to_blog( $site );
 			update_option( Plugin::DB_VERSION_OPTION, LIVING_HANDBOOK_VERSION );
-			update_option( GitSync::OPTION_SCHEDULE, 'daily' );
+			update_option( SyncSchedule::OPTION_SCHEDULE, 'daily' );
 			$term           = $this->handbook( Handbooks::VISIBILITY_PUBLIC );
 			$pages[ $site ] = (int) self::factory()->post->create( array( 'post_type' => Handbook::POST_TYPE ) );
 			wp_set_object_terms( $pages[ $site ], array( $term ), Handbooks::TAXONOMY );
@@ -246,7 +247,7 @@ final class MultisiteTest extends WP_UnitTestCase {
 		restore_current_blog();
 
 		switch_to_blog( $never );
-		update_option( GitSync::OPTION_SCHEDULE, 'not ours to touch' );
+		update_option( SyncSchedule::OPTION_SCHEDULE, 'not ours to touch' );
 		restore_current_blog();
 
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -265,7 +266,7 @@ final class MultisiteTest extends WP_UnitTestCase {
 		foreach ( array( $keep, $remove ) as $site ) {
 			switch_to_blog( $site );
 			$this->assertFalse( get_option( Plugin::DB_VERSION_OPTION ), 'The options go on site ' . $site . '.' );
-			$this->assertFalse( get_option( GitSync::OPTION_SCHEDULE ) );
+			$this->assertFalse( get_option( SyncSchedule::OPTION_SCHEDULE ) );
 			restore_current_blog();
 			$this->assertContains( self::orphan( $site ), $dropped, 'The table goes on site ' . $site . '.' );
 		}
@@ -277,7 +278,7 @@ final class MultisiteTest extends WP_UnitTestCase {
 		restore_current_blog();
 
 		switch_to_blog( $never );
-		$this->assertSame( 'not ours to touch', get_option( GitSync::OPTION_SCHEDULE ), 'A site that never ran the plugin is left alone.' );
+		$this->assertSame( 'not ours to touch', get_option( SyncSchedule::OPTION_SCHEDULE ), 'A site that never ran the plugin is left alone.' );
 		restore_current_blog();
 		$this->assertNotContains( self::orphan( $never ), $dropped );
 

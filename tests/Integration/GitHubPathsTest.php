@@ -18,6 +18,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Git\GitSync;
+use LivingHandbook\Git\FolderImport;
 use WP_UnitTestCase;
 
 /**
@@ -116,7 +117,7 @@ final class GitHubPathsTest extends WP_UnitTestCase {
 			'handbuch/de/second.md' => "# Second\n\nText.\n",
 		);
 
-		$result = ( new GitSync() )->import_folder_complete( 'https://github.com/example/repo/tree/feature/docs/handbuch/de' );
+		$result = ( new FolderImport() )->import_folder_complete( 'https://github.com/example/repo/tree/feature/docs/handbuch/de' );
 
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
 		$this->assertSame( array( 'First', 'Second' ), wp_list_pluck( $result['pages'], 'title' ) );
@@ -132,7 +133,7 @@ final class GitHubPathsTest extends WP_UnitTestCase {
 			'Benutzer Handbuch/start.md' => "# Start\n\nText.\n",
 		);
 
-		$result = ( new GitSync() )->import_folder_complete( 'https://github.com/example/repo/tree/main/Benutzer%20Handbuch' );
+		$result = ( new FolderImport() )->import_folder_complete( 'https://github.com/example/repo/tree/main/Benutzer%20Handbuch' );
 
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
 		$this->assertSame( array( 'Start' ), wp_list_pluck( $result['pages'], 'title' ) );

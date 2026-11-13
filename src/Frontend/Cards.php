@@ -210,7 +210,7 @@ final class Cards {
 		// term changes.
 		$version = (int) get_option( Navigation::CACHE_VERSION_OPTION, 0 );
 
-		return 'lh_areas_' . $version . '_' . $term_id . '_' . self::viewer_scope();
+		return 'living_handbook_areas_' . $version . '_' . $term_id . '_' . self::viewer_scope();
 	}
 
 	/**
@@ -224,7 +224,7 @@ final class Cards {
 	public static function preview_cache_key( int $term_id, int $limit ): string {
 		$version = (int) get_option( Navigation::CACHE_VERSION_OPTION, 0 );
 
-		return 'lh_preview_' . $version . '_' . $term_id . '_' . $limit . '_' . self::viewer_scope();
+		return 'living_handbook_preview_' . $version . '_' . $term_id . '_' . $limit . '_' . self::viewer_scope();
 	}
 
 	/**

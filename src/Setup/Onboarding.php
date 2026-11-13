@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Setup;
 
+use LivingHandbook\Git\GitSync;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Import\AppHandbook;
 use LivingHandbook\Import\MarkdownImportPage;
@@ -71,6 +72,13 @@ final class Onboarding {
 	 * few enough that the notice stays a notice rather than a second page list.
 	 */
 	private const PAGE_LINKS = 10;
+
+	/**
+	 * Which of the two setup steps are done, once worked out per request.
+	 *
+	 * @var array{example: bool, own: bool}|null
+	 */
+	private ?array $steps = null;
 
 	/**
 	 * Registers the hooks with WordPress.
@@ -219,8 +227,97 @@ final class Onboarding {
 		if ( null === $screen ) {
 			return false;
 		}
-		return in_array( $screen->base, array( 'dashboard', 'plugins' ), true )
-			|| Handbook::POST_TYPE === $screen->post_type;
+		if ( ! in_array( $screen->base, array( 'dashboard', 'plugins' ), true ) && Handbook::POST_TYPE !== $screen->post_type ) {
+			return false;
+		}
+
+		// Both steps done: the notice has said what it had to say. Up to 0.82.0
+		// it stayed until somebody closed it, listing steps long taken.
+		$steps = $this->steps();
+		if ( ( $steps['example'] || ! AppHandbook::can_load() ) && $steps['own'] ) {
+			delete_option( self::OPTION_SETUP_NOTICE );
+
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Which setup steps are done: an example handbook loaded (a page of the
+	 * shipped handbook exists), and a handbook of one's own (a handbook that
+	 * holds none of those pages).
+	 *
+	 * @since 0.83.0
+	 *
+	 * @return array{example: bool, own: bool}
+	 */
+	private function steps(): array {
+		if ( null !== $this->steps ) {
+			return $this->steps;
+		}
+
+		$example = get_posts(
+			array(
+				'post_type'      => Handbook::POST_TYPE,
+				'post_status'    => 'any',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'meta_key'       => GitSync::META_APP, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one row at most, on the setup notice only.
+				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- see above.
+			)
+		);
+		$all     = get_terms(
+			array(
+				'taxonomy'   => Handbooks::TAXONOMY,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+				'number'     => 20,
+			)
+		);
+		$used    = array();
+		if ( array() !== $example ) {
+			$terms = wp_get_object_terms( (int) $example[0], Handbooks::TAXONOMY, array( 'fields' => 'ids' ) );
+			$used  = is_array( $terms ) ? array_map( 'intval', $terms ) : array();
+		}
+		$own = is_array( $all ) && array() !== array_diff( array_map( 'intval', $all ), $used );
+
+		$this->steps = array(
+			'example' => array() !== $example,
+			'own'     => $own,
+		);
+
+		return $this->steps;
+	}
+
+	/**
+	 * One step of the setup notice, ticked off when it is done.
+	 *
+	 * @since 0.83.0
+	 *
+	 * @param string $text  What to do.
+	 * @param string $url   Where to do it.
+	 * @param string $label Link text.
+	 * @param bool   $done  Whether it is done.
+	 * @return void
+	 */
+	private static function step( string $text, string $url, string $label, bool $done ): void {
+		if ( $done ) {
+			printf(
+				'<li><span aria-hidden="true">&#10003; </span><span class="screen-reader-text">%1$s </span><s>%2$s</s></li>',
+				esc_html__( 'Done:', 'living-handbook' ),
+				esc_html( $text )
+			);
+
+			return;
+		}
+		printf(
+			'<li>%1$s <a href="%2$s">%3$s</a></li>',
+			esc_html( $text ),
+			esc_url( $url ),
+			esc_html( $label )
+		);
 	}
 
 	/**
@@ -289,28 +386,27 @@ final class Onboarding {
 		// cannot show what a page type, a filter or a freshness badge is for, so
 		// the fastest honest answer to "what does this thing do" is the plugin's
 		// own handbook, which ships with it.
+		$steps = $this->steps();
 		if ( AppHandbook::can_load() ) {
-			printf(
-				'<li>%1$s <a href="%2$s">%3$s</a></li>',
-				esc_html__( 'Load one of the handbooks that ship with the plugin and read it as an example.', 'living-handbook' ),
-				esc_url(
-					add_query_arg(
-						array(
-							'post_type' => Handbook::POST_TYPE,
-							'page'      => MarkdownImportPage::MENU_SLUG,
-						),
-						admin_url( 'edit.php' )
-					)
+			self::step(
+				__( 'Load one of the handbooks that ship with the plugin and read it as an example.', 'living-handbook' ),
+				add_query_arg(
+					array(
+						'post_type' => Handbook::POST_TYPE,
+						'page'      => MarkdownImportPage::MENU_SLUG,
+					),
+					admin_url( 'edit.php' )
 				),
-				esc_html__( 'Go to the import screen', 'living-handbook' )
+				__( 'Go to the import screen', 'living-handbook' ),
+				$steps['example']
 			);
 		}
 
-		printf(
-			'<li>%1$s <a href="%2$s">%3$s</a></li>',
-			esc_html__( 'Create a handbook of your own and set who may read it. Your pages then go into it.', 'living-handbook' ),
-			esc_url( admin_url( 'edit-tags.php?taxonomy=' . Handbooks::TAXONOMY . '&post_type=' . Handbook::POST_TYPE ) ),
-			esc_html__( 'Create a handbook', 'living-handbook' )
+		self::step(
+			__( 'Create a handbook of your own and set who may read it. Your pages then go into it.', 'living-handbook' ),
+			admin_url( 'edit-tags.php?taxonomy=' . Handbooks::TAXONOMY . '&post_type=' . Handbook::POST_TYPE ),
+			__( 'Create a handbook', 'living-handbook' ),
+			$steps['own']
 		);
 
 		echo '</ol>';

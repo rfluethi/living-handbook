@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Writes a handbook, or one of its areas, as a ZIP of Markdown files (E-0083).
+ * Writes a handbook, or one of its areas, as a ZIP of Markdown files.
  *
  * The ZIP is laid out the way the Markdown import reads it: a mkdocs.yml with
  * the navigation, and under docs/ a folder for every page that has subpages,
@@ -602,8 +602,10 @@ final class MarkdownExport {
 			'Prüfintervall'         => (int) get_post_meta( $post->ID, Metadata::INTERVAL, true ) > 0 ? (int) get_post_meta( $post->ID, Metadata::INTERVAL, true ) . ' Tage' : '',
 		);
 
-		// The block is data, in the German labels the import reads, whatever the
-		// language of the site.
+		// The block is data, in the German labels every version of the import
+		// reads, whatever the language of the site. The import also reads the
+		// English labels (TransportBlock), the export does not write them: a file
+		// exported here must still load on an installation older than 0.83.0.
 		$out = "## Transport-Metadaten\n";
 		foreach ( $lines as $label => $value ) {
 			$value = trim( str_replace( array( "\r", "\n" ), ' ', (string) $value ) );
@@ -655,7 +657,7 @@ final class MarkdownExport {
 		$out  = 'site_name: ' . self::yaml_string( $term->name ) . "\n";
 		$out .= "docs_dir: docs\n";
 		// MkDocs passes extra on to the theme; the import ignores it. The
-		// version of the handbook (E-0084) travels here for whoever builds a
+		// version of the handbook travels here for whoever builds a
 		// site from the files.
 		$out .= "extra:\n  handbook_version: " . self::yaml_string( HandbookVersion::get( (int) $term->term_id ) ) . "\n";
 		$out .= "nav:\n";

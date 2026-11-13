@@ -1,7 +1,7 @@
 <?php
 /**
  * The plugin version: for people who are signed in, in the export and in the
- * bundle report (E-0082).
+ * bundle report.
  *
  * @package LivingHandbook
  */

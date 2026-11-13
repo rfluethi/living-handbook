@@ -21,8 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- childNodes, tagName and textContent are named by PHP's DOM extension.
 
 /**
- * HTML in, GitHub-flavoured Markdown out, written for the way back in
- * (E-0083).
+ * HTML in, GitHub-flavoured Markdown out, written for the way back in.
  *
  * The AI access has a converter of its own (Abilities\TextConverter). That
  * one writes text for a model to read and may lose what a reader would not

@@ -73,7 +73,7 @@ function element( tag, props = {} ) {
 
 const source = element( 'span', { className: 'living-handbook-move-target' } );
 source.appendChild( element( 'label' ) );
-source.appendChild( element( 'select', { id: 'lh_handbook' } ) );
+source.appendChild( element( 'select', { id: 'living_handbook_move_target' } ) );
 
 const bars = [ 'top', 'bottom' ].map( ( where ) => {
 	const bar = element( 'div', { className: 'bulkactions ' + where } );
@@ -84,7 +84,7 @@ const bars = [ 'top', 'bottom' ].map( ( where ) => {
 
 let ready = null;
 const sandbox = {
-	livingHandbookBulkMove: { action: 'lh_move_to_handbook', field: 'lh_handbook' },
+	livingHandbookBulkMove: { action: 'living_handbook_move_to_handbook', field: 'living_handbook_move_target' },
 	document: {
 		querySelector: ( selector ) =>
 			'.living-handbook-move-target' === selector ? source : null,
@@ -99,9 +99,9 @@ sandbox.window = sandbox;
 vm.runInNewContext( fs.readFileSync( process.argv[ 2 ], 'utf8' ), sandbox );
 ready();
 
-bars[ 0 ].selector.value = 'lh_move_to_handbook';
+bars[ 0 ].selector.value = 'living_handbook_move_to_handbook';
 bars[ 0 ].selector.dispatch( 'change' );
-bars[ 1 ].selector.value = 'lh_move_to_handbook';
+bars[ 1 ].selector.value = 'living_handbook_move_to_handbook';
 
 const field = ( index ) => bars[ index ].bar.children[ 1 ].children[ 1 ];
 const lower = field( 1 );

@@ -66,20 +66,33 @@ final class ListScreen {
 	 * does the work on its own, so a browser without the script still gets the
 	 * right filter bar for the columns it was loaded with.
 	 *
-	 * @param string $column Column key this filter belongs to.
-	 * @param string $html   The rendered control.
-	 * @param bool   $active Whether this filter is currently narrowing the list.
+	 * The label is for screen readers only, as on core's own list filters
+	 * ("Filter by category", "Filter by date"): sighted users read the first
+	 * option, a screen reader announces a nameless combo box without it.
+	 *
+	 * @since 0.83.0 The $label and $control_id parameters.
+	 *
+	 * @param string $column     Column key this filter belongs to.
+	 * @param string $html       The rendered control.
+	 * @param bool   $active     Whether this filter is currently narrowing the list.
+	 * @param string $label      Accessible name of the control; empty for none.
+	 * @param string $control_id The id attribute of the control the label is for.
 	 * @return string
 	 */
-	public static function wrap( string $column, string $html, bool $active ): string {
+	public static function wrap( string $column, string $html, bool $active, string $label = '', string $control_id = '' ): string {
 		if ( '' === $html ) {
 			return '';
+		}
+
+		$name = '';
+		if ( '' !== $label && '' !== $control_id ) {
+			$name = '<label class="screen-reader-text" for="' . esc_attr( $control_id ) . '">' . esc_html( $label ) . '</label>';
 		}
 
 		return '<span class="living-handbook-list-filter" data-column="' . esc_attr( $column ) . '"'
 			. ( $active ? ' data-active="1"' : '' )
 			. ( ! $active && ! self::shows_column( $column ) ? ' hidden' : '' )
-			. '>' . $html . '</span>';
+			. '>' . $name . $html . '</span>';
 	}
 
 	/**

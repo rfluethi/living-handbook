@@ -95,7 +95,7 @@ final class AppHandbookChoiceTest extends WP_UnitTestCase {
 
 		$this->assertNotEmpty( $ids );
 		foreach ( $ids as $id ) {
-			$this->assertSame( '1', (string) get_post_meta( $id, '_lh_app_handbook', true ) );
+			$this->assertSame( '1', (string) get_post_meta( $id, '_living_handbook_app_handbook', true ) );
 		}
 	}
 
@@ -110,7 +110,7 @@ final class AppHandbookChoiceTest extends WP_UnitTestCase {
 
 		$this->assertNotEmpty( $ids );
 		foreach ( $ids as $id ) {
-			$this->assertSame( '', (string) get_post_meta( $id, '_lh_app_handbook', true ) );
+			$this->assertSame( '', (string) get_post_meta( $id, '_living_handbook_app_handbook', true ) );
 		}
 	}
 

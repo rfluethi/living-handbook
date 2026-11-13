@@ -32,8 +32,8 @@ $lh_total = (int) ( getenv( 'LH_SEED_PAGES' ) ?: 2000 );
 $lh_total = max( 1, $lh_total );
 $lh_reset = '1' === (string) getenv( 'LH_SEED_RESET' );
 
-$lh_post_type    = 'handbook';
-$lh_handbook_tax = 'handbook_set';
+$lh_post_type    = 'living_handbook_page';
+$lh_handbook_tax = 'living_handbook_set';
 
 /**
  * Report a line, through WP-CLI when it is there.
@@ -116,10 +116,10 @@ if ( $lh_existing ) {
 wp_defer_term_counting( true );
 wp_suspend_cache_invalidation( true );
 
-$lh_types  = lh_seed_terms( 'handbook_type', array( 'Guide', 'Process description', 'FAQ' ) );
-$lh_topics = lh_seed_terms( 'handbook_topic', array( 'Alpha', 'Beta', 'Gamma', 'Delta' ) );
-$lh_roles  = lh_seed_terms( 'handbook_role', array( 'Content creators', 'Coordination', 'Tech' ) );
-$lh_aud    = lh_seed_terms( 'handbook_audience', array( 'All members', 'Tech' ) );
+$lh_types  = lh_seed_terms( 'living_handbook_type', array( 'Guide', 'Process description', 'FAQ' ) );
+$lh_topics = lh_seed_terms( 'living_handbook_topic', array( 'Alpha', 'Beta', 'Gamma', 'Delta' ) );
+$lh_roles  = lh_seed_terms( 'living_handbook_role', array( 'Content creators', 'Coordination', 'Tech' ) );
+$lh_aud    = lh_seed_terms( 'living_handbook_audience', array( 'All members', 'Tech' ) );
 
 $lh_created = 0;
 $lh_areas   = (int) max( 1, ceil( $lh_total / 15 ) );
@@ -140,7 +140,7 @@ for ( $a = 1; $a <= $lh_areas && $lh_created < $lh_total; $a++ ) {
 	}
 	wp_set_object_terms( $parent_id, array( $lh_handbook_id ), $lh_handbook_tax );
 	if ( $lh_topics ) {
-		wp_set_object_terms( $parent_id, array( $lh_topics[ array_rand( $lh_topics ) ] ), 'handbook_topic' );
+		wp_set_object_terms( $parent_id, array( $lh_topics[ array_rand( $lh_topics ) ] ), 'living_handbook_topic' );
 	}
 	update_post_meta( $parent_id, 'living_handbook_last_updated', gmdate( 'Y-m-d' ) );
 	update_post_meta( $parent_id, 'living_handbook_last_reviewed', gmdate( 'Y-m-d' ) );
@@ -164,16 +164,16 @@ for ( $a = 1; $a <= $lh_areas && $lh_created < $lh_total; $a++ ) {
 		}
 		wp_set_object_terms( $child_id, array( $lh_handbook_id ), $lh_handbook_tax );
 		if ( $lh_types ) {
-			wp_set_object_terms( $child_id, array( $lh_types[ array_rand( $lh_types ) ] ), 'handbook_type' );
+			wp_set_object_terms( $child_id, array( $lh_types[ array_rand( $lh_types ) ] ), 'living_handbook_type' );
 		}
 		if ( $lh_topics ) {
-			wp_set_object_terms( $child_id, array( $lh_topics[ array_rand( $lh_topics ) ] ), 'handbook_topic' );
+			wp_set_object_terms( $child_id, array( $lh_topics[ array_rand( $lh_topics ) ] ), 'living_handbook_topic' );
 		}
 		if ( $lh_roles ) {
-			wp_set_object_terms( $child_id, array( $lh_roles[ array_rand( $lh_roles ) ] ), 'handbook_role' );
+			wp_set_object_terms( $child_id, array( $lh_roles[ array_rand( $lh_roles ) ] ), 'living_handbook_role' );
 		}
 		if ( $lh_aud ) {
-			wp_set_object_terms( $child_id, array( $lh_aud[ array_rand( $lh_aud ) ] ), 'handbook_audience' );
+			wp_set_object_terms( $child_id, array( $lh_aud[ array_rand( $lh_aud ) ] ), 'living_handbook_audience' );
 		}
 		// Spread over more than twice the review interval, so that reviewed, due
 		// and overdue all occur and the freshness badge is really rendered.

@@ -24,7 +24,7 @@
  * On a network (multisite) WordPress deletes a plugin once, for every site,
  * and runs this file once, on the main site. So the cleanup goes through
  * every site and cleans each one that carries the plugin's version option,
- * with that site's own choice of "remove everything" (E-0085). The light part
+ * with that site's own choice of "remove everything". The light part
  * costs milliseconds a site; only a site that removes its content takes
  * longer, as on a single site.
  *
@@ -104,11 +104,16 @@ function living_handbook_uninstall_site(): void {
 	$remove_content   = (bool) get_option( LivingHandbook\Git\GitSync::OPTION_UNINSTALL, false );
 	$overview_page_id = (int) get_option( LivingHandbook\Setup\Onboarding::OPTION_OVERVIEW_PAGE, 0 );
 
+	// A site that was updated from 0.82.0 or earlier and never loaded since
+	// still has its content under the old names. Bring it to the current ones
+	// first, so the cleanup below finds everything it looks for.
+	LivingHandbook\Setup\NameMigration::run();
+
 	// Always: clear the scheduled sync (both the recurring hook and its one-off
 	// follow-up) and the plugin's own options.
-	LivingHandbook\Git\GitSync::unschedule();
-	delete_option( LivingHandbook\Git\GitSync::OPTION_SCHEDULE );
-	delete_option( LivingHandbook\Git\GitSync::OPTION_CRON_OFFSET );
+	LivingHandbook\Git\SyncSchedule::unschedule();
+	delete_option( LivingHandbook\Git\SyncSchedule::OPTION_SCHEDULE );
+	delete_option( LivingHandbook\Git\SyncSchedule::OPTION_CRON_OFFSET );
 	delete_option( LivingHandbook\Frontend\Navigation::CACHE_VERSION_OPTION );
 	delete_option( LivingHandbook\Plugin::DB_VERSION_OPTION );
 	delete_option( LivingHandbook\Plugin::UPGRADE_LOCK );
@@ -118,6 +123,7 @@ function living_handbook_uninstall_site(): void {
 	delete_option( LivingHandbook\Setup\Settings::OPTION_CUSTOM_CSS );
 	delete_option( LivingHandbook\Setup\Settings::OPTION_PUBLIC_FEEDBACK );
 	delete_option( LivingHandbook\Setup\Settings::OPTION_DENIED_PAGE );
+	delete_option( LivingHandbook\Frontend\Sitemap::OPTION_ENABLED );
 	delete_option( LivingHandbook\Taxonomy\Taxonomies::OPTION_ENABLED );
 	delete_option( LivingHandbook\Training\Training::OPTION_ENABLED );
 	delete_option( LivingHandbook\Training\Training::OPTION_FLUSH );
@@ -126,7 +132,7 @@ function living_handbook_uninstall_site(): void {
 	delete_option( LivingHandbook\Admin\MoveToHandbook::OPTION_ANY_MOVED );
 	delete_option( LivingHandbook\Git\GitSync::OPTION_SYNC_LOCK );
 
-	// Always: the count of failed searches (E-0078). It is the plugin's own
+	// Always: the count of failed searches. It is the plugin's own
 	// bookkeeping, not content anyone wrote, and kept for a limited time
 	// anyway, so it goes with the options rather than waiting for "Remove
 	// everything".
@@ -134,7 +140,7 @@ function living_handbook_uninstall_site(): void {
 	LivingHandbook\Search\SearchLog::drop();
 	delete_option( LivingHandbook\Search\SearchLog::OPTION_ENABLED );
 
-	// Always: the bookkeeping of the file protection (E-0076). The files and
+	// Always: the bookkeeping of the file protection. The files and
 	// their rule stay unless everything goes, see below: fail-closed, like
 	// deactivating.
 	LivingHandbook\Files\ProtectedFiles::unschedule();
@@ -151,17 +157,17 @@ function living_handbook_uninstall_site(): void {
 	// export (StaticSite::JOB_PREFIX), each up to a whole handbook's worth of
 	// page data; the report of a bundle import (HandbookImport::NOTICE_TRANSIENT);
 	// and the hourly counters of anonymous feedback (Feedback,
-	// "lh_fb_<post>_<hour>"). The prefixes are written out here because the
+	// "living_handbook_fb_<post>_<hour>"). The prefixes are written out here because the
 	// constants are private to their classes. Each pattern ends in an
 	// underscore, so it cannot widen to a longer prefix another plugin might use.
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- No API deletes transients by prefix; this runs once, at uninstall.
 	$transient_prefixes = array(
-		'lh_areas_',
-		'lh_preview_',
+		'living_handbook_areas_',
+		'living_handbook_preview_',
 		'living_handbook_import_',
 		'living_handbook_static_',
 		'living_handbook_bundle_report_',
-		'lh_fb_',
+		'living_handbook_fb_',
 	);
 	foreach ( $transient_prefixes as $transient_prefix ) {
 		$like = $wpdb->esc_like( $transient_prefix ) . '%';
@@ -174,6 +180,11 @@ function living_handbook_uninstall_site(): void {
 		);
 	}
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+
+	// Personal data, so whatever "remove content" says: the progress of
+	// signed-in readers through the learning paths, a user option of this
+	// site (Training\Progress, since 0.83.0).
+	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . LivingHandbook\Training\Progress::OPTION, '', true );
 
 	// On a persistent object cache (Redis, Memcached) the transients live in
 	// the cache rather than the options table above, where they cannot be
@@ -191,7 +202,7 @@ function living_handbook_uninstall_site(): void {
 		return;
 	}
 
-	// The media library stays (E-0074), so its protected files go back to the
+	// The media library stays, so its protected files go back to the
 	// normal folder first: without the plugin they would sit behind a rule
 	// that nothing answers. Then the rule itself goes.
 	LivingHandbook\Files\ProtectedFiles::release_all();

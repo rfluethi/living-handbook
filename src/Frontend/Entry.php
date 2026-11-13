@@ -243,8 +243,8 @@ final class Entry {
 
 	/**
 	 * The version of the handbook below the entry page, for every reader and
-	 * without a date (E-0084). A line of its own, apart from the plugin
-	 * version (E-0082). Not in the website export, whose footer carries it.
+	 * without a date. A line of its own, apart from the plugin
+	 * version. Not in the website export, whose footer carries it.
 	 *
 	 * @param WP_Term $term Handbook.
 	 * @return string
@@ -257,8 +257,7 @@ final class Entry {
 	}
 
 	/**
-	 * The plugin version below the entry page, for people who are signed in
-	 * (E-0082).
+	 * The plugin version below the entry page, for people who are signed in.
 	 *
 	 * Not for guests: a public version tells an attacker which known holes to
 	 * try. Not in the website export, which writes the line into every page
