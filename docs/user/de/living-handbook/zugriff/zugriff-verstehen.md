@@ -35,7 +35,7 @@ graph TD;
 * **Es gibt einen zentralen Prüfpunkt.** Jede Stelle, die Handbuch-Inhalte anzeigt, stellt vorher dieselbe Frage: Darf diese Person das lesen? Das gilt für Seiten, Suche, Filter, Menü, Feedback und Kommentare: Wer eine Seite lesen darf, sieht ihre Kommentare. Es gibt keine Hintertür, die vergessen gehen könnte.
 * **Auch die Nebenwege sind geschlossen.** Handbuch-Seiten tauchen nicht in den technischen Listen auf, die Suchmaschinen und andere Websites auslesen. Ein internes Handbuch hinterlässt keine öffentlichen Spuren.
 
-Eine Folge davon musst du kennen: Diese Zurückhaltung gilt auch für öffentliche Handbücher. Deren Seiten sind zwar für alle aufrufbar, werden von Suchmaschinen aber schlechter gefunden als normale Seiten. Das Plugin ist für interne Handbücher gebaut; eine öffentliche Produkt-Dokumentation mit Suchmaschinen-Anspruch ist nicht sein Kerneinsatz.
+Eine Folge davon musst du kennen: Diese Zurückhaltung gilt auch für öffentliche Handbücher, solange du sie nicht aufhebst. Deren Seiten sind zwar für alle aufrufbar, werden ohne Sitemap von Suchmaschinen aber schlechter gefunden als normale Seiten. Ab Plugin-Version 0.83 bringt ein Schalter in den Einstellungen öffentliche Handbücher in die Sitemap, siehe [Die Einstellungen](../die-einstellungen.md). Gebaut ist das Plugin trotzdem zuerst für interne Handbücher.
 
 ## Was das für deine Arbeit bedeutet
 

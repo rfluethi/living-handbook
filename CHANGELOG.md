@@ -6,9 +6,63 @@ From 0.60.0 on, a new entry groups its bullets under **Added**, **Changed**, **F
 
 Dates come from the release tag where there is one, otherwise from the commit that raised the version. Four early entries (0.7.0, 0.8.0, 0.10.0 and 0.39.0) carry no date, because the repository's history does not record one and a plausible date is worse than none.
 
+## [0.83.0] - 2026-11-13
+
+The findings of a review from six angles (WordPress, plugin directory, development, handbooks, training, interface), each fix with a test that fails against 0.82.0 where the change is one of behaviour. One of them renames every type, taxonomy and field of the plugin; read **Renamed** before updating a site whose theme, code or links name them.
+
+### Renamed
+
+The plugin directory asks for a prefix of at least four characters on everything a plugin registers, and `handbook`, `handbook_set` and `lh_` were short or generic enough to collide with another plugin. Everything is renamed to `living_handbook_`, and the update moves the content over (`Setup\NameMigration`, run once by `Plugin::maybe_upgrade()` under its lock, and again by the uninstall, so a site deleted before it updated is still cleaned).
+
+* **Post types:** `handbook` → `living_handbook_page`, `lh_training` → `living_handbook_path`. **Taxonomies:** `handbook_set` → `living_handbook_set`, `handbook_type`, `handbook_topic`, `handbook_role`, `handbook_audience` → `living_handbook_type`, `living_handbook_topic`, `living_handbook_role`, `living_handbook_audience`. Posts, terms, the children caches of the taxonomies, menu items and the taxonomy switches move along.
+* **Fields:** every `_lh_*` post, term and user meta key → `_living_handbook_*`, the older names from before 0.56.0 included. Where both exist, the current one wins.
+* **Templates and blocks:** saved Site Editor templates (`single-handbook` and the others) are renamed, and block attributes in templates, template parts, patterns, navigation menus, pages and posts that name a type or a taxonomy are rewritten.
+* **Screen options:** hidden columns and items per page of the list screens move to the new screen names.
+* **Transients** with the old prefixes (`lh_areas_`, `lh_fb_`, `lh_preview_`) are deleted; they are caches.
+* **Addresses:** the slugs of the addresses do not change (`/handbook/…`, `/learning-path/…`). The query variables and the request parameters do: `?handbook=`, `?lh_training=`, `?handbook_set=`, `lh_s`, `lh_type`, `lh_topic`, `lh_role`, `lh_audience`, `lh_path`, `lh_status`, `lh_source` have `living_handbook_` names now. The old ones are still read, and an old link on the front end answers with a 301 to the new address (`Support\LegacyArgs`). `lh_file` is read but not redirected, because the server rules of the protected folder name it.
+* **What a site has to check itself:** CSS or code that names the old body classes (`single-handbook`, `single-lh_training`, `tax-handbook_set`), REST clients of `/wp/v2/handbook` and the other old bases (now `/wp/v2/living_handbook_page` and so on), and bookmarks to admin screens (`edit.php?post_type=handbook`). The bundle format keeps its keys (`handbook_type` and the others), so bundles travel between 0.83.0 and older versions in both directions.
+
+### Fixed
+
+* **The core Breadcrumbs block named pages and handbooks a reader may not view.** The block, new in WordPress 7.0, walks `get_post_ancestors()` and `get_ancestors()` and prints title and address of each step, without a query the access layer could filter. A public page below a page of a restricted handbook showed a guest that page's title, a public handbook below a restricted one its name. `AccessController::guard_breadcrumbs()` on `block_core_breadcrumbs_items` drops the items that link to something the reader may not view. `BreadcrumbsAccessTest`.
+* **Categories, Tag Cloud and Terms Query listed every handbook.** Pointed at the handbook taxonomy they printed name, address and page count of all handbooks, restricted ones included, for a guest as well. The handbooks cannot be taken out of every term query, because the plugin's own lookups, the scheduled sync and the import ask for a handbook by name as a guest. So the rule holds exactly while one of these blocks renders (`render_block_data`, `render_block`, `pre_get_terms`), and not for a query that asks which handbook a page is in. `TermListBlocksAccessTest`.
+* **A Markdown file that is not UTF-8 was a fatal error.** league/commonmark throws on any byte outside UTF-8. A file in Windows-1252 ended a ZIP import with an error page, and a scheduled GitHub sync stopped at that page on every run, so the pages after it were never refreshed. `MarkdownConverter::to_utf8()` reads such text as Windows-1252. Beyond that, nothing the library throws leaves the converter uncaught any more: the sync records an error on the page and goes on, the ZIP import leaves the file out and says so, and a page created a moment earlier is removed again instead of staying behind published, empty and under its placeholder title. `ImportEncodingTest`.
+* **`MarkdownConverter` needed a caller to load the libraries first.** `to_html()` now loads them itself; `available()` remains the question to ask before offering an import.
+* **Plugin Check is without warnings.** The table of failed searches goes into its statements as an identifier (`%i`), the list of handbook ids as placeholders, and the three `exclude` arguments of term queries, which the check takes for post queries, say what they are.
+* **The settings tab "Classification" scrolled sideways on a phone.** `SettingsScreenTest` now renders every tab of the settings screen, which no test did before.
+* **README.md still said the plugin was for single sites only,** and a comment in `Plugin::activate()` said the uninstall cleans one site. Both describe 0.82.0 now.
+
+### Added
+
+* **Front matter.** The YAML block at the top of a Markdown file, as MkDocs, Docusaurus, Hugo, Jekyll and Obsidian write it, fills the fields of the page (`Import\FrontMatter`). The labels of the transport block are read there, and the names these tools use (`description`, `weight`, `sidebar_position`, `nav_order`, `tags`, `owner` and others). The transport block wins where both name a field; `title` is used only when the text has no heading. Up to 0.82.0 the block was thrown away. A site that syncs such files sees fields filled on the next sync. `FrontMatterTest`.
+* **Breadcrumbs in the templates.** On WordPress 7.0 and newer the single page and the learning path templates carry the core Breadcrumbs block above the title, and `Frontend\Breadcrumbs` puts the overview page and the handbook, with the handbooks above it, into its trail. On 6.8 and 6.9 the templates go without. The website export leaves the block out. `BreadcrumbsTest`.
+* **Public handbooks in the sitemap**, switchable under **Settings → Access**, off by default (`Frontend\Sitemap`). With the switch on, `wp-sitemap.xml` lists pages, learning paths and entry pages of handbooks set to public, and nothing else. `SitemapTest`.
+* **A warning in the editor when the parent page is in a stricter handbook** (`Admin\ParentNotice`). The parent's slug is part of the page's address, so readers of the page see it; the warning comes after every save, through a read-only REST field in the edit context. `ParentNoticeTest`.
+* **Learning paths: sections, reading time, progress with the account.** A lesson can carry a section heading, which groups it with the lessons after it on the path's page; the headings travel in the bundle (`sections`). Every lesson and every path shows its reading time, from a word count kept when a page is saved (`Training\ReadingTime`, 200 words a minute, prose only). A signed-in reader's progress is kept with the account (`Training\Progress`, `POST /living-handbook/v1/path-progress`), on every device, in the privacy export and eraser, and removed on uninstall; a guest's stays in the browser. `TrainingProgressTest`, `BundlePathsTest`.
+* **Site Health:** checks for the scheduled sync (planned, and WP-Cron runs it), the protected files (the last self-test) and the Markdown libraries, and a section of facts on the Info tab (`Setup\SiteHealth`). `SiteHealthTest`.
+* **Block "Previous and next page"** (`living-handbook/page-nav`, `Frontend\PageNav`), in the shipped single-page template below the text. The order is the navigation with every branch open, read from top to bottom. The neighbours are found with a few queries for ids below one parent rather than by building the whole page tree a second time. Renders nothing on a lesson of a learning path. `PageNavTest`.
+* **The learning path bar a second time, below the text** (`{"position":"bottom"}`), under its own landmark name. The bar above the title alone meant scrolling back up after every lesson.
+* **English labels for the transport block:** `## Transport metadata`, `Page type`, `Responsible role`, `Topic`, `Audience`, `Handbook`, `Parent page` (`top level`), `Order`, `Excerpt`, `Last reviewed`, `Review interval`, and `[ASSUMPTION: …]`. Read on every site whatever its language; the German labels win where a block carries both, and the Markdown export keeps writing them, so an exported file still loads on an older installation.
+* **Print rules.** A handbook page on paper or as a PDF is the page, its badges and its dates. Navigation, search, table of contents, feedback and review button stay out, closed `<details>` sections are opened for the print and closed again, and the address is printed behind a link that leads elsewhere.
+* **`@since` on all 28 filters,** taken from the history of the repository, and a test that keeps it that way (`HookDocumentationTest`).
+* **Labels:** every post type label for handbook pages and learning paths, so the editor says "Handbook page published." and a screen reader "Handbook pages list"; the field descriptions of the handbook form, which says that access is not inherited from a parent handbook.
+
+### Changed
+
+* **A lesson counts as read once its end is reached,** that is when the path bar below the text comes into view, not when it is opened.
+* **The setup notice ticks off what is done** and goes by itself once both steps are. `SetupNoticeTest`.
+* **The import routes describe their parameters** (`/convert`, `/create`, `/finalize`, `/import-github`); a value of the wrong kind answers 400 before the callback runs.
+* **`GitSync` is split** into `SyncSchedule`, `FolderPlan`, `RateLimit`, `CurrentArchive`, `SourceAdmin` and `FolderImport`; `GitSync` keeps the sync of a single page. No hook and no stored value changed.
+* **PHPStan 2** at level 6, with `treatPhpDocTypesAsCertain` off, because values that pass through WordPress filters are checked on purpose. The CI runs the unit tests on PHP 8.1 to 8.5 and the integration suite on WordPress 6.8.12 and 7.1.4, one row on PHP 8.5.
+* **No more references to internal decision numbers** in code, documentation and readme; they named documents nobody outside the project can open.
+* **Page list:** each filter has a name for screen readers (axe reported seven nameless combo boxes), the title column keeps a quarter of the width, and the author and comments columns are hidden by default for people who never used Screen Options there.
+* **Target size:** the page titles in a handbook card are 24 pixels high (WCAG 2.5.8).
+* **A body class `living-handbook-learning-path`** on the page of a learning path.
+* **Docs:** the import pages name the English labels, the block and template pages the new block and the second bar, and the code overview the classes it had left out (`Support/`, `ArchiveSource`, `Headings`, `Appearance`, `RenderedContent`, `TextConverter`). The English template page now mentions the comments block, as the German one did.
+
 ## [0.82.0] - 2026-11-10
 
-Multisite per site as decided in E-0085: Living Handbook runs on any site of a network that activates it, each site with its own handbooks, settings, failed searches and protected files. Network-wide activation stays refused, because the setup belongs to one site.
+Multisite per site: Living Handbook runs on any site of a network that activates it, each site with its own handbooks, settings, failed searches and protected files. Network-wide activation stays refused, because the setup belongs to one site.
 
 ### Added
 
@@ -29,7 +83,7 @@ Multisite per site as decided in E-0085: Living Handbook runs on any site of a n
 
 ## [0.81.0] - 2026-11-10
 
-The version of each handbook as decided in E-0084: it is always clear which state of a handbook is on the site, in an export or in a bundle. This is the version of the content; the plugin version (E-0082) stays apart.
+The version of each handbook: it is always clear which state of a handbook is on the site, in an export or in a bundle. This is the version of the content; the plugin version stays apart.
 
 ### Added
 
@@ -40,7 +94,7 @@ The version of each handbook as decided in E-0084: it is always clear which stat
 
 ## [0.80.0] - 2026-11-09
 
-The Markdown export as decided in E-0083: the way out of the plugin and back in. A handbook is no longer only portable to another WordPress site (bundle) or readable without one (website); it can leave as text files and come back from them.
+The Markdown export: the way out of the plugin and back in. A handbook is no longer only portable to another WordPress site (bundle) or readable without one (website); it can leave as text files and come back from them.
 
 ### Added
 
@@ -54,14 +108,14 @@ The Markdown export as decided in E-0083: the way out of the plugin and back in.
 
 * `HandbookExport::target()` checks the chosen handbook and area for both downloads, and `HandbookExport::export_set()` gives both exports the same pages.
 
-### Deviations from E-0083
+### Deviations from the plan
 
 * The report is `EXPORT.txt`, not `EXPORT.md`: a `.md` file would become a page when the ZIP is imported without its `mkdocs.yml`.
 * Only the first topic of a page travels, because the transport block carries one.
 
 ## [0.79.0] - 2026-11-09
 
-File protection as decided in E-0076 and planned in Konzept 10, and the plugin version where it helps, as decided in E-0082. Until now the plugin guarded every way into a page, but the web server handed out its files to anyone with the address.
+File protection, and the plugin version where it helps. Until now the plugin guarded every way into a page, but the web server handed out its files to anyone with the address.
 
 ### Added
 
@@ -69,7 +123,7 @@ File protection as decided in E-0076 and planned in Konzept 10, and the plugin v
 * **Delivery** (`Files\FileDelivery`). A server rule sends every request for the folder to `index.php?lh_file=…`. The path is taken from the request address, confined with `realpath()` to the folder and answered only for a file that belongs to an attachment. Access is the page's: `can_view_post()` of the parent, `read_post` for a page that is not published, nothing for a page with a password, and always for whoever may edit the attachment. A guest opening a file directly goes to the login, everyone else refused gets 403. Responses are `private`, with `ETag`, 304 and ranges; SVG and HTML come sandboxed. The filter `living_handbook_protected_files_handoff` hands the sending to nginx (`X-Accel-Redirect`), Apache with `mod_xsendfile` or LiteSpeed.
 * **Server rules and self-test** (`Files\ServerRules`, `Files\ProtectionAdmin`). The plugin writes the `.htaccess` for Apache and LiteSpeed (locked entirely without `mod_rewrite`) and shows the block for nginx. **Test the protection** on the Access tab requests a test file without cookies and tells protected, open, locked and unreachable apart. The tab counts the files that wait to move, with **Move now**, and warns when the uploads come from another host.
 * **WP-CLI:** `wp living-handbook protect-files [--dry-run]`.
-* **Plugin version** (E-0082): below the entry page for people who are signed in, never for guests; in the footer of every page of the website export; and in the bundle import report, from `exported.plugin_version` of the manifest.
+* **Plugin version**: below the entry page for people who are signed in, never for guests; in the footer of every page of the website export; and in the bundle import report, from `exported.plugin_version` of the manifest.
 * **Docs:** a page on protecting files in the app handbook, a page on the protected folder in the technical documentation, the new filters in the hooks, both languages.
 
 ### Changed
@@ -78,7 +132,7 @@ File protection as decided in E-0076 and planned in Konzept 10, and the plugin v
 * A new file name is kept free in the protected folder too, so two uploads called `plan.jpg` in the same month do not collide.
 * Deleting the plugin with "remove everything" first moves protected files back to the normal uploads folder and removes the rule; an ordinary uninstall and deactivating leave them locked.
 
-### Deviations from Konzept 10
+### Deviations from the plan
 
 * Files move after core made the image sizes (`wp_generate_attachment_metadata`), not through `upload_dir`: that filter does not know the page an upload belongs to, and every upload path (media modal, REST, sideload, imports) would need its own way to tell it.
 * The hand-off to the web server is switched on by a filter, not detected: PHP cannot see whether nginx has the internal location, and a header the server does not understand is a broken file.
@@ -88,7 +142,7 @@ File protection as decided in E-0076 and planned in Konzept 10, and the plugin v
 
 ## [0.78.0] - 2026-11-09
 
-The two smallest pieces of Konzept 11 that pay straight into the plugin's promise, decided as E-0079 and E-0080: reviewing a page takes one click, and a new page starts with the outline of its type.
+Two small pieces that pay straight into the plugin's promise: reviewing a page takes one click, and a new page starts with the outline of its type.
 
 ### Added
 
@@ -104,13 +158,13 @@ The two smallest pieces of Konzept 11 that pay straight into the plugin's promis
 
 ## [0.77.0] - 2026-11-09
 
-AI access as decided in E-0056, with the count of failed searches decided in E-0078. Seven reading abilities, one access rule for all of them, and the first table of the plugin's own.
+AI access, with the count of failed searches. Seven reading abilities, one access rule for all of them, and the first table of the plugin's own.
 
 ### Added
 
 * **Seven abilities** for the Abilities API (WordPress 6.9 and later), in the category `living-handbook`: `list-handbooks`, `get-structure`, `search`, `get-page`, and for whoever has `edit_others_posts` `list-due-pages`, `list-feedback` and `list-failed-searches`. Each carries `public`, `show_in_rest` and `mcp.public` together, so the MCP Adapter's default server offers them as tools on 6.9 and on 7.1 alike, and the annotations read-only, not destructive, idempotent. On 6.8 nothing is registered and nothing else changes.
-* **One access rule for all of them** (`Abilities\Pages`): a page is handed out only when it is published, has no password, `AccessController::can_view_post()` allows it and it is not marked `living_handbook_ai_exclude`. A missing handbook or page and one the account may not read give the same error. Every page in an answer carries its address and its review status (Konzept 04, precaution 3).
-* **`get-page`** returns the rendered content as Markdown-like text (`Abilities\TextConverter`): headings, nested lists, pipe tables, collapsible sections opened, Mermaid as a fenced block, the heading anchors left out. Outside public handbooks the addresses of uploaded files are left out, because until the file protection of E-0076 exists such an address opens the file for anyone.
+* **One access rule for all of them** (`Abilities\Pages`): a page is handed out only when it is published, has no password, `AccessController::can_view_post()` allows it and it is not marked `living_handbook_ai_exclude`. A missing handbook or page and one the account may not read give the same error. Every page in an answer carries its address and its review status.
+* **`get-page`** returns the rendered content as Markdown-like text (`Abilities\TextConverter`): headings, nested lists, pipe tables, collapsible sections opened, Mermaid as a fenced block, the heading anchors left out. Outside public handbooks the addresses of uploaded files are left out, because until the file protection exists such an address opens the file for anyone.
 * **Count of failed searches** (`Search\SearchLog`, table `{prefix}living_handbook_failed_searches`): term, handbook, calendar week, source (`site` or `ai`) and a count, nothing else. Counted are an empty quick search, an empty entry-page search on the first page without a facet, and an empty search ability without a filter. Terms of 3 to 100 characters, at most 500 distinct terms per handbook and week, counted in one `INSERT … ON DUPLICATE KEY UPDATE`. A daily cron run deletes weeks older than the retention period (90 days, filter `living_handbook_search_log_retention_days`, held between 7 and 365). Switch under **Settings → Feedback**, on by default. The uninstall drops the table every time. The suggested privacy policy has a paragraph on it.
 * **Docs:** a technical page on AI access in both languages, and an app handbook page "Connect an AI tool" / "KI-Werkzeug anbinden" under Access.
 

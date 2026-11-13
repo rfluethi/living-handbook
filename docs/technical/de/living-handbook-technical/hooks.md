@@ -217,7 +217,7 @@ add_filter(
 
 ### `living_handbook_taxonomy_slug`
 
-Filtert die URL-Basis einer Handbuch-Gruppierung (`handbook_set`), standardmäßig `/handbook-set/<slug>`. Gleicher Grund und gleicher Vorbehalt wie bei `living_handbook_post_type_slug`.
+Filtert die URL-Basis einer Handbuch-Gruppierung (`living_handbook_set`), standardmäßig `/handbook-set/<slug>`. Gleicher Grund und gleicher Vorbehalt wie bei `living_handbook_post_type_slug`.
 
 Parameter:
 
@@ -304,7 +304,7 @@ Bestimmt, welche der vier klassifizierenden Taxonomien diese Website nutzt: Seit
 
 Eine Taxonomie, die nicht in der Liste steht, verschwindet aus Spalte und Filter der Seitenliste, aus der Facette auf der Einstiegsseite, aus dem Abzeichen auf Seite und Karte, aus der Zeile „Verantwortliche Rolle“ in der Fußzeile (bei der Verantwortung), aus dem Feld in der Editor-Seitenleiste und aus der Zeile, die ein Import im Transport-Block liest. Registriert bleibt es, und gelöscht wird nichts: die Begriffe bleiben, die Seiten behalten sie, und wer es zurückstellt, bekommt jede Zuordnung unverändert wieder.
 
-Die Handbuch-Gruppierung (`handbook_set`) steht bewusst nicht zur Wahl. An ihr hängt der Zugriff, und eine Seite ohne Handbuch ist im Frontend unsichtbar.
+Die Handbuch-Gruppierung (`living_handbook_set`) steht bewusst nicht zur Wahl. An ihr hängt der Zugriff, und eine Seite ohne Handbuch ist im Frontend unsichtbar.
 
 Parameter:
 

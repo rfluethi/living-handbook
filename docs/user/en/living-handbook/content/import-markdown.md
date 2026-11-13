@@ -39,29 +39,66 @@ A large folder import does not fit into a single request, so it works in passes:
 
 Every handbook page carries details such as page type, audience or review date. In WordPress you enter them into fields. A Markdown file has no such fields. That is why every file may carry a short data sheet at the end. It is called **transport metadata**. The import reads it, fills the page's fields with it, and removes it from the text.
 
-The data sheet starts with a level-two heading that reads exactly "Transport-Metadaten". This label is German and fixed, whatever language the handbook is written in; the importer only recognises this exact heading. From this heading, everything to the end of the file counts as the data sheet. Below it comes a list; every line is optional:
+The data sheet starts with a level-two heading that reads "Transport metadata". The German heading "Transport-Metadaten" works just the same, and the pages of this handbook use it. The heading is fixed in these two forms, whatever language your site runs in. From this heading, everything to the end of the file counts as the data sheet. Below it comes a list; every line is optional:
 
 ```markdown
-* Seitentyp: Guide
-* Verantwortliche Rolle: Handbook editors
-* Thema: Application
-* Zielgruppe: All members, Tech
-* Eltern-Seite: Overview
-* Reihenfolge: 2
-* Textauszug: Explained in short.
-* Letzte Prüfung: 2026-07-08
-* Prüfintervall: 90 Tage
+* Page type: Guide
+* Responsible role: Handbook editors
+* Topic: Application
+* Audience: All members, Tech
+* Parent page: Overview
+* Order: 2
+* Excerpt: Explained in short.
+* Last reviewed: 2026-07-08
+* Review interval: 90 days
 ```
 
-The line labels are German too, and fixed. The values behind them are yours: term names in your handbook's language, the page title of the parent, your excerpt text.
+The line labels are fixed. Each one exists in English and in German, and the import reads both on every site:
+
+| English | German |
+|---|---|
+| Page type | Seitentyp |
+| Responsible role | Verantwortliche Rolle |
+| Topic | Thema |
+| Audience | Zielgruppe |
+| Handbook | Handbuch |
+| Parent page | Eltern-Seite |
+| Order | Reihenfolge |
+| Excerpt | Textauszug |
+| Last reviewed | Letzte Prüfung |
+| Review interval | Prüfintervall |
+| Slug | Slug |
+
+The values behind them are yours: term names in your handbook's language, the page title of the parent, your excerpt text. The English labels need plugin version 0.83 or newer. An export always writes the German ones, so that an older installation can read the file.
 
 **Important:** As of plugin version 0.43, the heading "Transport-Metadaten" may also appear in examples and code blocks. The import skips code blocks and takes the last occurrence outside of them. Older versions instead split at the first occurrence; there, a second occurrence cuts off the rest of the page. That is why the heading is missing from the example above.
 
 Three lines deserve an explanation:
 
-* **Eltern-Seite** (parent page) places the page under another page, named by its title. The parent may come later in the same import; the matching happens at the end. The line only places the page under a page you may edit.
-* **Reihenfolge** (order) sets the position in the menu. Small numbers sit at the top. Pages without a number follow behind, alphabetically. So only number what needs a fixed position.
-* **Handbuch** (handbook) may be added as well. With it the file picks its own target handbook and overrides the choice on the import screen.
+* **Parent page** places the page under another page, named by its title. The parent may come later in the same import; the matching happens at the end. The line only places the page under a page you may edit. The value "top level" (German: "oberste Ebene") puts the page at the top instead.
+* **Order** sets the position in the menu. Small numbers sit at the top. Pages without a number follow behind, alphabetically. So only number what needs a fixed position.
+* **Handbook** may be added as well. With it the file picks its own target handbook and overrides the choice on the import screen.
+
+## Front matter at the top of a file
+
+Many tools keep the details of a page in a block at the very top of the file, between two lines of three dashes. MkDocs, Docusaurus, Hugo, Jekyll and Obsidian all do. Since plugin version 0.83 the import reads that block as well:
+
+```markdown
+---
+title: Signing in
+description: How to get into the system for the first time.
+sidebar_position: 2
+tags: [Application]
+audience: [All members, Tech]
+last_reviewed: 2026-07-08
+---
+```
+
+The labels of the data sheet work here too, in English or German, and so do the names these tools use for the same thing: `description` or `summary` for the excerpt, `weight`, `sidebar_position` or `nav_order` for the order, `type` for the page type, `owner` for the responsible role, `topics` or `categories` for the topic. Upper and lower case do not matter, and `_` or `-` count as a space. A list in brackets or as lines starting with a dash works for the audience; for the topic and the page type the first entry counts. Anything nested deeper is skipped.
+
+`title` becomes the page title only when the text has no heading of its own at the top.
+
+**If a file has both:** the data sheet at the end wins. The front matter fills only what the data sheet leaves empty. A file with both was written for this plugin, and its data sheet is what older versions imported.
 
 ## Importing the same source again
 

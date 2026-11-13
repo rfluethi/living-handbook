@@ -24,17 +24,18 @@ Switching it off hides everything again and deletes nothing. Your paths, their t
 3. Write a few sentences into the text area: who the path is for, what should stick at the end, roughly how long it takes. This text is the entry page.
 4. In the **Lessons** box, type into the search field. It offers published pages of this handbook. Clicking a result appends it to the list.
 5. **Move up** and **Move down** put the list in the right order, **Remove** takes a lesson out again. The buttons work with a mouse and with the keyboard alike.
-6. **Publish.**
+6. Optional: give a lesson a **section heading**. The field sits above each lesson in the list. The heading stands above that lesson on the entry page and groups it with the lessons after it, up to the next heading: "Basics", "Daily work", "Special cases". The numbering runs on across the sections. A heading belongs to its lesson and moves with it.
+7. **Publish.**
 
 ## What readers see
 
-The entry page of the path shows your text, then the numbered list of lessons and a **Start** button. On every lesson a slim bar appears above the title: the name of the path, "Lesson 3 of 9", and the way to the previous and the next page.
+The entry page of the path shows your text, then the numbered list of lessons, grouped by your section headings, and a **Start** button. Next to every lesson stands its reading time, and at the top the total: "9 lessons, about 40 minutes". The time is worked out from the number of words at 200 words a minute; images, diagrams and code blocks do not count, so take it as a lower bound. The entry page of the handbook shows the total next to each path too. On every lesson a slim bar appears above the title: the name of the path, "Lesson 3 of 9", and the way to the previous and the next page.
 
-Somebody who has read a few sees those lessons ticked off, "3 of 9 lessons read" at the top, and **Start** becomes **Continue**, which leads straight to the first lesson still open.
+A lesson counts as read once its end has been reached, that is when the lower path bar below the text comes into view. Opening it is not enough. Somebody who has read a few sees those lessons ticked off, "3 of 9 lessons read" at the top, and **Start** becomes **Continue**, which leads straight to the first lesson still open.
 
 Paths are found on the entry page of their handbook: they sit at the top, with the number of lessons. A handbook without paths looks exactly as it did.
 
-> **The progress is in the browser, not on the server.** This first stage stores nothing about individual people: no table, no user field, no cookie. Anybody who clears their browser data or changes device starts over as far as the display goes. The path itself stays, of course. This stage is therefore no proof of who read what, and the interface says so to the reader as well.
+> **Where the progress is kept.** For people who are signed in, it is stored with their user account since plugin version 0.83: which lessons they read and when. It is there on every device, nobody else sees it, and the WordPress privacy tools export and erase it. For guests it stays in the browser: anybody who clears their browser data or changes device starts over. Either way it is no proof of who read what, and there is no overview for whoever runs the training. The interface tells readers which of the two applies to them.
 
 ## Access
 
@@ -52,7 +53,7 @@ What the path does **not** do in this stage: tell anybody that a lesson has chan
 
 ## Limits of this stage
 
-* No progress on the server, so no proof and no overview of who is how far.
+* Progress on the server only for people who are signed in, and only for themselves: no overview of who is how far.
 * A path can only hold pages from its own handbook.
 * At most 200 lessons per path.
 * No knowledge questions and no badges.
@@ -81,7 +82,7 @@ When you [move a handbook](move-a-handbook.md), its learning paths travel along 
 * Zielgruppe: All members
 * Eltern-Seite: Content
 * Reihenfolge: 6
-* Textauszug: An ordered selection of existing handbook pages for onboarding and required reading, with next-lesson navigation and a progress mark the browser remembers.
+* Textauszug: An ordered selection of existing handbook pages for onboarding and required reading, with sections, reading times, next-lesson navigation and progress kept with the account or in the browser.
 * Letzte Aktualisierung: 2026-10-27
 * Letzte Prüfung: 2026-08-14
 * Prüfintervall: 180 Tage

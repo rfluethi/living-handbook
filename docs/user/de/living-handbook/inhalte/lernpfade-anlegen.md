@@ -24,17 +24,18 @@ Ausschalten blendet alles wieder aus und löscht nichts. Deine Pfade, ihre Texte
 3. Schreib in den Textbereich ein paar Sätze: für wen der Pfad gedacht ist, was am Ende sitzen soll, wie lange es etwa dauert. Dieser Text ist die Einstiegsseite.
 4. Im Kasten **Lektionen** tippst du in das Suchfeld. Angeboten werden veröffentlichte Seiten dieses Handbuchs. Ein Klick auf einen Treffer hängt ihn unten an die Liste an.
 5. Mit **Nach oben** und **Nach unten** bringst du die Liste in die richtige Reihenfolge, mit **Entfernen** fliegt eine Lektion wieder raus. Die Knöpfe funktionieren mit Maus und Tastatur gleichermaßen.
-6. **Veröffentlichen.**
+6. Freiwillig: Gib einer Lektion eine **Abschnittsüberschrift**. Das Feld steht in der Liste über jeder Lektion. Die Überschrift steht auf der Einstiegsseite über dieser Lektion und fasst sie mit den folgenden zusammen, bis zur nächsten Überschrift: «Grundlagen», «Alltag», «Sonderfälle». Die Nummerierung läuft über die Abschnitte weiter. Eine Überschrift gehört zu ihrer Lektion und wandert mit ihr.
+7. **Veröffentlichen.**
 
 ## Was die Lesenden sehen
 
-Auf der Einstiegsseite des Pfads steht dein Text, darunter die nummerierte Liste der Lektionen und ein Knopf **Start**. Auf jeder Lektion erscheint über dem Titel eine schmale Leiste: der Name des Pfads, «Lektion 3 von 9», und die Wege zur vorherigen und zur nächsten Seite.
+Auf der Einstiegsseite des Pfads steht dein Text, darunter die nummerierte Liste der Lektionen, gegliedert nach deinen Abschnittsüberschriften, und ein Knopf **Start**. Neben jeder Lektion steht ihre Lesezeit, oben die Summe: «9 Lektionen, etwa 40 Minuten». Die Zeit wird aus der Zahl der Wörter berechnet, 200 Wörter pro Minute; Bilder, Diagramme und Codeblöcke zählen nicht mit, nimm sie also als Untergrenze. Auch die Einstiegsseite des Handbuchs zeigt die Summe neben jedem Pfad. Auf jeder Lektion erscheint über dem Titel eine schmale Leiste: der Name des Pfads, «Lektion 3 von 9», und die Wege zur vorherigen und zur nächsten Seite.
 
-Wer schon gelesen hat, sieht die erledigten Lektionen abgehakt, oben steht «3 von 9 Lektionen gelesen», und aus **Start** wird **Weiterlesen**, das direkt zur ersten offenen Lektion führt.
+Eine Lektion gilt als gelesen, sobald ihr Ende erreicht ist, also die untere Pfadleiste unter dem Text ins Bild kommt. Öffnen allein reicht nicht. Wer schon gelesen hat, sieht die erledigten Lektionen abgehakt, oben steht «3 von 9 Lektionen gelesen», und aus **Start** wird **Weiterlesen**, das direkt zur ersten offenen Lektion führt.
 
 Gefunden werden die Pfade auf der Einstiegsseite ihres Handbuchs: dort stehen sie zuoberst, mit der Anzahl Lektionen. Hat ein Handbuch keine Pfade, ändert sich an der Seite nichts.
 
-> **Der Stand steckt im Browser, nicht auf dem Server.** Diese erste Etappe speichert nichts über einzelne Personen: keine Tabelle, kein Benutzerfeld, kein Cookie. Wer die Browserdaten löscht oder das Gerät wechselt, fängt bei der Anzeige von vorne an. Der Pfad selbst bleibt natürlich. Als Nachweis, wer was gelesen hat, taugt diese Etappe deshalb nicht, und die Oberfläche sagt das den Lesenden auch.
+> **Wo der Stand gespeichert wird.** Bei angemeldeten Personen ab Plugin-Version 0.83 mit ihrem Benutzerkonto: welche Lektionen sie gelesen haben und wann. Er ist auf jedem Gerät da, niemand sonst sieht ihn, und die Datenschutz-Werkzeuge von WordPress exportieren und löschen ihn. Bei Gästen bleibt er im Browser: Wer die Browserdaten löscht oder das Gerät wechselt, fängt von vorne an. So oder so taugt er nicht als Nachweis, wer was gelesen hat, und eine Übersicht für die Schulungsleitung gibt es nicht. Die Oberfläche sagt den Lesenden, was für sie gilt.
 
 ## Zugriff
 
@@ -52,7 +53,7 @@ Was der Pfad in dieser Etappe **nicht** tut: melden, dass sich eine Lektion wese
 
 ## Grenzen dieser Etappe
 
-* Kein Fortschritt auf dem Server, also kein Nachweis und keine Übersicht, wer wie weit ist.
+* Fortschritt auf dem Server nur für angemeldete Personen und nur für sie selbst: keine Übersicht, wer wie weit ist.
 * Ein Pfad kann nur Seiten aus seinem eigenen Handbuch enthalten.
 * Höchstens 200 Lektionen je Pfad.
 * Keine Wissensfragen und keine Abzeichen.
@@ -81,7 +82,7 @@ Beim [Umzug eines Handbuchs](handbuch-umziehen.md) reisen seine Lernpfade im Bü
 * Zielgruppe: Alle Mitglieder
 * Eltern-Seite: Inhalte
 * Reihenfolge: 6
-* Textauszug: Eine geordnete Auswahl bestehender Handbuchseiten für Onboarding und Pflichtlektüre, mit Weiter-Navigation und einem Stand, den der Browser sich merkt.
+* Textauszug: Eine geordnete Auswahl bestehender Handbuchseiten für Onboarding und Pflichtlektüre, mit Abschnitten, Lesezeiten, Weiter-Navigation und einem Stand, der beim Konto oder im Browser bleibt.
 * Letzte Aktualisierung: 2026-10-27
 * Letzte Prüfung: 2026-08-14
 * Prüfintervall: 180 Tage

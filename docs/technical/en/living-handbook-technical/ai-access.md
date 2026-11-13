@@ -2,7 +2,7 @@
 
 From 0.77.0 the plugin registers seven reading abilities with the [Abilities API](https://developer.wordpress.org/news/2025/11/introducing-the-wordpress-abilities-api/) of WordPress. With the [MCP Adapter](https://github.com/WordPress/mcp-adapter) installed, an AI client such as Claude or Cursor can use them as tools: list the handbooks, read the structure, search, read a page, and, for editors, list what is due for review, what readers found unhelpful and what they searched for without finding it. How to connect a client is in the user handbook, under **Access → Connect an AI tool**.
 
-This page is for anyone changing the code. The decisions behind it are E-0056 (reading abilities, no chat on the site, no index of its own) and E-0078 (what the count of failed searches stores).
+This page is for anyone changing the code. The principles behind it: reading abilities, no chat on the site, no index of its own, and a count of failed searches that stores as little as possible.
 
 ## Where the code is
 
@@ -28,7 +28,7 @@ This page is for anyone changing the code. The decisions behind it are E-0056 (r
 | `living-handbook/list-feedback` | `edit_others_posts` | Pages by share of "not helpful" votes, with a minimum number of votes (default 5). |
 | `living-handbook/list-failed-searches` | `edit_others_posts` | The most frequent searches without a hit, per handbook and period. |
 
-Every page in an answer carries its address and its review status (`ok`, `due`, `overdue`, `none`, with date and interval), so a client can cite its source and say how current it is. This is precaution 3 of Konzept 04.
+Every page in an answer carries its address and its review status (`ok`, `due`, `overdue`, `none`, with date and interval), so a client can cite its source and say how current it is.
 
 ## The access rule
 
@@ -42,7 +42,7 @@ Handbooks go through `Pages::handbook()` or `Pages::readable_handbooks()`, which
 
 The structure follows the navigation: a page the account may not read is not in `PageTree::children_map()`, and its children are not reached. A page that is left out only for AI access (excluded or behind a password) takes nothing with it; its children move up to its parent.
 
-`get-page` leaves out the addresses of uploaded files in every handbook that is not public. Until the file protection of E-0076 exists, an upload is reachable by anyone who has its address, and an address that reached an AI provider is out of the site's hands. The link text and the image's alternative text stay.
+`get-page` leaves out the addresses of uploaded files in every handbook that is not public. The file protection covers the files attached to a page of such a handbook, not every upload a page links to, and an address that reached an AI provider is out of the site's hands. The link text and the image's alternative text stay.
 
 `AbilitiesTest` holds all of this. Each condition of `Pages::readable()` was taken out once and a test failed for each.
 

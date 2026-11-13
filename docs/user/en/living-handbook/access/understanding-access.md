@@ -35,7 +35,7 @@ graph TD;
 * **There is one central checkpoint.** Every place that shows handbook content first asks the same question: may this person read this? That holds for pages, search, filters, menu, feedback and comments: whoever may read a page sees its comments. There is no back door that could be forgotten.
 * **The side paths are closed too.** Handbook pages do not appear in the technical lists that search engines and other websites read out. An internal handbook leaves no public traces.
 
-One consequence you need to know: this restraint also applies to public handbooks. Their pages can be opened by anyone, but search engines find them less well than normal pages. The plugin is built for internal handbooks; a public product documentation with search-engine ambitions is not its core use.
+One consequence you need to know: this restraint also applies to public handbooks, unless you lift it. Their pages can be opened by anyone, but without the sitemap search engines find them less well than normal pages. Since plugin version 0.83 a switch in the settings puts public handbooks into the sitemap, see [The settings](../the-settings.md). The plugin is still built for internal handbooks first.
 
 ## What this means for your work
 

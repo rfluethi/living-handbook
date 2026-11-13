@@ -31,7 +31,7 @@ Ganz unten steht für alle die Version des Handbuchs, etwa „Handbuch-Version 2
 
 ![Schema der Einzelseite: Navigation und Suchfeld links, in der Mitte Titel, Inhalt, Feedback-Frage, Herkunftshinweis, Abzeichen und Metadaten-Fußzeile, rechts das Inhaltsverzeichnis](../assets/einzelseite-aufbau.webp)
 
-Die Seite selbst kommt zuerst: Titel, dann Inhalt. Alles, was über die Seite Auskunft gibt, steht darunter am Fuß: die Feedback-Frage, bei GitHub-Seiten der Herkunftshinweis, die Abzeichen und die Metadaten-Fußzeile. Die Suche des Handbuchs steht links unter der Navigation.
+Über dem Titel zeigt ab WordPress 7.0 eine Brotkrumen-Navigation, wo die Seite steht: Startseite, Übersicht, Handbuch, Eltern-Seiten. Handbücher und Seiten, die die lesende Person nicht sehen darf, lässt sie weg. Die Seite selbst kommt zuerst: Titel, dann Inhalt. Alles, was über die Seite Auskunft gibt, steht darunter am Fuß: die Feedback-Frage, bei GitHub-Seiten der Herkunftshinweis, die Abzeichen und die Metadaten-Fußzeile. Die Suche des Handbuchs steht links unter der Navigation.
 
 Das Inhaltsverzeichnis rechts baut sich aus den Überschriften der Seite auf. Beim Lesen markiert es den aktuellen Abschnitt. Auf schmalen Bildschirmen erscheint es stattdessen über dem Inhalt. Die Metadaten-Fußzeile zeigt Erstellt, Aktualisiert, Geprüft, die verantwortliche Rolle und die Version des Handbuchs. Dazu kommt das [Prüfstatus-Abzeichen](../pflege/der-pruefzyklus.md).
 
@@ -66,7 +66,7 @@ Sobald du ein Template im Website-Editor speicherst, behält WordPress deine Fas
 <details>
 <summary>Hintergrund: Alle Blöcke im Detail</summary>
 
-Das Plugin bringt sechzehn eigene Blöcke mit, von der Handbuch-Übersicht bis zum Mermaid-Diagramm. Die meisten rendern nur in ihrem vorgesehenen Zusammenhang. Außerhalb davon geben sie nichts aus. Die vollständige Referenz mit allen Einstellungen steht in der [Entwickler-Dokumentation zu den Blöcken](https://github.com/rfluethi/living-handbook/blob/main/docs/technical/de/living-handbook-technical/bloecke.md).
+Das Plugin bringt siebzehn eigene Blöcke mit, von der Handbuch-Übersicht bis zum Mermaid-Diagramm. Die meisten rendern nur in ihrem vorgesehenen Zusammenhang. Außerhalb davon geben sie nichts aus. Die vollständige Referenz mit allen Einstellungen steht in der [Entwickler-Dokumentation zu den Blöcken](https://github.com/rfluethi/living-handbook/blob/main/docs/technical/de/living-handbook-technical/bloecke.md).
 
 </details>
 

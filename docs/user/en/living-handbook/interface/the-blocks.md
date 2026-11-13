@@ -119,7 +119,8 @@ Shows Created, Last updated, Last reviewed and the responsible role, including t
 These three belong to the [learning paths](../content/learning-paths.md) and only show something when learning paths are switched on and a path exists. Otherwise they stay invisible, so you can leave them in the layouts.
 
 * **Learning path lessons:** The numbered list of a learning path's lessons, with the **Start** button and how far this browser has already read. Works only on the page of a learning path.
-* **Learning path bar:** The narrow bar above a handbook page that was opened from a learning path: which path it is, which lesson of how many, and the way to the previous and the next one. On every other page it stays empty.
+* **Learning path bar:** The narrow bar above a handbook page that was opened from a learning path: which path it is, which lesson of how many, and the way to the previous and the next one. It stands a second time below the text, so you can go on where the lesson ends. On every other page it stays empty.
+* **Previous and next page:** Two links below the text of a handbook page: the page before and the page after it, in the order of the navigation. On a lesson of a learning path it stays empty, because there the learning path bar leads on.
 * **Learning paths of this handbook:** The learning paths of the handbook whose entry page is open, each with its number of lessons. If the handbook has no paths, the block stays empty.
 
 <details>

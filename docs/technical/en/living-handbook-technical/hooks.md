@@ -217,7 +217,7 @@ add_filter(
 
 ### `living_handbook_taxonomy_slug`
 
-Filters the URL base of a handbook grouping term (`handbook_set`), at `/handbook-set/<slug>` by default. Same reason and same caveat as `living_handbook_post_type_slug`.
+Filters the URL base of a handbook grouping term (`living_handbook_set`), at `/handbook-set/<slug>` by default. Same reason and same caveat as `living_handbook_post_type_slug`.
 
 Parameters:
 
@@ -334,7 +334,7 @@ Filters which of the four classifying taxonomies this site uses: page type, topi
 
 A taxonomy that is not in the list disappears from the column and the filter in the page list, the facet on a handbook's entry page, the badge on a page and on a card, the "Responsible role" line in the page footer (for the responsibility taxonomy), the field in the editor sidebar, and the line an import reads from a transport block. It is still registered, and nothing is deleted: the terms stay, the pages keep them, and putting it back brings every assignment back as it was.
 
-The handbook grouping (`handbook_set`) is deliberately not among them and cannot be switched off. Access hangs on it, and a page that belongs to no handbook is invisible on the front end.
+The handbook grouping (`living_handbook_set`) is deliberately not among them and cannot be switched off. Access hangs on it, and a page that belongs to no handbook is invisible on the front end.
 
 Parameters:
 

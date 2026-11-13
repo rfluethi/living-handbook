@@ -39,7 +39,7 @@ Ein großer Ordner-Import passt nicht in einen einzigen Aufruf, darum arbeitet e
 
 Zu jeder Handbuch-Seite gehören Angaben wie Seitentyp, Zielgruppe oder Prüfdatum. In WordPress trägst du sie in Felder ein. Eine Markdown-Datei hat diese Felder nicht. Darum darf jede Datei am Ende einen kurzen Steckbrief tragen. Er heißt **Transport-Metadaten**. Der Import liest ihn, füllt damit die Felder der Seite und entfernt ihn aus dem Text.
 
-Der Steckbrief beginnt mit einer Überschrift der zweiten Ebene, die genau „Transport-Metadaten“ lautet. Diese Bezeichnung ist deutsch und fest vorgegeben, in welcher Sprache das Handbuch auch geschrieben ist; der Import erkennt nur genau diese Überschrift. Ab dieser Überschrift zählt alles bis zum Dateiende als Steckbrief. Darunter steht eine Liste; jede Zeile ist freiwillig:
+Der Steckbrief beginnt mit einer Überschrift der zweiten Ebene, die „Transport-Metadaten“ lautet. Die englische Überschrift „Transport metadata“ gilt genauso. Die Überschrift ist in diesen beiden Formen fest vorgegeben, in welcher Sprache die Website auch läuft. Ab dieser Überschrift zählt alles bis zum Dateiende als Steckbrief. Darunter steht eine Liste; jede Zeile ist freiwillig:
 
 ```markdown
 * Seitentyp: Anleitung
@@ -53,7 +53,23 @@ Der Steckbrief beginnt mit einer Überschrift der zweiten Ebene, die genau „Tr
 * Prüfintervall: 90 Tage
 ```
 
-Auch die Bezeichnungen der Zeilen sind deutsch und fest vorgegeben. Was dahinter steht, gehört dir: Begriffe in der Sprache deines Handbuchs, der Seitentitel der Eltern-Seite, dein Textauszug.
+Auch die Bezeichnungen der Zeilen sind fest vorgegeben. Jede gibt es auf Deutsch und auf Englisch, und der Import liest auf jeder Website beide:
+
+| Deutsch | Englisch |
+|---|---|
+| Seitentyp | Page type |
+| Verantwortliche Rolle | Responsible role |
+| Thema | Topic |
+| Zielgruppe | Audience |
+| Handbuch | Handbook |
+| Eltern-Seite | Parent page |
+| Reihenfolge | Order |
+| Textauszug | Excerpt |
+| Letzte Prüfung | Last reviewed |
+| Prüfintervall | Review interval |
+| Slug | Slug |
+
+Was dahinter steht, gehört dir: Begriffe in der Sprache deines Handbuchs, der Seitentitel der Eltern-Seite, dein Textauszug. Die englischen Bezeichnungen brauchen Plugin-Version 0.83 oder neuer. Ein Export schreibt immer die deutschen, damit auch eine ältere Installation die Datei lesen kann.
 
 **Wichtig:** Ab Plugin-Version 0.43 darf die Überschrift „Transport-Metadaten“ auch in Beispielen und Codeblöcken vorkommen. Der Import überspringt Codeblöcke und nimmt das letzte Vorkommen außerhalb davon. Ältere Versionen trennen dagegen am ersten Auftreten; dort schneidet ein zweites Vorkommen den Rest der Seite ab. Deshalb fehlt die Überschrift im Beispiel oben.
 
@@ -62,6 +78,27 @@ Drei Zeilen brauchen eine Erklärung:
 * **Eltern-Seite** ordnet die Seite einer übergeordneten Seite zu. Genannt wird deren Titel. Die Eltern-Seite darf im selben Import erst später drankommen, das Zuordnen passiert am Schluss. Die Zeile ordnet die Seite nur unter einer Seite ein, die du bearbeiten darfst.
 * **Reihenfolge** bestimmt die Position im Menü. Kleine Zahlen stehen oben. Seiten ohne Zahl folgen dahinter, alphabetisch. Nummeriere also nur, was eine feste Position braucht.
 * **Handbuch** darf zusätzlich ergänzt werden. Damit bestimmt die Datei ihr Ziel-Handbuch selbst und übersteuert die Auswahl auf der Import-Seite.
+
+## Front Matter am Dateianfang
+
+Viele Werkzeuge halten die Angaben einer Seite in einem Block ganz oben in der Datei fest, zwischen zwei Zeilen aus drei Strichen. MkDocs, Docusaurus, Hugo, Jekyll und Obsidian machen das so. Ab Plugin-Version 0.83 liest der Import auch diesen Block:
+
+```markdown
+---
+title: Anmelden
+description: Wie du das erste Mal ins System kommst.
+sidebar_position: 2
+tags: [Applikation]
+audience: [Alle Mitglieder, Technik]
+last_reviewed: 2026-07-08
+---
+```
+
+Die Bezeichnungen des Steckbriefs gelten auch hier, deutsch oder englisch, ebenso die Namen, die diese Werkzeuge für dasselbe verwenden: `description` oder `summary` für den Textauszug, `weight`, `sidebar_position` oder `nav_order` für die Reihenfolge, `type` für den Seitentyp, `owner` für die verantwortliche Rolle, `topics` oder `categories` für das Thema. Groß- und Kleinschreibung spielen keine Rolle, `_` und `-` zählen als Leerzeichen. Eine Liste in eckigen Klammern oder als Zeilen mit Strich funktioniert für die Zielgruppe; bei Thema und Seitentyp zählt der erste Eintrag. Was tiefer verschachtelt ist, wird übersprungen.
+
+`title` wird nur dann zum Seitentitel, wenn der Text oben keine eigene Überschrift hat.
+
+**Hat eine Datei beides:** Der Steckbrief am Ende gewinnt. Das Front Matter füllt nur, was der Steckbrief leer lässt. Eine Datei mit beidem wurde für dieses Plugin geschrieben, und ihren Steckbrief haben auch ältere Versionen importiert.
 
 ## Dieselbe Quelle noch einmal importieren
 

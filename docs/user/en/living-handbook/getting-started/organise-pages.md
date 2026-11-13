@@ -17,6 +17,8 @@ A hand-maintained menu and the actual pages drift apart over time. Pages appear,
 4. Under **Order**, set a number. Small numbers sit at the top. Just number 1, 2, 3.
 5. Update the page. The navigation rebuilds itself.
 
+> **Parent page in another handbook:** the address of a page is built from the addresses of its parent pages. A page below a parent in a handbook fewer people may read carries the parent's address in its own, and its readers see it. Since plugin version 0.83 the editor warns you after saving when that is the case. Choose a parent in the same handbook, or none.
+
 ## Result
 
 The page sits at the chosen place in the navigation tree. A top-level page additionally appears as an area tile on the handbook's entry page. This handbook is an example: every area such as "Getting started" or "Upkeep" is a top-level page with subpages. The diagram shows this order as a tree.

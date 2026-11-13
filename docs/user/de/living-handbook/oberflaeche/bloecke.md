@@ -119,7 +119,8 @@ Zeigt Erstellt, Aktualisiert, Geprüft und die verantwortliche Rolle, samt Prüf
 Diese drei gehören zu den [Lernpfaden](../inhalte/lernpfade-anlegen.md) und zeigen nur etwas, wenn Lernpfade eingeschaltet sind und es auch einen Pfad gibt. Sonst bleiben sie unsichtbar, du kannst sie also in den Layouts stehen lassen.
 
 * **Lektionen eines Lernpfads:** Die nummerierte Liste der Lektionen eines Lernpfads, mit dem Knopf **Start** und dem Stand, wie weit dieser Browser schon gelesen hat. Wirkt nur auf der Seite eines Lernpfads.
-* **Lernpfad-Leiste:** Die schmale Leiste über einer Handbuch-Seite, die aus einem Lernpfad heraus geöffnet wurde: welcher Pfad es ist, welche Lektion von wie vielen, und die Wege zur vorherigen und zur nächsten. Auf allen anderen Seiten bleibt sie leer.
+* **Lernpfad-Leiste:** Die schmale Leiste über einer Handbuch-Seite, die aus einem Lernpfad heraus geöffnet wurde: welcher Pfad es ist, welche Lektion von wie vielen, und die Wege zur vorherigen und zur nächsten. Sie steht ein zweites Mal unter dem Text, damit du dort weiterkommst, wo die Lektion endet. Auf allen anderen Seiten bleibt sie leer.
+* **Vorherige und nächste Seite:** Zwei Links unter dem Text einer Handbuch-Seite: die Seite davor und die Seite danach, in der Reihenfolge der Navigation. Auf einer Lektion eines Lernpfads bleibt der Block leer, weil dort die Lernpfad-Leiste weiterführt.
 * **Lernpfade dieses Handbuchs:** Die Lernpfade des Handbuchs, dessen Einstiegsseite gerade offen ist, je mit der Anzahl Lektionen. Hat das Handbuch keine Pfade, bleibt der Block leer.
 
 <details>

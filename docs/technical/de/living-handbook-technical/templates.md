@@ -6,7 +6,7 @@ Drei davon machen die Arbeit:
 
 | Vorlage | Gilt für |
 | --- | --- |
-| **Handbuch-Einstieg** | Die Einstiegsseite jedes Handbuchs, das Term-Archiv von `handbook_set`, zum Beispiel `/handbook-set/allgemein/` |
+| **Handbuch-Einstieg** | Die Einstiegsseite jedes Handbuchs, das Term-Archiv von `living_handbook_set`, zum Beispiel `/handbook-set/allgemein/` |
 | **Handbuch-Seite** | Eine einzelne Handbuch-Seite, zum Beispiel `/handbook/onboarding/` |
 | **Lernpfad** | Ein einzelner Lernpfad, zum Beispiel `/learning-path/onboarding/`, sobald das Modul eingeschaltet ist |
 
@@ -26,7 +26,7 @@ Gilt für die Einstiegsseite jedes Handbuchs. Ihr Aufbau:
 Gilt für eine einzelne Handbuch-Seite. Ein dreispaltiger Aufbau, 22 / 54 / 22 Prozent:
 
 - **Links (schmal):** die Handbuch-Navigation (`living-handbook/navigation`, auf *Akkordeon* gestellt) und darunter die Handbuch-Suche (`living-handbook/search`).
-- **Mitte (breit):** die Lernpfad-Leiste (`living-handbook/path-nav`, die nichts rendert, solange die Seite nicht aus einem Lernpfad geöffnet wurde), der Titel (`core/post-title`), das mobile Inhaltsverzeichnis (`living-handbook/toc` auf *mobil* gestellt, auf kleinen Bildschirmen über dem Inhalt) und der Inhalt (`core/post-content`). Danach alles, was über die Seite Auskunft gibt, am Fuß: die Feedback-Frage (`living-handbook/feedback`), eine Trennlinie, der Herkunftshinweis (`living-handbook/git-source-note`), die Badges (`living-handbook/badges`), eine zweite Trennlinie, die Metadaten-Fußzeile (`living-handbook/pagemeta`) und zuunterst der Kommentarblock des Kerns (`core/comments`), der nichts rendert, solange die Kommentare einer Seite geschlossen sind.
+- **Mitte (breit):** ab WordPress 7.0 die Brotkrumen-Navigation (`core/breadcrumbs`, siehe unten), die Lernpfad-Leiste (`living-handbook/path-nav`, die nichts rendert, solange die Seite nicht aus einem Lernpfad geöffnet wurde), der Titel (`core/post-title`), das mobile Inhaltsverzeichnis (`living-handbook/toc` auf *mobil* gestellt, auf kleinen Bildschirmen über dem Inhalt) und der Inhalt (`core/post-content`). Unter dem Inhalt der Weg weiter: die Lernpfad-Leiste ein zweites Mal (auf *unten* gestellt) und die Links zur vorherigen und zur nächsten Seite (`living-handbook/page-nav`); auf einer Seite rendert höchstens eines von beiden. Danach alles, was über die Seite Auskunft gibt, am Fuß: die Feedback-Frage (`living-handbook/feedback`), eine Trennlinie, der Herkunftshinweis (`living-handbook/git-source-note`), die Badges (`living-handbook/badges`), eine zweite Trennlinie, die Metadaten-Fußzeile (`living-handbook/pagemeta`) und zuunterst der Kommentarblock des Kerns (`core/comments`), der nichts rendert, solange die Kommentare einer Seite geschlossen sind.
 - **Rechts (schmal):** das Desktop-Inhaltsverzeichnis (`living-handbook/toc`, klebend, auf breiten Bildschirmen sichtbar).
 
 Die beiden Trennlinien sind statische `core/separator`-Blöcke mit der Klasse `living-handbook-divider`. Statisch sind sie mit Absicht: zwei ihrer Nachbarn rendern in manchen Fällen nichts, eine Besucherin ohne öffentliches Feedback bekommt keine Frage und eine in WordPress gepflegte Seite keinen Herkunftshinweis, und der Fuß soll in beiden Fällen gleich aussehen.
@@ -38,13 +38,19 @@ Die beiden Inhaltsverzeichnisse sind derselbe Block mit unterschiedlicher Einste
 Gilt für einen einzelnen Lernpfad und existiert als erreichbare Seite nur, solange das Modul eingeschaltet ist (**Handbuch → Einstellungen → Lernpfade**). Zwei Spalten, 22 / 78 Prozent:
 
 - **Links (schmal):** die Handbuch-Navigation (`living-handbook/navigation`, auf *Akkordeon* gestellt), derselbe Baum, in dem die Lektionen stehen.
-- **Rechts (breit):** der Titel (`core/post-title`), der eigene Text des Pfads (`core/post-content`) und die Lektionsliste (`living-handbook/lessons`).
+- **Rechts (breit):** ab WordPress 7.0 die Brotkrumen-Navigation (`core/breadcrumbs`), der Titel (`core/post-title`), der eigene Text des Pfads (`core/post-content`) und die Lektionsliste (`living-handbook/lessons`).
 
 Eine Inhaltsverzeichnis-Spalte gibt es bewusst nicht: ein Pfad ist eine Liste, und eine Liste seiner eigenen Überschriften wäre eine Liste einer Liste. Die Lernpfad-Leiste fehlt hier aus demselben Grund, aus dem sie auf jeder Lektion steht: wer den Pfad ansieht, ist noch nicht in ihm drin.
 
+### Die Brotkrumen-Navigation
+
+Den Breadcrumbs-Block bringt WordPress seit 7.0 mit. Bei einem hierarchischen Inhaltstyp baut er die Spur nur aus den Eltern-Seiten, „Startseite / Installation / Server“, das Handbuch der Seite fehlte also. Ab 0.83.0 setzt `Frontend\Breadcrumbs` die Übersichtsseite und das Handbuch, mit den Handbüchern darüber, zwischen „Startseite“ und die Eltern-Seiten: „Startseite / Handbücher / Betrieb / Installation / Server“. Das geschieht über `block_core_breadcrumbs_items` mit Priorität 5, vor `AccessController::guard_breadcrumbs()` mit 10, damit ein Handbuch, das die lesende Person nicht sehen darf, wie jeder andere Eintrag wieder herausfällt. Was der Block schon hat (mit **Taxonomie bevorzugen** das Handbuch), wird nicht wiederholt.
+
+Im mitgelieferten Template steht der Block nur, wo WordPress ihn hat: `Templates::breadcrumbs()` fragt die Block-Registry, denn unter 6.8 und 6.9 rendert ein unbekannter Block auf der Seite nichts, steht im Website-Editor aber als Fehler da. Ein Template, das vor 0.83.0 im Website-Editor gespeichert wurde, behält seine gespeicherte Fassung; **Anpassungen zurücksetzen** bringt die Spur hinein. Der Website-Export lässt den Block weg (`TemplateRender::DROP`): Seine Links führen auf die Website.
+
 ## Startmuster für den Inhalt
 
-Die Templates ordnen, was um eine Seite herum steht. Womit eine neue Seite beginnt, ist ein Pattern: Das Plugin registriert sieben, eines pro mitgeliefertem Seitentyp, in der Pattern-Kategorie **Living Handbook** (`src/Blocks/Patterns.php`). Sie tragen `core/post-content` in ihren Blocktypen und den Inhaltstyp der Handbuchseiten in `postTypes`, deshalb bietet der Block-Editor sie an, wenn eine neue, leere Handbuchseite geöffnet wird. Sie enthalten nur die Gliederung, Überschriften, geschlossene Aufklappbereiche und leere Absätze und Listenpunkte mit Platzhalter, und die Wahl eines Patterns setzt den Seitentyp nicht (Entscheid E-0080). `PatternsTest` hält sie daran fest.
+Die Templates ordnen, was um eine Seite herum steht. Womit eine neue Seite beginnt, ist ein Pattern: Das Plugin registriert sieben, eines pro mitgeliefertem Seitentyp, in der Pattern-Kategorie **Living Handbook** (`src/Blocks/Patterns.php`). Sie tragen `core/post-content` in ihren Blocktypen und den Inhaltstyp der Handbuchseiten in `postTypes`, deshalb bietet der Block-Editor sie an, wenn eine neue, leere Handbuchseite geöffnet wird. Sie enthalten nur die Gliederung, Überschriften, geschlossene Aufklappbereiche und leere Absätze und Listenpunkte mit Platzhalter, und die Wahl eines Patterns setzt den Seitentyp nicht. `PatternsTest` hält sie daran fest.
 
 ## Umstellen
 

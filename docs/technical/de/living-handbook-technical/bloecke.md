@@ -1,6 +1,6 @@
 # Blöcke
 
-Living Handbook bringt sechzehn Blöcke mit, im Block-Einfüger unter der Kategorie **Living Handbook** gruppiert, je mit einer eigenen `block.json` unter `blocks/`. Sie werden auf dem Server gerendert: jeder baut sein Markup beim Seitenaufruf aus dem aktuellen Zusammenhang. Die meisten geben nur in dem Zusammenhang etwas aus, für den sie gedacht sind; woanders platziert rendern sie gar nichts.
+Living Handbook bringt siebzehn Blöcke mit, im Block-Einfüger unter der Kategorie **Living Handbook** gruppiert, je mit einer eigenen `block.json` unter `blocks/`. Sie werden auf dem Server gerendert: jeder baut sein Markup beim Seitenaufruf aus dem aktuellen Zusammenhang. Die meisten geben nur in dem Zusammenhang etwas aus, für den sie gedacht sind; woanders platziert rendern sie gar nichts.
 
 Jeder von ihnen bietet außerdem einen **HTML-Anker** und eine **zusätzliche CSS-Klasse** im Bereich **Erweitert** des Blocks: der Anker wird zur ID des Wurzelelements, die Klasse wird ihm hinzugefügt. So kannst du direkt auf einen Block verlinken oder eine einzelne Instanz gestalten. Siehe [Anpassung](anpassung.md#klassen).
 
@@ -48,7 +48,7 @@ Die Ergebnisspalte der Startseite eines Handbuchs: die Bereiche des Handbuchs (s
 
 **Einstellungen:** *Darstellung* wechselt zwischen **Karten** (Standard) und **Liste**.
 
-**Rendert auf:** nur auf einer Handbuch-Einstiegsseite (dem Term-Archiv von `handbook_set`, zum Beispiel `/handbook-set/allgemein/`). Er liest aus der URL, welches Handbuch gemeint ist, und gibt darum sonst nirgends etwas aus.
+**Rendert auf:** nur auf einer Handbuch-Einstiegsseite (dem Term-Archiv von `living_handbook_set`, zum Beispiel `/handbook-set/allgemein/`). Er liest aus der URL, welches Handbuch gemeint ist, und gibt darum sonst nirgends etwas aus.
 
 ## Handbuch-Suche (`living-handbook/search-form`)
 
@@ -179,7 +179,7 @@ Unter jedem Treffer steht der Satz, in dem die Wörter gefunden wurden, mit den 
 
 ## Lektionen eines Lernpfads (`living-handbook/lessons`)
 
-Die nummerierten Lektionen eines Lernpfads, mit Startknopf und, sobald etwas gelesen ist, dem Zähler und einem Haken neben dem Erledigten. Jeder Link trägt den Pfad als `?lh_path=<id>` mit, und nur daraus weiß die nächste Seite, in welchem Pfad sie gelesen wird.
+Die nummerierten Lektionen eines Lernpfads, mit Startknopf und, sobald etwas gelesen ist, dem Zähler und einem Haken neben dem Erledigten. Jeder Link trägt den Pfad als `?living_handbook_path_id=<id>` mit, und nur daraus weiß die nächste Seite, in welchem Pfad sie gelesen wird.
 
 Die Liste wird für die lesende Person aufgelöst: eine Lektion, die gelöscht, in den Entwurf zurückgesetzt, in ein anderes Handbuch verschoben oder für diese Person nicht sichtbar ist, fällt aus Liste und Zähler. Zwei Personen können also unterschiedlich viele Lektionen sehen, und jede sieht einen Zähler über das, was sie tatsächlich hat.
 
@@ -187,9 +187,19 @@ Die Liste wird für die lesende Person aufgelöst: eine Lektion, die gelöscht, 
 
 ## Lernpfad-Leiste (`living-handbook/path-nav`)
 
-Auf einer Handbuchseite, die aus einem Lernpfad geöffnet wurde: der Name des Pfads, «Lektion 3 von 9», und der Weg zur vorherigen und zur nächsten Lektion. Sie steht in der mitgelieferten Einzelseiten-Vorlage über dem Titel und rendert überhaupt nichts, solange nicht alles zutrifft: die Adresse nennt einen Pfad, dieser Pfad existiert, die lesende Person darf ihn sehen, und diese Seite ist für sie eine seiner Lektionen. Ein veraltetes oder geratenes `lh_path` ergibt darum eine gewöhnliche Seite, keine Fehlermeldung. Einen Pfad im Entwurf sehen alle, die ihn bearbeiten dürfen: in der Vorschau eines Lernpfad-Entwurfs zeigen die Lektionen die Leiste, Lernende sehen Entwürfe nicht.
+Auf einer Handbuchseite, die aus einem Lernpfad geöffnet wurde: der Name des Pfads, «Lektion 3 von 9», und der Weg zur vorherigen und zur nächsten Lektion. Sie steht in der mitgelieferten Einzelseiten-Vorlage zweimal, über dem Titel und seit 0.83.0 noch einmal unter dem Text (`{"position":"bottom"}`), damit der Weg weiter dort steht, wo die Lektion endet; die beiden Navigationsbereiche tragen verschiedene Namen. Sie rendert überhaupt nichts, solange nicht alles zutrifft: die Adresse nennt einen Pfad, dieser Pfad existiert, die lesende Person darf ihn sehen, und diese Seite ist für sie eine seiner Lektionen. Ein veraltetes oder geratenes `living_handbook_path_id` ergibt darum eine gewöhnliche Seite, keine Fehlermeldung. Einen Pfad im Entwurf sehen alle, die ihn bearbeiten dürfen: in der Vorschau eines Lernpfad-Entwurfs zeigen die Lektionen die Leiste, Lernende sehen Entwürfe nicht.
 
 **Rendert auf:** Einzelseiten, die über einen Lernpfad geöffnet wurden.
+
+## Vorherige und nächste Seite (`living-handbook/page-nav`)
+
+Unter dem Text einer Handbuchseite: die Seite davor und die Seite danach in der Lesereihenfolge des Handbuchs. Die Lesereihenfolge ist die Navigation mit allen Zweigen geöffnet, von oben nach unten gelesen: Auf eine Seite folgt ihre erste Unterseite, dann ihre nächste Schwesterseite, dann die nächste Schwesterseite des nächsten Vorfahren, der eine hat. Innerhalb einer Eltern-Seite gilt die Reihenfolge des Menüs und danach der Titel, wie in der Navigation.
+
+`Frontend\PageNav` liest die Nachbarn nicht aus dem ganzen Seitenbaum, den der Navigations-Block auf derselben Seite eben erst aufgebaut hat. Die Klasse fragt nach der ersten Unterseite, nach den Schwesterseiten und, nur wo ein Zweig endet, nach den Schwesterseiten eines Vorfahren: einige Abfragen nach IDs unter einer Eltern-Seite, unabhängig von der Größe des Handbuchs. Jede läuft durch die Zugriffsschicht, und jeder Nachbar wird mit `AccessController::can_view_post()` geprüft, bevor er verlinkt wird.
+
+Der Block rendert nichts auf einer Seite ohne Nachbarn, auf einer Seite ohne Handbuch und solange die Seite als Lektion eines Lernpfads gelesen wird: Dort sagt die Lernpfad-Leiste, was als Nächstes kommt. Seit 0.83.0.
+
+**Rendert auf:** Einzelseiten.
 
 ## Lernpfade dieses Handbuchs (`living-handbook/paths`)
 

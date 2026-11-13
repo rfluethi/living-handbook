@@ -1,6 +1,6 @@
 # Blocks
 
-Living Handbook ships sixteen blocks, grouped under the **Living Handbook** category in the block inserter, each with its own `block.json` under `blocks/`. They are server-rendered: each one builds its markup on page load from the current context. Most only output something in the context they are meant for; placed anywhere else they render nothing at all.
+Living Handbook ships seventeen blocks, grouped under the **Living Handbook** category in the block inserter, each with its own `block.json` under `blocks/`. They are server-rendered: each one builds its markup on page load from the current context. Most only output something in the context they are meant for; placed anywhere else they render nothing at all.
 
 Every one of them also offers an **HTML anchor** and an **Additional CSS class** under the block's **Advanced** panel: the anchor becomes the id of the block's root element and the class is added to it, so you can link straight to a block or style one single instance. See [customization](customization.md#classes).
 
@@ -48,7 +48,7 @@ The result column of a handbook's start page: the areas of the handbook (its top
 
 **Settings:** *Display* switches the cards between **Cards** (default) and **List**.
 
-**Renders on:** a handbook entry page only (the `handbook_set` term archive, for example `/handbook-set/general/`). It reads which handbook to show from the URL, so it outputs nothing anywhere else.
+**Renders on:** a handbook entry page only (the `living_handbook_set` term archive, for example `/handbook-set/general/`). It reads which handbook to show from the URL, so it outputs nothing anywhere else.
 
 ## Handbook search (`living-handbook/search-form`)
 
@@ -177,7 +177,7 @@ Under each result stands the sentence the words were found in, with the words ma
 
 ## Learning path lessons (`living-handbook/lessons`)
 
-The numbered lessons of a learning path, with a Start button and, once something has been read, the count and a tick beside what is done. Every link carries the path along as `?lh_path=<id>`, which is how the next page knows which path it is being read in.
+The numbered lessons of a learning path, with a Start button and, once something has been read, the count and a tick beside what is done. Every link carries the path along as `?living_handbook_path_id=<id>`, which is how the next page knows which path it is being read in.
 
 The list is resolved for the person reading it: a lesson that was deleted, unpublished, moved to another handbook or is not visible to them drops out of the list and out of the count. Two people can therefore see a different number of lessons, and each sees a count of what they actually have.
 
@@ -185,9 +185,19 @@ The list is resolved for the person reading it: a lesson that was deleted, unpub
 
 ## Learning path bar (`living-handbook/path-nav`)
 
-On a handbook page that was opened from a learning path: the name of the path, "Lesson 3 of 9", and the way to the previous and the next lesson. It stands in the shipped single-page template above the title and renders nothing at all unless the URL names a path, that path exists, the reader may view it, and this page is one of its lessons for this reader. A stale or guessed `lh_path` therefore produces an ordinary page rather than an error. A draft path is visible to everyone who may edit it: in the preview of a learning path draft the lessons show the bar, while learners do not see drafts.
+On a handbook page that was opened from a learning path: the name of the path, "Lesson 3 of 9", and the way to the previous and the next lesson. It stands in the shipped single-page template twice, above the title and, since 0.83.0, again below the text (`{"position":"bottom"}`), so the way on is where the lesson ends; the two navigation landmarks carry different names. It renders nothing at all unless the URL names a path, that path exists, the reader may view it, and this page is one of its lessons for this reader. A stale or guessed `living_handbook_path_id` therefore produces an ordinary page rather than an error. A draft path is visible to everyone who may edit it: in the preview of a learning path draft the lessons show the bar, while learners do not see drafts.
 
 **Renders on:** single handbook pages opened through a learning path.
+
+## Previous and next page (`living-handbook/page-nav`)
+
+Below the text of a handbook page: the page before it and the page after it in the reading order of the handbook. The reading order is the navigation with every branch open, read from top to bottom: a page is followed by its first child, then by its next sibling, then by the next sibling of the nearest ancestor that has one. Within one parent the pages follow the menu order and then the title, as in the navigation.
+
+`Frontend\PageNav` does not read the neighbours off the whole page tree, which the navigation block on the same page has just built. It asks for the first child, the siblings of the page and, only where a branch ends, the siblings of an ancestor: a few queries for ids below one parent, whatever the size of the handbook. Every one of them passes the access layer, and each neighbour is checked with `AccessController::can_view_post()` before it is linked.
+
+The block renders nothing on a page without a neighbour, on a page in no handbook, and while the page is read as a lesson of a learning path: there the learning path bar says what comes next. Since 0.83.0.
+
+**Renders on:** single handbook pages.
 
 ## Learning paths of this handbook (`living-handbook/paths`)
 

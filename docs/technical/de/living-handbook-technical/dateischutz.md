@@ -1,6 +1,6 @@
 # Dateischutz
 
-Dateien von Seiten aus Handbüchern, die nicht öffentlich sind, liegen in einem eigenen Ordner, den eine Serverregel an WordPress umleitet. Das Plugin liefert sie nach derselben Zugriffsprüfung aus wie die Seite. Diese Seite beschreibt Ablage, Verschieben, Auslieferung, Serverregeln und Grenzen (Entscheid E-0076).
+Dateien von Seiten aus Handbüchern, die nicht öffentlich sind, liegen in einem eigenen Ordner, den eine Serverregel an WordPress umleitet. Das Plugin liefert sie nach derselben Zugriffsprüfung aus wie die Seite. Diese Seite beschreibt Ablage, Verschieben, Auslieferung, Serverregeln und Grenzen.
 
 ## Ablage
 
@@ -28,7 +28,7 @@ Der Bündel-Import hängt jede eingespielte Datei an die erste importierte Seite
 
 ## Auslieferung
 
-Die Serverregel schreibt jede Anfrage an den Schutzordner auf `index.php?lh_file=JJJJ/MM/name` um. `FileDelivery` beantwortet sie auf `parse_request` und beendet die Anfrage.
+Die Serverregel schreibt jede Anfrage an den Schutzordner auf `index.php?living_handbook_file=JJJJ/MM/name` um. `FileDelivery` beantwortet sie auf `parse_request` und beendet die Anfrage.
 
 - **Pfad:** Bevorzugt aus `REQUEST_URI`, weil nginx den Pfad unkodiert in die Abfrage kopiert. Abgelehnt werden leere Teile, `.`, `..`, Backslash und Nullbyte. Nach `realpath()` muss die Datei im Schutzordner liegen, ein Symlink nach draußen ergibt 404. Nur eine Datei, zu der ein Anhang gehört (Hauptdatei, Größe oder Original), wird ausgeliefert.
 - **Zugriff:** Wer den Anhang bearbeiten darf (`edit_post`), bekommt ihn. Sonst entscheidet `AccessController::can_view_post()` der Elternseite. Eine Seite, die nicht veröffentlicht ist, verlangt zusätzlich `read_post`, eine Seite mit Passwort gibt ihre Dateien nicht heraus. Eine Datei, deren Seite keinen Schutz mehr braucht, wird ausgeliefert, bis die Warteschlange sie zurückgelegt hat.
@@ -55,7 +55,7 @@ Die Übergabe ist nicht automatisch: Eine Kopfzeile, die der Server nicht verste
 Options -Indexes
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^(.*)$ /index.php?lh_file=$1 [L,QSA,B]
+RewriteRule ^(.*)$ /index.php?living_handbook_file=$1 [L,QSA,B]
 </IfModule>
 <IfModule !mod_rewrite.c>
 Require all denied
@@ -68,7 +68,7 @@ Ohne `mod_rewrite` sperrt die Regel den Ordner ganz. Das ist sicher, aber nieman
 
 ```nginx
 location ^~ /wp-content/uploads/living-handbook-protected/ {
-    rewrite ^/wp\-content/uploads/living\-handbook\-protected/(.*)$ /index.php?lh_file=$1 last;
+    rewrite ^/wp\-content/uploads/living\-handbook\-protected/(.*)$ /index.php?living_handbook_file=$1 last;
 }
 # Nur mit der Übergabe per X-Accel-Redirect:
 location /lh-protected-internal/ {
@@ -92,14 +92,14 @@ Geprüft auf Apache 2.4 mit und ohne `mod_rewrite` und mit `AllowOverride None`,
 
 ## In einem Netzwerk
 
-In einem Multisite hat jede Website, auf der das Plugin läuft, ihren eigenen Schutzordner, `wp-content/uploads/sites/<ID>/living-handbook-protected/`, mit eigener `.htaccess`, eigenem Selbsttest und eigener Warteschlange (E-0085).
+In einem Multisite hat jede Website, auf der das Plugin läuft, ihren eigenen Schutzordner, `wp-content/uploads/sites/<ID>/living-handbook-protected/`, mit eigener `.htaccess`, eigenem Selbsttest und eigener Warteschlange.
 
 **Subdomains** (`b.example.org`): Die Regel wirkt wie auf einer einzelnen Website, weil der Host WordPress sagt, welche Website gemeint ist.
 
 **Unterverzeichnisse** (`example.org/team-b/`): WordPress unterscheidet die Websites am Pfad der Adresse, und der Ordner von `/team-b/` liegt außerhalb dieses Pfads. Eine interne Umleitung auf `/index.php` käme bei der Hauptwebsite an, die die Datei nicht kennt und das Plugin vielleicht gar nicht ausführt. Auf jeder Website außer der Hauptwebsite schickt die Regel den Browser deshalb weiter, an die `index.php` dieser Website (`ServerRules::redirects()`):
 
 ```apache
-RewriteRule ^(.*)$ /team-b/index.php?lh_file=$1 [R=302,NE,L,QSA,B]
+RewriteRule ^(.*)$ /team-b/index.php?living_handbook_file=$1 [R=302,NE,L,QSA,B]
 ```
 
 `NE` verhindert, dass der von `B` maskierte Pfad auf dem Weg hinaus ein zweites Mal maskiert wird. Ein Bild oder ein Download folgt der Weiterleitung zum Preis eines Umlaufs; die Zugriffsprüfung ist dieselbe. Auf nginx endet die Regel mit `redirect` statt `last`, und ihre `location` schützt den Ordner unter dem Wurzelverzeichnis, `/wp-content/uploads/sites/<ID>/…`, nicht die Adresse mit `/team-b/`: Die Multisite-Regeln von nginx schreiben die Adresse mit dem Pfad der Website auf die ohne ihn um, bevor eine `location` gewählt wird, und die Datei antwortet unter beiden. Jede Website hat ihren eigenen internen Ort, `/lh-protected-internal-<ID>/` (Filter `living_handbook_protected_files_internal_path`), so passen die Blöcke aller Websites nebeneinander in einen `server`-Block. Trag den Block jeder Website ein, auf der das Plugin läuft.
@@ -118,7 +118,7 @@ Der erste Aufruf listet jede Datei, die nicht liegt, wo sie hingehört, mit ID, 
 ## Deaktivieren und Deinstallieren
 
 - **Deaktivieren:** Die Regel bleibt, die Dateien bleiben gesperrt (fail-closed). Ohne Plugin beantwortet niemand die Regel, Bilder interner Handbücher fehlen also überall. Ein Hinweis im Admin ist dann nicht mehr möglich, der Reiter **Zugriff** sagt es vorher.
-- **Deinstallieren:** Warteschlange, Adresskarte, Selbsttest und Sperre gehen immer. Mit „Alles entfernen“ wandern vorher alle Dateien zurück in den normalen Ordner (`ProtectedFiles::release_all()`), weil die Mediathek bleibt (E-0074), und Regel und leere Ordner gehen. Ohne das Häkchen bleiben Dateien und Regel. In einem Netzwerk geschieht das auf jeder Website, auf der das Plugin lief, nach ihrer eigenen Einstellung.
+- **Deinstallieren:** Warteschlange, Adresskarte, Selbsttest und Sperre gehen immer. Mit „Alles entfernen“ wandern vorher alle Dateien zurück in den normalen Ordner (`ProtectedFiles::release_all()`), weil die Mediathek bleibt, und Regel und leere Ordner gehen. Ohne das Häkchen bleiben Dateien und Regel. In einem Netzwerk geschieht das auf jeder Website, auf der das Plugin lief, nach ihrer eigenen Einstellung.
 
 ## Grenzen
 

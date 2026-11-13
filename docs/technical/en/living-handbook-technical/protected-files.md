@@ -1,6 +1,6 @@
 # Protected files
 
-Files of pages in handbooks that are not public live in a folder of their own, which a server rule sends to WordPress. The plugin hands them out after the same access check as the page. This page describes where they live, how they move, how they are delivered, the server rules and the limits (decision E-0076).
+Files of pages in handbooks that are not public live in a folder of their own, which a server rule sends to WordPress. The plugin hands them out after the same access check as the page. This page describes where they live, how they move, how they are delivered, the server rules and the limits.
 
 ## Where files live
 
@@ -28,7 +28,7 @@ The bundle import attaches each imported file to the first imported page that sh
 
 ## Delivery
 
-The server rule rewrites every request for the protected folder to `index.php?lh_file=YYYY/MM/name`. `FileDelivery` answers it on `parse_request` and ends the request.
+The server rule rewrites every request for the protected folder to `index.php?living_handbook_file=YYYY/MM/name`. `FileDelivery` answers it on `parse_request` and ends the request.
 
 - **Path:** taken from `REQUEST_URI` where possible, because nginx copies the path into the query unescaped. Empty segments, `.`, `..`, backslash and null byte are refused. After `realpath()` the file has to lie in the protected folder; a symlink pointing outside gives 404. Only a file that belongs to an attachment (main file, size or original) is delivered.
 - **Access:** whoever may edit the attachment (`edit_post`) gets it. Otherwise `AccessController::can_view_post()` of the parent page decides. A page that is not published also needs `read_post`; a page with a password does not hand out its files. A file whose page no longer needs protection is delivered until the queue has moved it back.
@@ -55,7 +55,7 @@ The hand-off is not automatic: a header the server does not understand gives an 
 Options -Indexes
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^(.*)$ /index.php?lh_file=$1 [L,QSA,B]
+RewriteRule ^(.*)$ /index.php?living_handbook_file=$1 [L,QSA,B]
 </IfModule>
 <IfModule !mod_rewrite.c>
 Require all denied
@@ -68,7 +68,7 @@ Without `mod_rewrite` the rule locks the folder entirely. That is safe, but nobo
 
 ```nginx
 location ^~ /wp-content/uploads/living-handbook-protected/ {
-    rewrite ^/wp\-content/uploads/living\-handbook\-protected/(.*)$ /index.php?lh_file=$1 last;
+    rewrite ^/wp\-content/uploads/living\-handbook\-protected/(.*)$ /index.php?living_handbook_file=$1 last;
 }
 # Only with the X-Accel-Redirect hand-off:
 location /lh-protected-internal/ {
@@ -92,14 +92,14 @@ Checked on Apache 2.4 with and without `mod_rewrite` and with `AllowOverride Non
 
 ## In a network
 
-On multisite every site that runs the plugin has its own protected folder, `wp-content/uploads/sites/<ID>/living-handbook-protected/`, with its own `.htaccess`, its own self-test and its own queue (E-0085).
+On multisite every site that runs the plugin has its own protected folder, `wp-content/uploads/sites/<ID>/living-handbook-protected/`, with its own `.htaccess`, its own self-test and its own queue.
 
 **Subdomains** (`b.example.org`): the rule works as on a single site, because the host tells WordPress which site is meant.
 
 **Subdirectories** (`example.org/team-b/`): WordPress tells the sites apart by the path of the address, and the folder of `/team-b/` lies outside that path. An internal rewrite to `/index.php` would reach the main site, which does not know the file and may not run the plugin at all. So on every site other than the main site the rule sends the browser on, to that site's own `index.php` (`ServerRules::redirects()`):
 
 ```apache
-RewriteRule ^(.*)$ /team-b/index.php?lh_file=$1 [R=302,NE,L,QSA,B]
+RewriteRule ^(.*)$ /team-b/index.php?living_handbook_file=$1 [R=302,NE,L,QSA,B]
 ```
 
 `NE` keeps the path escaped by `B` from being escaped a second time on its way out. An image or a download follows the redirect at the cost of one round trip; the access check is the same. On nginx the rule ends with `redirect` instead of `last`, and its `location` guards the folder below the document root, `/wp-content/uploads/sites/<ID>/…`, not the address with `/team-b/`: the multisite rules of nginx rewrite the address with the site's path to the one without it before a location is chosen, and the file answers at both. Each site has its own internal location, `/lh-protected-internal-<ID>/` (filter `living_handbook_protected_files_internal_path`), so the blocks of all sites fit into one `server` block side by side. Add the block of every site that runs the plugin.
@@ -118,7 +118,7 @@ The first lists every file that is not where it belongs, with ID, direction (`pr
 ## Deactivating and uninstalling
 
 - **Deactivating:** the rule stays, the files stay locked (fail-closed). Without the plugin nothing answers the rule, so images of internal handbooks are missing everywhere. An admin notice is no longer possible then; the **Access** tab says so beforehand.
-- **Uninstalling:** queue, address map, self-test and lock always go. With "Remove everything" every file first moves back to the normal folder (`ProtectedFiles::release_all()`), because the media library stays (E-0074), and the rule and empty folders go. Without the box, files and rule stay. In a network this happens on every site that ran the plugin, each by its own setting.
+- **Uninstalling:** queue, address map, self-test and lock always go. With "Remove everything" every file first moves back to the normal folder (`ProtectedFiles::release_all()`), because the media library stays, and the rule and empty folders go. Without the box, files and rule stay. In a network this happens on every site that ran the plugin, each by its own setting.
 
 ## Limits
 

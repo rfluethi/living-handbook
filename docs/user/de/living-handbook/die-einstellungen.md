@@ -47,6 +47,8 @@ Eine Seite trägt bis zu drei dieser kleinen Abzeichen, und sie sind mit Absicht
 
 **Seite bei fehlendem Zugriff:** Wohin eine angemeldete Person kommt, die ein Handbuch öffnet, das sie nicht lesen darf. Standard ist die eingebaute Meldung (**Eingebaute Meldung verwenden**): „Kein Zugriff auf dieses Handbuch“, mit dem Namen der angemeldeten Person. Wähle hier eine eigene Seite, wenn du in eigenen Worten erklären willst, wer den Zugriff vergibt, etwa mit einem Kontaktformular. Nimm dafür eine gewöhnliche WordPress-Seite. Wählst du eine Handbuch-Seite oder einen Lernpfad, erscheint beim Speichern eine Fehlermeldung, und die Einstellung bleibt leer. Abgemeldete Besucherinnen und Besucher gehen weiterhin zur Anmeldung und danach auf die gewünschte Adresse.
 
+**Suchmaschinen:** Standardmäßig aus. Mit dem Häkchen **Öffentliche Handbücher in der XML-Sitemap aufführen** führt die Sitemap, die WordPress Suchmaschinen anbietet (`wp-sitemap.xml`), die Seiten, Lernpfade und Einstiegsseiten aller Handbücher auf, deren Zugriff auf **Öffentlich** steht. Handbücher für Mitglieder oder für ausgewählte Personen bleiben draußen, was hier auch steht. Ein SEO-Plugin mit eigener Sitemap folgt stattdessen seinen eigenen Einstellungen. Ab Plugin-Version 0.83.
+
 **Geschützte Dateien:** Zeigt, ob der Schutz der Dateien interner Handbücher auf deinem Server greift. **Schutz testen** ruft dafür eine Testdatei ohne Anmeldung ab. Warten Dateien darauf, verschoben zu werden, stehen hier ihre Anzahl und der Button **Jetzt verschieben**. Auf nginx steht hier auch die Regel für die Serverkonfiguration. Details: [Dateien schützen](zugriff/dateien-schuetzen.md).
 
 ## Deinstallation
@@ -54,6 +56,10 @@ Eine Seite trägt bis zu drei dieser kleinen Abzeichen, und sie sind mit Absicht
 **Beim Löschen des Plugins:** Standardmäßig bleiben beim Löschen alle Handbücher und Seiten erhalten. Entfernt werden nur die Einstellungen und Zwischenspeicher des Plugins. Ein versehentliches Löschen kostet dich so nie das Handbuch. Erst wenn du hier das Häkchen **„Auch alle Handbuch-Seiten, Handbücher und ihre Daten löschen“** setzt, räumt das Löschen alles weg, was das Plugin angelegt hat, auch im Website-Editor bearbeitete Templates. Die Dateien in der Mediathek bleiben aber stehen, auch die Bilder und Dateien, die zu Handbuch-Seiten hochgeladen wurden. Geschützte Dateien wandern dabei zurück in den normalen Upload-Ordner. Brauchst du sie nicht mehr, löschst du sie in der Mediathek. Ohne das Häkchen bleiben geschützte Dateien gesperrt, wie beim Deaktivieren.
 
 **In einem Netzwerk aus mehreren Websites** löschst du das Plugin in der Netzwerkverwaltung. Jede Website, auf der es lief, wird dann nach ihrer eigenen Einstellung aufgeräumt: Die eine behält ihre Handbücher, die andere entfernt alles.
+
+## Website-Zustand
+
+Ab Plugin-Version 0.83 prüft **Werkzeuge → Website-Zustand** drei Dinge, für die das Plugin auf den Server angewiesen ist: ob der geplante GitHub-Sync eingeplant ist und WP-Cron ihn ausführt, ob der letzte Test der geschützten Dateien sie geschützt fand, und ob die Bibliotheken für den Markdown-Import vorhanden sind. Ein Problem dort verlinkt direkt auf den passenden Reiter hier. Der Reiter **Bericht** führt den Zustand des Plugins in einem eigenen Abschnitt auf, praktisch für eine Support-Anfrage.
 
 > **Hinweis:** Diese Einstellungs-Seite können nur Administratorinnen und Administratoren öffnen.
 

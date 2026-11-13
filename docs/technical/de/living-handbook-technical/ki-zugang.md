@@ -2,7 +2,7 @@
 
 Ab 0.77.0 registriert das Plugin sieben lesende Abilities über die [Abilities API](https://developer.wordpress.org/news/2025/11/introducing-the-wordpress-abilities-api/) von WordPress. Mit dem [MCP Adapter](https://github.com/WordPress/mcp-adapter) kann ein KI-Werkzeug wie Claude oder Cursor sie als Werkzeuge benutzen: Handbücher auflisten, den Aufbau lesen, suchen, eine Seite lesen, und für die Redaktion auflisten, welche Seiten zur Prüfung anstehen, was Leserinnen und Leser nicht hilfreich fanden und wonach sie ohne Treffer gesucht haben. Wie ein Werkzeug angebunden wird, steht im Benutzerhandbuch unter **Zugriff → KI-Werkzeug anbinden**.
 
-Diese Seite ist für alle, die den Code ändern. Die Entscheide dahinter sind E-0056 (lesende Abilities, kein Chat auf der Website, kein eigener Index) und E-0078 (was die Zählung erfolgloser Suchen speichert).
+Diese Seite ist für alle, die den Code ändern. Die Grundsätze dahinter: lesende Abilities, kein Chat auf der Website, kein eigener Index, und eine Zählung erfolgloser Suchen, die so wenig wie möglich speichert.
 
 ## Wo der Code liegt
 
@@ -28,7 +28,7 @@ Diese Seite ist für alle, die den Code ändern. Die Entscheide dahinter sind E-
 | `living-handbook/list-feedback` | `edit_others_posts` | Seiten nach Anteil der „Nicht hilfreich“-Stimmen, mit einer Mindestzahl Stimmen (Standard 5). |
 | `living-handbook/list-failed-searches` | `edit_others_posts` | Die häufigsten Suchen ohne Treffer, pro Handbuch und Zeitraum. |
 
-Jede Seite in einer Antwort trägt ihre Adresse und ihren Prüfstatus (`ok`, `due`, `overdue`, `none`, mit Datum und Intervall). So kann ein Werkzeug seine Quelle nennen und sagen, wie aktuell sie ist. Das ist Vorkehrung 3 aus Konzept 04.
+Jede Seite in einer Antwort trägt ihre Adresse und ihren Prüfstatus (`ok`, `due`, `overdue`, `none`, mit Datum und Intervall). So kann ein Werkzeug seine Quelle nennen und sagen, wie aktuell sie ist.
 
 ## Die Zugriffsregel
 
@@ -42,7 +42,7 @@ Handbücher laufen über `Pages::handbook()` oder `Pages::readable_handbooks()`,
 
 Der Aufbau folgt der Navigation: Eine Seite, die das Konto nicht lesen darf, steht nicht in `PageTree::children_map()`, und ihre Unterseiten werden nicht erreicht. Eine Seite, die nur für den KI-Zugang wegfällt (ausgeschlossen oder mit Passwort), nimmt nichts mit: Ihre Unterseiten rücken zu ihrer Eltern-Seite hoch.
 
-`get-page` lässt in jedem Handbuch, das nicht öffentlich ist, die Adressen hochgeladener Dateien weg. Solange der Dateischutz aus E-0076 nicht gebaut ist, kann jede Person mit der Adresse eine Datei öffnen, und eine Adresse, die bei einem KI-Anbieter gelandet ist, hat die Website nicht mehr in der Hand. Der Linktext und der Alternativtext eines Bildes bleiben.
+`get-page` lässt in jedem Handbuch, das nicht öffentlich ist, die Adressen hochgeladener Dateien weg. Der Dateischutz deckt die Dateien, die an einer Seite eines solchen Handbuchs hängen, nicht jede Datei, auf die eine Seite verweist, und eine Adresse, die bei einem KI-Anbieter gelandet ist, hat die Website nicht mehr in der Hand. Der Linktext und der Alternativtext eines Bildes bleiben.
 
 `AbilitiesTest` sichert das ab. Jede Bedingung von `Pages::readable()` wurde einmal entfernt, und für jede fiel ein Test durch.
 

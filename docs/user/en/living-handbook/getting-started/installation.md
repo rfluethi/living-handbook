@@ -28,6 +28,8 @@ Activation sets up three things for you:
 
 You can tell it worked by two things: the admin menu shows the entry **Handbook**, and the page **Handbook** is reachable on the website. It is empty at first. That is normal, because there is no handbook yet.
 
+A notice on the dashboard names the two next steps: load one of the shipped handbooks as an example, and create a handbook of your own. It ticks off what is done and disappears by itself once both are, or when you close it.
+
 <details>
 <summary>Pitfalls: If something does not work</summary>
 

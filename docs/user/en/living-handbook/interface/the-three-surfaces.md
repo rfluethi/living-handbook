@@ -31,7 +31,7 @@ At the very bottom everyone sees the version of the handbook, for instance "Hand
 
 ![Layout sketch of the single page: navigation and search field on the left, in the middle title, content, feedback prompt, source note, badges and page-details footer, on the right the table of contents](../assets/einzelseite-aufbau.webp)
 
-The page itself comes first: title, then content. Everything that tells you about the page follows underneath: the feedback prompt, the source note on GitHub-backed pages, the badges and the page-details footer. The handbook search sits on the left, under the navigation.
+Above the title, on WordPress 7.0 and newer, a breadcrumb trail shows where the page sits: home page, overview, handbook, parent pages. It leaves out every handbook and page the reader may not see. The page itself comes first: title, then content. Everything that tells you about the page follows underneath: the feedback prompt, the source note on GitHub-backed pages, the badges and the page-details footer. The handbook search sits on the left, under the navigation.
 
 The table of contents on the right builds itself from the page's headings. While you read, it highlights the current section. On narrow screens it appears above the content instead. The footer shows Created, Last updated, Last reviewed, the responsible role and the version of the handbook. Next to it sits the [review-status badge](../upkeep/the-review-cycle.md).
 
@@ -66,7 +66,7 @@ As soon as you save a template in the Site Editor, WordPress keeps your version.
 <details>
 <summary>Background: All blocks in detail</summary>
 
-The plugin ships sixteen blocks of its own, from the handbook overview to the Mermaid diagram. Most only render in their intended context. Anywhere else they output nothing. The full reference with every setting is in the [developer documentation on the blocks](https://github.com/rfluethi/living-handbook/blob/main/docs/technical/en/living-handbook-technical/blocks.md).
+The plugin ships seventeen blocks of its own, from the handbook overview to the Mermaid diagram. Most only render in their intended context. Anywhere else they output nothing. The full reference with every setting is in the [developer documentation on the blocks](https://github.com/rfluethi/living-handbook/blob/main/docs/technical/en/living-handbook-technical/blocks.md).
 
 </details>
 

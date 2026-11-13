@@ -28,7 +28,7 @@ Active development (0.x). The plugin is usable end to end: multiple handbooks, p
 - WordPress 6.8 or newer, with a block theme
 - PHP 8.1 or newer
 
-Living Handbook is built for single-site installations; network activation on multisite is not supported.
+On a multisite network, Living Handbook is supported per site: activate it on each site that needs a handbook. Every site keeps its own handbooks, settings and protected files. Activation for the whole network is not supported.
 
 ## Development
 

@@ -4,7 +4,7 @@ Tags: handbook, documentation, knowledge base, internal, maintenance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.82.0
+Stable tag: 0.83.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,7 +84,7 @@ By default your content is kept and only the plugin's own settings and caches ar
 
 = What does the plugin store about visitors? =
 
-Very little. The "Was this helpful?" feedback records which logged-in users voted on a page (their user IDs) so it can count one vote per user. By default it accepts no vote from logged-out visitors. If you switch on Public feedback under Handbook, Settings, Feedback, logged-out visitors can vote on pages of public handbooks; such a vote stores no cookie, no IP address and no identifier, it only raises the page's counter. To keep a script from filling that counter, anonymous votes are counted per page and hour in a transient (lh_fb_ followed by the page ID and the hour) that expires after two hours, and a page accepts 200 of them per hour by default. The counts and the voter list are stored as post meta in your own database and are removed with the content option when you delete the plugin.
+Very little. The "Was this helpful?" feedback records which logged-in users voted on a page (their user IDs) so it can count one vote per user. By default it accepts no vote from logged-out visitors. If you switch on Public feedback under Handbook, Settings, Feedback, logged-out visitors can vote on pages of public handbooks; such a vote stores no cookie, no IP address and no identifier, it only raises the page's counter. To keep a script from filling that counter, anonymous votes are counted per page and hour in a transient (living_handbook_fb_ followed by the page ID and the hour) that expires after two hours, and a page accepts 200 of them per hour by default. The counts and the voter list are stored as post meta in your own database and are removed with the content option when you delete the plugin.
 
 When a search finds no page, the search term is counted, so editors see what readers miss: the term in lower case, the handbook, the calendar week and whether the search came from the site or from the search ability, nothing about the person (no user ID, no IP address, no time of day, no cookie). Terms shorter than three or longer than 100 characters are not stored. The counts sit in the plugin's own table, are deleted after 90 days and whenever the plugin is deleted, and can be switched off under Handbook, Settings, Feedback.
 
@@ -117,6 +117,26 @@ The page footer of a handbook page (the Handbook page meta block) shows the peop
 5. The Markdown and GitHub import screen.
 
 == Changelog ==
+
+= 0.83.0 =
+* Changed: every type, taxonomy and field of the plugin now carries the prefix living_handbook_ (for example the post type handbook is now living_handbook_page). The update moves content, templates, menus and settings over by itself, and old links keep working through a redirect. Check custom CSS, code and REST clients that name the old names; see the changelog for the list.
+* New: the YAML front matter at the top of a Markdown file (MkDocs, Docusaurus, Hugo, Obsidian) fills the fields of the page. The data sheet at the end wins where both say something.
+* New: on WordPress 7.0 and newer, a breadcrumb trail above every handbook page, with the overview and the handbook in it.
+* New: a switch to list public handbooks in the XML sitemap, off by default.
+* New: learning paths have sections and show a reading time per lesson and per path. People who are signed in keep their progress with their account, on every device; it is part of the privacy export and eraser.
+* New: Site Health checks the scheduled sync, the protected files and the Markdown libraries.
+* New: the editor warns when a page's parent lies in a handbook fewer people may read, because the parent's address is part of the page's.
+* Changed: a lesson counts as read once its end is reached, not when it is opened.
+* Improved: the setup notice ticks off what is done and goes by itself.
+* Fixed: three kinds of core blocks showed a visitor the names of handbooks or pages they may not read: Breadcrumbs (the page above a public page, the handbook above a public handbook), and Categories, Tag Cloud and Terms Query pointed at the handbooks. They now leave out what the visitor may not view.
+* Fixed: a Markdown file that is not UTF-8, as older Windows editors save it, ended a ZIP import with an error and stopped the scheduled GitHub sync at that page. Such a file is now read as Windows-1252.
+* New: links to the previous and the next page below every handbook page, in the order of the navigation, as a block of their own.
+* New: on a lesson of a learning path, the way to the next lesson also stands below the text.
+* New: the data sheet at the end of a Markdown file can be written with English labels ("Page type", "Review interval", heading "Transport metadata"). The German labels keep working.
+* New: a handbook page prints as the page itself, without navigation, search and feedback, and with its closed sections opened.
+* Improved: the filters above the page list have names for screen readers, the title column keeps its width, and the author and comments columns are hidden until asked for.
+* Improved: WordPress names handbook pages and learning paths in its own messages ("Handbook page published.").
+* Developers: every filter says since which version it exists.
 
 = 0.82.0 =
 * New: multisite networks are supported per site. Each site that runs the plugin keeps its own handbooks, settings, failed searches and protected files. Deleting the plugin cleans every site of the network that ran it, each by its own uninstall setting, and a deleted site takes its table of failed searches along.
@@ -197,6 +217,9 @@ The page footer of a handbook page (the Handbook page meta block) shows the peop
 Older versions are listed in [CHANGELOG.md on GitHub](https://github.com/rfluethi/living-handbook/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 0.83.0 =
+Renames all types, taxonomies and fields to living_handbook_ and migrates them on update; back up first, and check custom CSS, code and REST clients that name the old names. Closes a way for core blocks to name handbooks and pages a visitor may not read.
 
 = 0.82.0 =
 On a multisite network, a handbook set to All members now closes to people without an account on that site. Add them to the site if they should keep reading. On nginx with subdirectories, replace the block under Settings, Access.

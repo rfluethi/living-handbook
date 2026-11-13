@@ -60,7 +60,7 @@ Eine ZIP-Datei mit `manifest.json` im Wurzelverzeichnis und einem Ordner `media/
 
 ## Identität und Abgleich
 
-Jede Seite trägt einen `key` (stabiler Hierarchie-Pfad aus Slugs, die Identität im Bündel) und eine `origin_id` (Quellseiten-URL plus ursprüngliche Post-ID). Beim Import wird die `origin_id` als Meta-Feld `_lh_origin_id` gespeichert; so findet ein erneuter Import dieselbe Seite wieder.
+Jede Seite trägt einen `key` (stabiler Hierarchie-Pfad aus Slugs, die Identität im Bündel) und eine `origin_id` (Quellseiten-URL plus ursprüngliche Post-ID). Beim Import wird die `origin_id` als Meta-Feld `_living_handbook_origin_id` gespeichert; so findet ein erneuter Import dieselbe Seite wieder.
 
 Abgeglichen wird nur innerhalb des Ziel-Handbuchs: primär über `origin_id`, ersatzweise über `key`, bei GitHub-Seiten zusätzlich über `markdown_url`. Terms werden über den Slug gefunden (ersatzweise über den Namen) und bei Bedarf angelegt, der Prüfer über die E-Mail-Adresse, ersatzweise über den Login.
 
@@ -72,7 +72,7 @@ Ein Pfad folgt demselben Abgleich, denselben Laufregeln und demselben Schutzscha
 
 ## Version des Handbuchs
 
-`handbook.version` trägt Ausgabe und Zähler (E-0084), `version` ist beides zusammen zum Lesen. Legt der Import ein neues Handbuch an, übernimmt es Ausgabe und Zähler, nachdem die Seiten angelegt sind; das Anlegen veröffentlichter Seiten hätte sonst schon gezählt. Ein bestehendes Ziel-Handbuch behält seine Version und zählt das Einspielen als Änderung. Ein Bündel ohne den Schlüssel, aus einer Version vor 0.81.0, lässt ein neues Handbuch bei 1.0 beginnen. Die Schema-Version bleibt 1.
+`handbook.version` trägt Ausgabe und Zähler, `version` ist beides zusammen zum Lesen. Legt der Import ein neues Handbuch an, übernimmt es Ausgabe und Zähler, nachdem die Seiten angelegt sind; das Anlegen veröffentlichter Seiten hätte sonst schon gezählt. Ein bestehendes Ziel-Handbuch behält seine Version und zählt das Einspielen als Änderung. Ein Bündel ohne den Schlüssel, aus einer Version vor 0.81.0, lässt ein neues Handbuch bei 1.0 beginnen. Die Schema-Version bleibt 1.
 
 ## Passwortgeschützte Seiten
 
@@ -82,7 +82,7 @@ Der geschützte Text reist ohnehin im Klartext im Bündel. Das Passwort macht di
 
 ## Was mitreist
 
-Die Handbuch-Konfiguration (Sichtbarkeit, Rollen, Benutzer als E-Mail oder Login, best effort, dazu die Version des Handbuchs), alle Seiten mit Inhalts-Snapshot, Hierarchie, Reihenfolge, Slug und Status, die vier Vokabular-Terms, die Metadaten (Prüfdatum, Intervall, Prüfer, Überschriftentiefe, KI-Ausschluss), die Quelle je Seite samt Markdown-URL bei GitHub-Seiten, das Passwort geschützter Seiten, die Lernpfade mit der Reihenfolge ihrer Lektionen, und die Medien.
+Die Handbuch-Konfiguration (Sichtbarkeit, Rollen, Benutzer als E-Mail oder Login, best effort, dazu die Version des Handbuchs), alle Seiten mit Inhalts-Snapshot, Hierarchie, Reihenfolge, Slug und Status, die vier Vokabular-Terms (unter den Schlüsseln `handbook_type`, `handbook_topic`, `handbook_role` und `handbook_audience`; das sind Namen des Formats, nicht der Taxonomien, und sie sind geblieben, als die Taxonomien in 0.83.0 auf `living_handbook_…` umbenannt wurden, damit Bündel zwischen älteren und neueren Versionen in beide Richtungen reisen), die Metadaten (Prüfdatum, Intervall, Prüfer, Überschriftentiefe, KI-Ausschluss), die Quelle je Seite samt Markdown-URL bei GitHub-Seiten, das Passwort geschützter Seiten, die Lernpfade mit der Reihenfolge ihrer Lektionen, und die Medien.
 
 GitHub-Seiten tragen sowohl den Snapshot, der offline funktioniert, als auch die Quell-URL, mit der die Zielseite den Sync wieder aufnimmt.
 
@@ -98,7 +98,7 @@ Eine Laufregel, gewählt beim Import:
 - **Aktualisieren:** bei einem Treffer werden Titel, Inhalt (bei WordPress-Seiten), Slug, Reihenfolge, Eltern und Term-Zuordnungen aus dem Bündel ersetzt.
 - **Als neu anlegen:** legt immer eine neue Seite an, auch bei einem Treffer (Klonen).
 
-Dazu kommt ein Schutzschalter pro Seite (Meta `_lh_import_protected`), der unabhängig von der Laufregel nie überschrieben wird.
+Dazu kommt ein Schutzschalter pro Seite (Meta `_living_handbook_import_protected`), der unabhängig von der Laufregel nie überschrieben wird.
 
 Ein Aktualisieren fasst lokale Betriebsdaten nie an: die Feedback-Zähler sowie Prüfdatum, Intervall und Prüfer, die die Zielseite selbst pflegt. Beim erstmaligen Anlegen werden die Prüf-Metadaten dagegen aus dem Bündel gesetzt. Gelöscht wird nie: Seiten, die im Bündel fehlen, auf der Zielseite aber existieren, bleiben stehen.
 

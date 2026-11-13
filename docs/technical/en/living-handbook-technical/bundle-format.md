@@ -60,7 +60,7 @@ A ZIP file with `manifest.json` in the root and a folder `media/` holding every 
 
 ## Identity and matching
 
-Every page carries a `key` (a stable hierarchy path built from slugs, the identity inside the bundle) and an `origin_id` (source site URL plus the original post ID). On import the `origin_id` is stored as the meta field `_lh_origin_id`, which is how a re-import finds the same page again.
+Every page carries a `key` (a stable hierarchy path built from slugs, the identity inside the bundle) and an `origin_id` (source site URL plus the original post ID). On import the `origin_id` is stored as the meta field `_living_handbook_origin_id`, which is how a re-import finds the same page again.
 
 Matching happens only within the target handbook: primarily by `origin_id`, secondarily by `key`, and for GitHub pages additionally by `markdown_url`. Terms are looked up by slug (falling back to name) and created if missing; the reviewer is looked up by email, falling back to the login.
 
@@ -72,7 +72,7 @@ A path follows the same matching, the same run rules and the same protection swi
 
 ## Version of the handbook
 
-`handbook.version` carries edition and count (E-0084); `version` is both together, for reading. If the import creates a new handbook, it takes edition and count over after the pages are created; creating published pages would otherwise already have counted. An existing target handbook keeps its version and counts the import as a change. A bundle without the key, from a version before 0.81.0, starts a new handbook at 1.0. The schema version stays 1.
+`handbook.version` carries edition and count; `version` is both together, for reading. If the import creates a new handbook, it takes edition and count over after the pages are created; creating published pages would otherwise already have counted. An existing target handbook keeps its version and counts the import as a change. A bundle without the key, from a version before 0.81.0, starts a new handbook at 1.0. The schema version stays 1.
 
 ## Password-protected pages
 
@@ -82,7 +82,7 @@ The protected text travels in the bundle in plain text either way. The password 
 
 ## What travels
 
-The handbook configuration (visibility, roles, users as email or login, best effort, and the version of the handbook), every page with a content snapshot, hierarchy, order, slug and status, the four vocabulary terms, the metadata (review date, interval, reviewer, heading depth, AI exclusion), the per-page source plus the Markdown URL for GitHub pages, the password of protected pages, the learning paths with their lesson order, and the media.
+The handbook configuration (visibility, roles, users as email or login, best effort, and the version of the handbook), every page with a content snapshot, hierarchy, order, slug and status, the four vocabulary terms (under the keys `handbook_type`, `handbook_topic`, `handbook_role` and `handbook_audience`; these are names of the format, not of the taxonomies, and stayed when the taxonomies were renamed to `living_handbook_…` in 0.83.0, so bundles travel between older and newer versions in both directions), the metadata (review date, interval, reviewer, heading depth, AI exclusion), the per-page source plus the Markdown URL for GitHub pages, the password of protected pages, the learning paths with their lesson order, and the media.
 
 GitHub pages carry both the snapshot (which works offline) and the source URL (which lets the target site resume syncing).
 
@@ -98,7 +98,7 @@ One rule per run, chosen at import time:
 - **Update:** on a match, title, content (for WordPress pages), slug, order, parent and term assignments are replaced from the bundle.
 - **Create as new:** always creates a new page, even on a match (cloning).
 
-In addition there is a per-page protection switch (meta `_lh_import_protected`) which is never overwritten, whatever the run rule says.
+In addition there is a per-page protection switch (meta `_living_handbook_import_protected`) which is never overwritten, whatever the run rule says.
 
 An update never touches local operational data: the feedback counters and the review date, interval and reviewer, all of which the target site maintains itself. On first creation, by contrast, the review metadata is taken from the bundle. Nothing is ever deleted: pages that are missing from the bundle but exist on the target site stay.
 

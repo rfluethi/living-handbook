@@ -17,6 +17,8 @@ Ein von Hand gepflegtes Menü und die tatsächlichen Seiten laufen mit der Zeit 
 4. Setze unter **Reihenfolge** eine Zahl. Kleine Zahlen stehen oben. Nummeriere einfach 1, 2, 3.
 5. Aktualisiere die Seite. Die Navigation baut sich selbst neu.
 
+> **Eltern-Seite in einem anderen Handbuch:** Die Adresse einer Seite setzt sich aus den Adressen ihrer Eltern-Seiten zusammen. Eine Seite unter einer Eltern-Seite in einem Handbuch, das weniger Leute lesen dürfen, trägt deren Adresse in ihrer eigenen, und ihre Lesenden sehen sie. Ab Plugin-Version 0.83 warnt der Editor nach dem Speichern, wenn das zutrifft. Wähle eine Eltern-Seite im selben Handbuch oder keine.
+
 ## Ergebnis
 
 Die Seite steht an der gewählten Stelle im Navigationsbaum. Eine Seite oberster Ebene erscheint zusätzlich als Bereichskachel auf der Einstiegsseite des Handbuchs. Ein Beispiel ist dieses Handbuch: Jeder Bereich wie „Erste Schritte“ oder „Pflege“ ist eine Seite oberster Ebene mit Unterseiten. Das Diagramm zeigt diese Ordnung als Baum.

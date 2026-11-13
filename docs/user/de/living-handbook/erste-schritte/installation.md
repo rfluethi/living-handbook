@@ -28,6 +28,8 @@ Die Aktivierung richtet drei Dinge für dich ein:
 
 Den Erfolg erkennst du an zwei Dingen: Im Verwaltungsmenü steht der Eintrag **Handbuch**, und die Seite **Handbuch** ist auf der Website erreichbar. Sie ist anfangs leer. Das ist normal, denn es gibt noch kein Handbuch.
 
+Ein Hinweis im Dashboard nennt die zwei nächsten Schritte: eines der mitgelieferten Handbücher als Beispiel laden und ein eigenes Handbuch anlegen. Er hakt ab, was erledigt ist, und verschwindet von selbst, sobald beides erledigt ist, oder wenn du ihn schließt.
+
 <details>
 <summary>Stolpersteine: Wenn etwas nicht klappt</summary>
 
