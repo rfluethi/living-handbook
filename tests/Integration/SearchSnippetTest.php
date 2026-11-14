@@ -124,6 +124,20 @@ final class SearchSnippetTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Words of two paragraphs stay apart; a bold part inside a word does not
+	 * split it.
+	 *
+	 * @return void
+	 */
+	public function test_blocks_are_separated_inline_tags_are_not(): void {
+		$this->page( 'Ablauf', '<!-- wp:paragraph --><p>Der erste Ablauf</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Beleg folgt Geschäfts<strong>fall</strong></p><!-- /wp:paragraph -->' );
+
+		$text = $this->text( $this->results( 'Beleg' ) );
+		$this->assertStringContainsString( 'Ablauf Beleg', $text );
+		$this->assertStringContainsString( 'Geschäftsfall', $text );
+	}
+
+	/**
 	 * A title-only match carries no snippet: there is nothing to quote, and an
 	 * arbitrary first sentence would say nothing about why the page matched.
 	 *

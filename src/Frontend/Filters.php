@@ -236,6 +236,13 @@ final class Filters {
 	}
 
 	/**
+	 * Tags of block-level elements, opening or closing, and line breaks.
+	 *
+	 * @since 0.84.0
+	 */
+	private const BLOCK_TAG = '#</?(?:p|div|li|ul|ol|h[1-6]|br|hr|td|th|tr|table|blockquote|pre|figure|figcaption|dt|dd|section|details|summary)\b[^>]*>#i';
+
+	/**
 	 * A piece of the page's own text around the search hit.
 	 *
 	 * Eight results with similar titles ("Access", "Access rules", "Access for
@@ -270,7 +277,12 @@ final class Filters {
 
 		$radius = self::SNIPPET_RADIUS;
 
-		$text = wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $post->post_content ) ) );
+		// A space where a block-level element starts or ends, before the tags go:
+		// wp_strip_all_tags() alone joins the last word of one paragraph to the
+		// first of the next ("AblaufBeleg"). Inline tags stay as they are, so a
+		// word with a bold part in the middle is not torn apart.
+		$html = (string) preg_replace( self::BLOCK_TAG, ' $0', strip_shortcodes( excerpt_remove_blocks( $post->post_content ) ) );
+		$text = wp_strip_all_tags( $html );
 		$text = wp_specialchars_decode( $text, ENT_QUOTES );
 		$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 		if ( '' === $text || '' === $search ) {
