@@ -12,6 +12,7 @@ namespace LivingHandbook\Files;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Support\Lock;
+use LivingHandbook\Support\PostIds;
 use LivingHandbook\Support\TimeBudget;
 use WP_Post;
 
@@ -602,7 +603,7 @@ final class ProtectedFiles {
 				)
 			)
 		);
-		self::enqueue( self::children( array_map( 'intval', $pages ) ) );
+		self::enqueue( self::children( PostIds::of( $pages ) ) );
 	}
 
 	/**

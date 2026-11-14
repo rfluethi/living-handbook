@@ -638,7 +638,7 @@ final class Settings {
 					return $matches[0];
 				}
 				$host = wp_parse_url( $target, PHP_URL_HOST );
-				if ( null === $host || '' === $host ) {
+				if ( ! is_string( $host ) || '' === $host ) {
 					return $matches[0];
 				}
 				$own = wp_parse_url( home_url(), PHP_URL_HOST );

@@ -15,6 +15,7 @@ use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Search\SearchLog;
+use LivingHandbook\Support\PostIds;
 use LivingHandbook\Training\Progress;
 use WP_Term;
 
@@ -479,8 +480,7 @@ final class Privacy {
 	 * @return array<int, int>
 	 */
 	private static function pages_with_voters( int $page ): array {
-		$ids = array_map(
-			'intval',
+		$ids = PostIds::of(
 			get_posts(
 				AccessController::internal(
 					array(
@@ -512,8 +512,7 @@ final class Privacy {
 	 * @return array<int, int>
 	 */
 	private static function pages_reviewed_by( int $user_id, int $page, int $per_page = self::BATCH ): array {
-		return array_map(
-			'intval',
+		return PostIds::of(
 			get_posts(
 				AccessController::internal(
 					array(

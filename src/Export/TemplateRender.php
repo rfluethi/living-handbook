@@ -29,6 +29,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Export;
 
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\ParsedBlock;
 use WP_Block_Template;
 use WP_Post;
 use WP_Query;
@@ -126,7 +127,7 @@ final class TemplateRender {
 			$kept[] = self::without_inner( $block, $names );
 		}
 
-		return serialize_blocks( $kept );
+		return serialize_blocks( array_map( array( ParsedBlock::class, 'normalise' ), $kept ) );
 	}
 
 	/**

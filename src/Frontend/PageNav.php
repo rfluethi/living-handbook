@@ -12,6 +12,7 @@ namespace LivingHandbook\Frontend;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use LivingHandbook\Training\PathView;
 use LivingHandbook\Training\Training;
 use WP_Post;
@@ -225,6 +226,6 @@ final class PageNav {
 			)
 		);
 
-		return array_values( array_map( 'intval', $query->posts ) );
+		return PostIds::of( $query->posts );
 	}
 }

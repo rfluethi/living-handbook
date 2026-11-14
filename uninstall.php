@@ -241,8 +241,8 @@ function living_handbook_uninstall_site(): void {
 			)
 		)
 	);
-	foreach ( $handbook_ids as $handbook_id ) {
-		wp_delete_post( (int) $handbook_id, true );
+	foreach ( LivingHandbook\Support\PostIds::of( $handbook_ids ) as $handbook_id ) {
+		wp_delete_post( $handbook_id, true );
 	}
 
 	// Delete the terms of every plugin taxonomy: the handbook grouping plus the
@@ -326,8 +326,8 @@ function living_handbook_uninstall_site(): void {
 			)
 		)
 	);
-	foreach ( $template_ids as $template_id ) {
-		wp_delete_post( (int) $template_id, true );
+	foreach ( LivingHandbook\Support\PostIds::of( $template_ids ) as $template_id ) {
+		wp_delete_post( $template_id, true );
 	}
 }
 

@@ -18,6 +18,7 @@ namespace LivingHandbook\Frontend;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use WP_Post;
 use WP_Query;
 use WP_Term;
@@ -111,7 +112,7 @@ final class PageTree {
 			)
 		);
 
-		$ids = array_map( 'intval', $query->posts );
+		$ids = PostIds::of( $query->posts );
 		if ( array() === $ids ) {
 			return array();
 		}

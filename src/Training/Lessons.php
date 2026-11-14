@@ -13,6 +13,7 @@ use LivingHandbook\Access\AccessController;
 use LivingHandbook\Frontend\PageTree;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use WP_Post;
 use WP_Query;
 
@@ -305,7 +306,7 @@ final class Lessons {
 					),
 				)
 			);
-			$found = AccessController::readable_posts( PageTree::partial_posts( array_map( 'intval', $query->posts ) ) );
+			$found = AccessController::readable_posts( PageTree::partial_posts( PostIds::of( $query->posts ) ) );
 			foreach ( $found as $post ) {
 				if ( $post instanceof WP_Post ) {
 					$readable[ $term ][ (int) $post->ID ] = $post;

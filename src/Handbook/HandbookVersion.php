@@ -12,6 +12,7 @@ namespace LivingHandbook\Handbook;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Git\GitSync;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use WP_Post;
 use WP_Term;
 
@@ -357,8 +358,8 @@ final class HandbookVersion {
 		);
 
 		$repos = array();
-		foreach ( $ids as $id ) {
-			$parts = self::raw_parts( (string) get_post_meta( (int) $id, GitSync::META_URL, true ) );
+		foreach ( PostIds::of( $ids ) as $id ) {
+			$parts = self::raw_parts( (string) get_post_meta( $id, GitSync::META_URL, true ) );
 			if ( null === $parts ) {
 				continue;
 			}

@@ -2,7 +2,7 @@ includes:
 	- vendor/szepeviktor/phpstan-wordpress/extension.neon
 
 parameters:
-	level: 6
+	level: 7
 	# WordPress hands most values through filters, which any plugin can bend:
 	# get_the_terms() is documented to return WP_Term objects, but a filter on
 	# it can return anything. The code checks such values on purpose, so a

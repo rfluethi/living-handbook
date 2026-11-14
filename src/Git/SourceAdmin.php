@@ -9,10 +9,11 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Git;
 
-use LivingHandbook\Import\Postprocessor;
 use LivingHandbook\Admin\ListScreen;
+use LivingHandbook\Import\Postprocessor;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Setup\Settings;
+use LivingHandbook\Support\PostIds;
 use WP_Post;
 use WP_Query;
 
@@ -308,7 +309,7 @@ final class SourceAdmin {
 				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- see meta_key.
 			)
 		);
-		$ids   = array_map( 'intval', (array) $query->posts );
+		$ids   = PostIds::of( $query->posts );
 		$count = (int) $query->found_posts;
 		if ( 0 === $count ) {
 			return;

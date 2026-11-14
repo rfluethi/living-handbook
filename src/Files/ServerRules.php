@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Files;
 
+use LivingHandbook\Support\HttpHeader;
+use WP_Site;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -137,7 +140,8 @@ final class ServerRules {
 		if ( ! self::redirects() ) {
 			return $path;
 		}
-		$site    = (string) get_blog_details()->path;
+		$details = get_blog_details();
+		$site    = $details instanceof WP_Site ? (string) $details->path : '';
 		$network = (string) get_network()->path;
 		if ( '' !== $site && str_starts_with( $path . '/', $site ) ) {
 			$path = untrailingslashit( $network . substr( $path, strlen( $site ) ) );
@@ -249,7 +253,7 @@ final class ServerRules {
 		);
 		if ( is_wp_error( $response ) ) {
 			$result['detail'] = $response->get_error_message();
-		} elseif ( '' !== (string) wp_remote_retrieve_header( $response, FileDelivery::SELFTEST_HEADER ) ) {
+		} elseif ( '' !== HttpHeader::get( $response, FileDelivery::SELFTEST_HEADER ) ) {
 			$result['result'] = 'protected';
 		} elseif ( false !== strpos( (string) wp_remote_retrieve_body( $response ), trim( self::selftest_body() ) ) ) {
 			$result['result'] = 'open';

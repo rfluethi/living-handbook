@@ -577,7 +577,8 @@ final class Blocks {
 			return $html;
 		}
 		if ( '' !== $class ) {
-			foreach ( preg_split( '/\s+/', $class ) as $single ) {
+			$classes = preg_split( '/\s+/', $class );
+			foreach ( false !== $classes ? $classes : array() as $single ) {
 				if ( is_string( $single ) && '' !== $single ) {
 					$processor->add_class( $single );
 				}

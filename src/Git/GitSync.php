@@ -22,6 +22,7 @@ use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Setup\Settings;
 use LivingHandbook\Support\Lock;
+use LivingHandbook\Support\PostIds;
 use LivingHandbook\Support\TimeBudget;
 use WP_Error;
 use WP_Post;
@@ -396,7 +397,7 @@ final class GitSync {
 			);
 		}
 		$found = get_posts( AccessController::internal( $args ) );
-		return ! empty( $found ) ? (int) $found[0] : 0;
+		return PostIds::first( $found );
 	}
 
 	/**
@@ -466,9 +467,9 @@ final class GitSync {
 
 		$batch = array_slice( $ids, $offset, self::CRON_BATCH );
 		$done  = array();
-		foreach ( $batch as $id ) {
-			$this->sync_page( (int) $id );
-			$done[] = (int) $id;
+		foreach ( PostIds::of( $batch ) as $id ) {
+			$this->sync_page( $id );
+			$done[] = $id;
 		}
 		Postprocessor::finalize( $done );
 

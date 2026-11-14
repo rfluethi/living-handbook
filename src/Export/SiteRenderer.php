@@ -306,7 +306,7 @@ final class SiteRenderer {
 			sprintf(
 				/* translators: %s: version of the handbook, such as 2.1.14. */
 				__( 'Handbook version %s', 'living-handbook' ),
-				(string) $site['version']
+				(string) ( $site['version'] ?? '' )
 			)
 		) . '</p>' : '' ) . '<p class="lh-version">' . esc_html(
 			sprintf(

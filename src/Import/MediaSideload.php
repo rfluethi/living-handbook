@@ -125,6 +125,9 @@ final class MediaSideload {
 	 * @return string Media URL, or an empty string on failure.
 	 */
 	private static function store( string $file_name, string $stored_name, string $data, int $parent_id ): string {
+		if ( '' === $stored_name ) {
+			return '';
+		}
 		$is_svg = 'svg' === strtolower( (string) pathinfo( $stored_name, PATHINFO_EXTENSION ) );
 
 		$hash     = md5( $data );

@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Import;
 
-use LivingHandbook\Git\GitSync;
 use LivingHandbook\Access\AccessController;
+use LivingHandbook\Git\GitSync;
 use LivingHandbook\Handbook\HandbookVersion;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use LivingHandbook\Taxonomy\Taxonomies;
 use LivingHandbook\Training\Lessons;
 use LivingHandbook\Training\Training;
@@ -1124,7 +1125,7 @@ final class HandbookImport {
 				)
 			);
 			if ( ! empty( $found ) ) {
-				return (int) $found[0];
+				return PostIds::first( $found );
 			}
 		}
 
@@ -1134,7 +1135,7 @@ final class HandbookImport {
 			// a page of the same slug in another handbook would match.
 			$found = get_posts( array_merge( $base, array( 'post_name__in' => array( $slug ) ) ) );
 			if ( ! empty( $found ) ) {
-				return (int) $found[0];
+				return PostIds::first( $found );
 			}
 		}
 

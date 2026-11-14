@@ -12,6 +12,7 @@ namespace LivingHandbook\Abilities;
 use LivingHandbook\Feedback\Feedback;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use WP_Query;
 use WP_Term;
 
@@ -153,7 +154,7 @@ final class ListFeedback extends Ability {
 				),
 			)
 		);
-		$ids   = array_map( 'intval', $query->posts );
+		$ids   = PostIds::of( $query->posts );
 		update_meta_cache( 'post', $ids );
 
 		$pages = array();

@@ -25,9 +25,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 abstract class Ability {
 
 	/**
-	 * Name without the namespace, such as "search".
+	 * Name without the namespace, such as "search": lowercase, as the
+	 * Abilities API requires.
 	 *
 	 * @return string
+	 * @phpstan-return lowercase-string&non-empty-string
 	 */
 	abstract public function slug(): string;
 
@@ -81,6 +83,7 @@ abstract class Ability {
 	 * Full name, with the plugin's namespace.
 	 *
 	 * @return string
+	 * @phpstan-return lowercase-string&non-falsy-string
 	 */
 	final public function name(): string {
 		return Abilities::CATEGORY . '/' . $this->slug();

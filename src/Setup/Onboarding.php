@@ -14,6 +14,7 @@ use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Import\AppHandbook;
 use LivingHandbook\Import\MarkdownImportPage;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -479,7 +480,7 @@ final class Onboarding {
 			'<div class="notice notice-warning"><p>%1$s</p>%2$s</div>',
 			esc_html( $message ),
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url and esc_html below.
-			self::page_links( array_map( 'intval', $query->posts ), $count )
+			self::page_links( PostIds::of( $query->posts ), $count )
 		);
 	}
 

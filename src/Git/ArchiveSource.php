@@ -22,6 +22,7 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Git;
 
+use LivingHandbook\Support\HttpHeader;
 use LivingHandbook\Support\TempFiles;
 use WP_Error;
 use ZipArchive;
@@ -209,7 +210,7 @@ final class ArchiveSource {
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 
-		if ( 403 === $code && '0' === (string) wp_remote_retrieve_header( $response, 'x-ratelimit-remaining' ) ) {
+		if ( 403 === $code && '0' === HttpHeader::get( $response, 'x-ratelimit-remaining' ) ) {
 			return new WP_Error(
 				'living_handbook_import',
 				__( 'GitHub API rate limit reached (unauthenticated, 60 requests per hour). Try again later.', 'living-handbook' ),
@@ -231,7 +232,7 @@ final class ArchiveSource {
 			);
 		}
 
-		$location = (string) wp_remote_retrieve_header( $response, 'location' );
+		$location = HttpHeader::get( $response, 'location' );
 		if ( '' === $location || ! self::is_allowed_archive_url( $location ) ) {
 			return new WP_Error(
 				'living_handbook_import',

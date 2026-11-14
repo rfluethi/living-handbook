@@ -14,6 +14,7 @@ use LivingHandbook\Git\FolderImport;
 use LivingHandbook\Git\GitSync;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use WP_Error;
 use WP_REST_Request;
 
@@ -638,7 +639,7 @@ final class ImportRoutes {
 				)
 			);
 			if ( ! empty( $by_path ) ) {
-				return (int) $by_path[0];
+				return PostIds::first( $by_path );
 			}
 		}
 
@@ -648,7 +649,7 @@ final class ImportRoutes {
 			// so a page of the same slug in another handbook would match.
 			$by_slug = get_posts( array_merge( $base, array( 'post_name__in' => array( $slug ) ) ) );
 			if ( ! empty( $by_slug ) ) {
-				return (int) $by_slug[0];
+				return PostIds::first( $by_slug );
 			}
 		}
 

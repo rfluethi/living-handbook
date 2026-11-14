@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Import;
 
+use LivingHandbook\Support\ParsedBlock;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -25,6 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * diagram is still recognised) and the details/summary disclosure markup. GitHub
  * task-list checkboxes are converted to characters before sanitizing, so no
  * <input> is on the list.
+ *
+ * @phpstan-import-type Shape from ParsedBlock as ParsedBlockShape
  */
 final class HtmlSanitizer {
 
@@ -103,30 +107,30 @@ final class HtmlSanitizer {
 	/**
 	 * Clean the HTML of a parsed block list, including nested blocks.
 	 *
-	 * @param array<int, array<string, mixed>> $blocks Parsed blocks.
-	 * @return array<int, array<string, mixed>>
+	 * @param array<mixed> $blocks Parsed blocks.
+	 * @return array<int|string, array<string, mixed>>
+	 * @phpstan-return array<int|string, ParsedBlockShape>
 	 */
 	private static function clean_block_list( array $blocks ): array {
+		$clean = array();
 		foreach ( $blocks as $index => $block ) {
 			if ( ! is_array( $block ) ) {
 				continue;
 			}
-			if ( isset( $block['innerHTML'] ) && is_string( $block['innerHTML'] ) ) {
-				$blocks[ $index ]['innerHTML'] = self::clean( $block['innerHTML'] );
-			}
+			$block              = ParsedBlock::normalise( $block );
+			$block['innerHTML'] = self::clean( $block['innerHTML'] );
 			// innerContent is what serialize_blocks writes out; the null entries are
 			// the placeholders for nested blocks and must stay as they are.
-			if ( isset( $block['innerContent'] ) && is_array( $block['innerContent'] ) ) {
-				foreach ( $block['innerContent'] as $position => $chunk ) {
-					if ( is_string( $chunk ) ) {
-						$blocks[ $index ]['innerContent'][ $position ] = self::clean( $chunk );
-					}
+			foreach ( $block['innerContent'] as $position => $chunk ) {
+				if ( is_string( $chunk ) ) {
+					$block['innerContent'][ $position ] = self::clean( $chunk );
 				}
 			}
-			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
-				$blocks[ $index ]['innerBlocks'] = self::clean_block_list( $block['innerBlocks'] );
+			if ( array() !== $block['innerBlocks'] ) {
+				$block['innerBlocks'] = self::clean_block_list( $block['innerBlocks'] );
 			}
+			$clean[ $index ] = $block;
 		}
-		return $blocks;
+		return $clean;
 	}
 }

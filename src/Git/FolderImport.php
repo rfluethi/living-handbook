@@ -15,6 +15,7 @@ use LivingHandbook\Import\ImageRefs;
 use LivingHandbook\Import\MediaSideload;
 use LivingHandbook\Import\Postprocessor;
 use LivingHandbook\PostType\Handbook;
+use LivingHandbook\Support\PostIds;
 use LivingHandbook\Support\TimeBudget;
 use WP_Error;
 
@@ -40,7 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.83.0
  *
- * @phpstan-type ImportItem array{kind: string, path: string, index?: string, folder?: string}
+ * @phpstan-type ImportItem array{kind: 'folder', path: string, index: string}|array{kind: 'file', path: string, folder: string}
  * @phpstan-type ImportJob array{
  *     parsed: array{owner: string, repo: string, branch: string, path: string},
  *     handbook: int,
@@ -566,7 +567,71 @@ final class FolderImport {
 			return null;
 		}
 
-		return $state;
+		return self::job_shape( $state );
+	}
+
+	/**
+	 * A stored job in the shape the import works with. A transient comes back
+	 * as whatever was stored, and a plugin or an object cache can change it on
+	 * the way, so every field is read and typed again; a queue entry that is
+	 * neither a folder nor a file is left out.
+	 *
+	 * @since 0.84.0
+	 *
+	 * @param array<mixed> $state Stored job.
+	 * @return array<string, mixed>|null
+	 * @phpstan-return ImportJob|null
+	 */
+	private static function job_shape( array $state ) {
+		$parsed = $state['parsed'];
+		if ( ! is_array( $parsed ) || ! is_array( $state['queue'] ) ) {
+			return null;
+		}
+
+		$queue = array();
+		foreach ( $state['queue'] as $item ) {
+			if ( ! is_array( $item ) || ! isset( $item['kind'], $item['path'] ) ) {
+				continue;
+			}
+			if ( 'folder' === $item['kind'] ) {
+				$queue[] = array(
+					'kind'  => 'folder',
+					'path'  => (string) $item['path'],
+					'index' => (string) ( $item['index'] ?? '' ),
+				);
+			} elseif ( 'file' === $item['kind'] ) {
+				$queue[] = array(
+					'kind'   => 'file',
+					'path'   => (string) $item['path'],
+					'folder' => (string) ( $item['folder'] ?? '' ),
+				);
+			}
+		}
+
+		$job = array(
+			'parsed'    => array(
+				'owner'  => (string) ( $parsed['owner'] ?? '' ),
+				'repo'   => (string) ( $parsed['repo'] ?? '' ),
+				'branch' => (string) ( $parsed['branch'] ?? '' ),
+				'path'   => (string) ( $parsed['path'] ?? '' ),
+			),
+			'handbook'  => (int) ( $state['handbook'] ?? 0 ),
+			'publish'   => (bool) ( $state['publish'] ?? false ),
+			'queue'     => $queue,
+			'position'  => (int) $state['position'],
+			'final'     => (int) ( $state['final'] ?? 0 ),
+			'folder_id' => array_map( 'intval', is_array( $state['folder_id'] ?? null ) ? $state['folder_id'] : array() ),
+			'ids'       => array_map( 'intval', is_array( $state['ids'] ?? null ) ? $state['ids'] : array() ),
+			'auto'      => (int) ( $state['auto'] ?? 0 ),
+			'notes'     => array_map( 'strval', is_array( $state['notes'] ?? null ) ? $state['notes'] : array() ),
+			'archive'   => (string) ( $state['archive'] ?? '' ),
+			'user'      => (int) ( $state['user'] ?? 0 ),
+		);
+		if ( isset( $state['job'] ) ) {
+			$job['job'] = (string) $state['job'];
+		}
+
+		return $job;
 	}
 
 	/**
@@ -796,7 +861,7 @@ final class FolderImport {
 				)
 			)
 		);
-		$stale = array_values( array_diff( array_map( 'intval', $tied ), array_map( 'intval', $touched ) ) );
+		$stale = array_values( array_diff( PostIds::of( $tied ), array_map( 'intval', $touched ) ) );
 
 		$shown = array_slice( $stale, 0, self::MAX_NOTED_PAGES );
 		foreach ( $shown as $post_id ) {
@@ -944,7 +1009,7 @@ final class FolderImport {
 			)
 		);
 		if ( ! empty( $existing ) ) {
-			return (int) $existing[0];
+			return PostIds::first( $existing );
 		}
 
 		$name  = basename( $folder );

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Git;
 
+use LivingHandbook\Support\HttpHeader;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -60,12 +61,12 @@ final class RateLimit {
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( 429 === $code ) {
-			$after       = (int) wp_remote_retrieve_header( $response, 'retry-after' );
+			$after       = (int) HttpHeader::get( $response, 'retry-after' );
 			self::$reset = time() + ( $after > 0 ? $after : MINUTE_IN_SECONDS );
 			return;
 		}
 
-		$remaining = (string) wp_remote_retrieve_header( $response, 'x-ratelimit-remaining' );
+		$remaining = HttpHeader::get( $response, 'x-ratelimit-remaining' );
 		if ( '' === $remaining ) {
 			return;
 		}
@@ -74,7 +75,7 @@ final class RateLimit {
 			return;
 		}
 
-		$reset       = (int) wp_remote_retrieve_header( $response, 'x-ratelimit-reset' );
+		$reset       = (int) HttpHeader::get( $response, 'x-ratelimit-reset' );
 		self::$reset = $reset > time() ? $reset : time() + HOUR_IN_SECONDS;
 	}
 
