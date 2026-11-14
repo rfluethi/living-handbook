@@ -6,6 +6,31 @@ From 0.60.0 on, a new entry groups its bullets under **Added**, **Changed**, **F
 
 Dates come from the release tag where there is one, otherwise from the commit that raised the version. Four early entries (0.7.0, 0.8.0, 0.10.0 and 0.39.0) carry no date, because the repository's history does not record one and a plausible date is worse than none.
 
+## [0.84.0] - 2026-11-14
+
+Two warnings for editors that the handbooks were missing, a fix for the buttons of the protected files tab that had not worked since 0.79.0, and the first two items of the code review that were left over: the import page split, PHPStan at level 7.
+
+### Added
+
+* **Dashboard box "Handbook: searched but not found"** (`Admin\FailedSearchesWidget`). With the count of failed searches switched on, whoever may edit other people's pages sees up to ten terms searched without a hit at least three times in the last 30 days, with handbook and count, only from handbooks the person may read, and without dates. Up to 0.83.0 the count could only be read through an AI tool. `FailedSearchesWidgetTest`.
+* **Protected files on pages more people may read** (`Files\ProtectedFileUse`). A file of a handbook that is not public reaches only whoever may read that handbook; on a public page everybody else sees a missing image or a broken link. The editor now warns after every save, naming the files and their handbooks, on every post type with readers. **Settings → Access → Check public pages** reads the 200 most recently changed published posts with an image or a file and lists the pages with such files. A file counts as used by its address in the protected folder (an old address too), by the class `wp-image-<ID>`, or by the `id` of an image, file, video, audio, cover or media-and-text block. Not checked when a file moves, because that would mean reading every public page on every move. `ProtectedFileUseTest`.
+* **`Admin\EditorNotices`** carries server-side checks to the block editor as read-only REST fields in the edit context; one script, `editor-notices.js`, shows them. The parent page warning of 0.83.0 moves onto it, `parent-notice.js` is gone.
+* **`Handbook\Readership`** ranks who may read a handbook or a post (everyone, everyone signed in, fewer), shared by the two warnings.
+
+### Fixed
+
+* **"Test the protection" and "Move now" answered 400.** Both buttons sit inside the settings form and sent it to `admin-post.php` with `formaction`. The form carries `action=update`, which won over the action in the address, and `admin-post.php` found no handler for it. Broken since 0.79.0; the integration tests called the handlers directly and never went through the form. The buttons now belong to small forms of their own in the page footer (`ProtectionAdmin::button()`). `ProtectionAdminTest`.
+* **A search snippet ran blocks together.** The text was taken from the content with its tags stripped, and with them the breaks between blocks, so a heading ran into the paragraph after it. Block-level tags now leave a space; inline tags still leave none, so a word with one bold letter stays one word. `SearchSnippetTest`.
+* **The German catalogues follow the WordPress glossary** where they did not: "Footer" for footer, "Button" for button, "Titelform" for slug, "übergeordnete Seite" for parent page, "Website-Editor", "Templates", "Benutzer" and "Anmeldung".
+* **Translations loaded too early.** Registering the editor warnings translated their descriptions while the plugin loaded, before `init`; WordPress 6.7 and later report that. The descriptions are now translated when the REST field is registered.
+
+### Changed
+
+* **`MarkdownImportPage` is split.** At 1505 lines it was the largest class. It keeps the admin screen; the REST routes move to `Import\ImportRoutes`, the bounded reading of a ZIP to `Import\ZipReader`, and the storing of images and documents to `Import\MediaSideload`. No route, hook or stored value changed. Code that called `MarkdownImportPage::sideload_image()`, `sideload_media()`, `read_zip()` or the `ZIP_*` and `META_IMPORT_*` constants finds them in the new classes.
+* **PHPStan at level 7.** The 35 findings were values of a second possible type: query results with `'fields' => 'ids'` that filters may hand back as posts (`Support\PostIds`), response headers sent twice that came back as arrays and read as "Array" or 1 (`Support\HttpHeader`), parsed blocks before serializing (`Support\ParsedBlock`), a paused folder import read back from its transient (now typed field by field), and `get_blog_details()` returning false on a broken network.
+* **The nginx redirect of a network with subdirectories** was checked with special characters in file names (nginx stable in Docker): `&`, `#`, `%`, `+`, `?`, spaces and umlauts arrive intact, because nginx escapes the captured path whenever the request carried an escaped character. A literal `&` in an address with nothing escaped would cut the name short; WordPress never stores such a name. Documented, no change.
+* **Docs:** protected files on public pages, the dashboard box, the buttons of the Access tab and the new classes, in English and German.
+
 ## [0.83.0] - 2026-11-13
 
 The findings of a review from six angles (WordPress, plugin directory, development, handbooks, training, interface), each fix with a test that fails against 0.82.0 where the change is one of behaviour. One of them renames every type, taxonomy and field of the plugin; read **Renamed** before updating a site whose theme, code or links name them.

@@ -33,6 +33,7 @@ A file follows the page it was uploaded to. When a page moves to another handboo
 	* **Yellow:** the test could not reach the site. Some servers cannot call themselves. Ask your host in that case.
 4. **Test again after every change to the server.** Until the test is green, treat the protection as not set up.
 5. **Move waiting files if you do not want to wait.** After the update to this version and after a change of visibility, the plugin moves the files in the background. While files wait, the tab shows how many and the **Move now** button.
+6. **Check your public pages.** Under **Protected files on public pages**, click **Check public pages**. The list names the recently changed public pages that show a protected file, with a link to edit each one.
 
 ## Result
 
@@ -41,7 +42,7 @@ Images and files of your internal handbooks reach only the people who may read t
 <details>
 <summary>Note: What you should know</summary>
 
-* **One file, one handbook.** The protection follows the page a file was uploaded to. If you show a protected image on a public page too, only people who may read the internal handbook see it there.
+* **One file, one handbook.** The protection follows the page a file was uploaded to. If you show a protected image on a public page too, only people who may read the internal handbook see it there; everybody else sees a missing image. The editor warns you after saving such a page.
 * **Addresses passed on.** When a file moves, its address changes. An address passed on earlier then leads nowhere. That is intended.
 * **Caches and CDNs.** Protected files come with the note that only the browser may keep them. A page cache or CDN that is set up wrongly can ignore that anyway. Exclude the `living-handbook-protected` folder there.
 * **Files at another service.** If a plugin serves your uploads from another service, such as cloud storage, the folder does not protect those copies. The **Access** tab points this out.
@@ -71,6 +72,6 @@ The rule for nginx, moving through WP-CLI (`wp living-handbook protect-files`) a
 * Eltern-Seite: Access
 * Reihenfolge: 4
 * Textauszug: How Living Handbook protects the files of internal handbooks, and how to check that the protection works on your server.
-* Letzte Aktualisierung: 2026-11-10
+* Letzte Aktualisierung: 2026-11-14
 * Letzte Prüfung: 2026-11-09
 * Prüfintervall: 180 Tage

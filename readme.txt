@@ -4,7 +4,7 @@ Tags: handbook, documentation, knowledge base, internal, maintenance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.83.0
+Stable tag: 0.84.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,14 @@ The page footer of a handbook page (the Handbook page meta block) shows the peop
 
 == Changelog ==
 
+= 0.84.0 =
+* New: the dashboard shows editors what readers searched for and did not find: the terms searched at least three times in the last 30 days, per handbook, without dates.
+* New: the editor warns when a page shows a protected image or file from a handbook fewer people may read, because those readers see it missing. Settings, Access checks the recently changed public pages on demand.
+* Fixed: the buttons "Test the protection" and "Move now" under Settings, Access answered with an error page instead of doing their work.
+* Fixed: a search result ran a heading into the paragraph after it ("StepsOpen the page").
+* Improved: the German translation follows the glossary of WordPress more closely (Footer, Button, slug as Titelform, übergeordnete Seite).
+* Developers: the Markdown import page is split into the screen, its REST routes, the ZIP reader and the media sideload; PHPStan runs at level 7.
+
 = 0.83.0 =
 * Changed: every type, taxonomy and field of the plugin now carries the prefix living_handbook_ (for example the post type handbook is now living_handbook_page). The update moves content, templates, menus and settings over by itself, and old links keep working through a redirect. Check custom CSS, code and REST clients that name the old names; see the changelog for the list.
 * New: the YAML front matter at the top of a Markdown file (MkDocs, Docusaurus, Hugo, Obsidian) fills the fields of the page. The data sheet at the end wins where both say something.
@@ -217,6 +225,9 @@ The page footer of a handbook page (the Handbook page meta block) shows the peop
 Older versions are listed in [CHANGELOG.md on GitHub](https://github.com/rfluethi/living-handbook/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 0.84.0 =
+Coming from 0.82.0 or earlier, read the notice of 0.83.0 first: it renames and migrates the plugin's types and fields. Makes the buttons of the protected files tab work again.
 
 = 0.83.0 =
 Renames all types, taxonomies and fields to living_handbook_ and migrates them on update; back up first, and check custom CSS, code and REST clients that name the old names. Closes a way for core blocks to name handbooks and pages a visitor may not read.

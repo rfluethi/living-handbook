@@ -14,6 +14,7 @@ This page is for anyone changing the code. The principles behind it: reading abi
 | `src/Abilities/TextConverter.php` | Rendered HTML to Markdown-like text, for `get-page`. |
 | `src/Abilities/ListHandbooks.php` … `ListFailedSearches.php` | One class per ability. |
 | `src/Search/SearchLog.php` | The table of failed searches: counting, cleanup, reading. |
+| `src/Admin/FailedSearchesWidget.php` | The dashboard box with the most frequent searches without a hit. |
 | `src/Frontend/RenderedContent.php` | A page's content as a reader sees it, shared with the static export. |
 
 ## The abilities
@@ -77,6 +78,8 @@ A daily cron event (`living_handbook_search_log_cleanup`) deletes every week who
 
 The live search sends a request while someone types, so a word that finds nothing arrives as "mül", "müll", "mülle", "müller". `most_frequent()` leaves out a term that is the beginning of another term of the same handbook, source and week; the longer term carries the count. A real short word that begins a longer one is lost with it.
 
+Since 0.84.0 the dashboard shows the count too (`Admin\FailedSearchesWidget`): whoever has `edit_others_posts` sees in the box "Handbook: searched but not found" up to ten terms searched without a hit at least three times in the last 30 days, with handbook and count, only from handbooks the person may read, and without dates. With the count switched off the box is gone. `FailedSearchesWidgetTest`.
+
 ## Versions
 
 The Abilities API is in WordPress from 6.9. The plugin still runs from 6.8 and simply registers no abilities there. The tests run on 6.8, 6.9, 7.1 and trunk; on 6.8 `AbilitiesTest` is skipped.
@@ -85,4 +88,4 @@ The Abilities API is in WordPress from 6.9. The plugin still runs from 6.8 and s
 * Seitentyp: Background / Concept
 * Zielgruppe: Tech
 * Reihenfolge: 14
-* Letzte Aktualisierung: 2026-11-10
+* Letzte Aktualisierung: 2026-11-14

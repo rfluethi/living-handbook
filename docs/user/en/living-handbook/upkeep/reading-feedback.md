@@ -16,6 +16,7 @@ By default, only logged-in people who may read the page can vote, with one vote 
 3. Also glance at the dashboard, the start screen of the WordPress admin. The box there reports the totals together with the overdue reviews.
 4. Open a badly rated page. Read it with one question: what causes the confusion? Usually a step is missing. Or a term goes unexplained. Or the page answers a different question than the one people arrive with.
 5. Rewrite the part that causes the confusion.
+6. Look at the dashboard box **Handbook: searched but not found**, if you edit other people's pages. It lists the terms readers searched three times or more in the last 30 days without finding a page. Each one is a page that is missing, or a word your pages do not use.
 
 ## Result
 
@@ -41,6 +42,6 @@ The feedback counters are operating data of this one website. When [moving a han
 * Eltern-Seite: Upkeep
 * Reihenfolge: 3
 * Textauszug: Where the votes from "Was this helpful?" land, and how you use them to find the pages that need work.
-* Letzte Aktualisierung: 2026-08-05
+* Letzte Aktualisierung: 2026-11-14
 * Letzte Prüfung: 2026-07-27
 * Prüfintervall: 180 Tage

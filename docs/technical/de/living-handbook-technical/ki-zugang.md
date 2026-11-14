@@ -14,6 +14,7 @@ Diese Seite ist für alle, die den Code ändern. Die Grundsätze dahinter: lesen
 | `src/Abilities/TextConverter.php` | Gerendertes HTML zu Markdown-artigem Text, für `get-page`. |
 | `src/Abilities/ListHandbooks.php` … `ListFailedSearches.php` | Eine Klasse pro Ability. |
 | `src/Search/SearchLog.php` | Die Tabelle der erfolglosen Suchen: zählen, aufräumen, lesen. |
+| `src/Admin/FailedSearchesWidget.php` | Der Dashboard-Kasten mit den häufigsten Suchen ohne Treffer. |
 | `src/Frontend/RenderedContent.php` | Der Inhalt einer Seite, wie Leserinnen und Leser ihn sehen, gemeinsam mit dem Website-Export. |
 
 ## Die Abilities
@@ -77,6 +78,8 @@ Ein täglicher Cron-Lauf (`living_handbook_search_log_cleanup`) löscht jede Woc
 
 Die Live-Suche schickt schon beim Tippen Anfragen, ein Wort ohne Treffer kommt also als „mül“, „müll“, „mülle“, „müller“ an. `most_frequent()` lässt einen Begriff weg, der der Anfang eines anderen Begriffs desselben Handbuchs, derselben Quelle und derselben Woche ist. Der längere Begriff trägt die Zählung. Ein echtes Kurzwort, das ein längeres beginnt, geht dabei mit verloren.
 
+Seit 0.84.0 zeigt auch das Dashboard die Zählung (`Admin\FailedSearchesWidget`): Wer `edit_others_posts` hat, sieht im Kasten „Handbuch: gesucht, nicht gefunden“ die bis zu zehn Begriffe, die in den letzten 30 Tagen mindestens dreimal ohne Treffer gesucht wurden, mit Handbuch und Anzahl, nur aus Handbüchern, die die Person lesen darf, und ohne Datum. Ist die Zählung aus, fehlt der Kasten. `FailedSearchesWidgetTest`.
+
 ## Versionen
 
 Die Abilities API gibt es in WordPress ab 6.9. Das Plugin läuft weiter ab 6.8 und registriert dort einfach keine Abilities. Die Tests laufen auf 6.8, 6.9, 7.1 und trunk; auf 6.8 wird `AbilitiesTest` übersprungen.
@@ -85,4 +88,4 @@ Die Abilities API gibt es in WordPress ab 6.9. Das Plugin läuft weiter ab 6.8 u
 * Seitentyp: Hintergrund / Konzept
 * Zielgruppe: Technik
 * Reihenfolge: 13
-* Letzte Aktualisierung: 2026-11-10
+* Letzte Aktualisierung: 2026-11-14

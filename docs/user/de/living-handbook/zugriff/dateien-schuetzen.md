@@ -33,6 +33,7 @@ Die Datei folgt der Seite, an die sie hochgeladen wurde. Wechselt eine Seite in 
 	* **Gelb:** Der Test hat die Website nicht erreicht. Manche Server können sich nicht selbst aufrufen. Frag in diesem Fall dein Hosting.
 4. **Teste nach jeder Änderung am Server erneut.** Bis der Test grün ist, gilt der Schutz als nicht eingerichtet.
 5. **Verschiebe wartende Dateien, wenn du nicht warten willst.** Nach dem Update auf diese Version und nach einem Wechsel der Sichtbarkeit verschiebt das Plugin die Dateien im Hintergrund. Solange Dateien warten, zeigt der Reiter ihre Anzahl und den Button **Jetzt verschieben**.
+6. **Prüfe deine öffentlichen Seiten.** Klicke unter **Geschützte Dateien auf öffentlichen Seiten** auf **Öffentliche Seiten prüfen**. Die Liste nennt die zuletzt geänderten öffentlichen Seiten, die eine geschützte Datei zeigen, mit einem Link zum Bearbeiten.
 
 ## Ergebnis
 
@@ -41,7 +42,7 @@ Bilder und Dateien deiner internen Handbücher sind nur noch für die Personen e
 <details>
 <summary>Hinweis: Was du wissen solltest</summary>
 
-* **Eine Datei, ein Handbuch.** Der Schutz folgt der Seite, an die eine Datei hochgeladen wurde. Zeigst du ein geschütztes Bild auch auf einer öffentlichen Seite, sehen es dort nur Personen, die das interne Handbuch lesen dürfen.
+* **Eine Datei, ein Handbuch.** Der Schutz folgt der Seite, an die eine Datei hochgeladen wurde. Zeigst du ein geschütztes Bild auch auf einer öffentlichen Seite, sehen es dort nur Personen, die das interne Handbuch lesen dürfen; alle anderen sehen ein fehlendes Bild. Der Editor warnt dich nach dem Speichern einer solchen Seite.
 * **Weitergegebene Adressen.** Wird eine Datei verschoben, ändert sich ihre Adresse. Eine früher weitergegebene Adresse führt dann ins Leere. Das ist gewollt.
 * **Zwischenspeicher und CDN.** Geschützte Dateien kommen mit dem Hinweis, dass nur der Browser sie zwischenspeichern darf. Ein falsch eingestellter Seiten-Cache oder ein CDN kann das trotzdem übergehen. Nimm den Ordner `living-handbook-protected` dort aus.
 * **Dateien bei einem anderen Dienst.** Liefert ein Plugin deine Uploads von einem anderen Dienst aus, etwa von einem Cloud-Speicher, schützt der Ordner diese Kopien nicht. Der Reiter **Zugriff** weist darauf hin.
@@ -71,6 +72,6 @@ Die Regel für nginx, das Verschieben über WP-CLI (`wp living-handbook protect-
 * Eltern-Seite: Zugriff
 * Reihenfolge: 4
 * Textauszug: Wie Living Handbook die Dateien interner Handbücher schützt und wie du prüfst, dass der Schutz auf deinem Server greift.
-* Letzte Aktualisierung: 2026-11-10
+* Letzte Aktualisierung: 2026-11-14
 * Letzte Prüfung: 2026-11-09
 * Prüfintervall: 180 Tage

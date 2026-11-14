@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Living Handbook 0.83.0\n"
+"Project-Id-Version: Living Handbook 0.84.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/living-handbook\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-13T16:33:57+00:00\n"
+"POT-Creation-Date: 2026-11-14T15:07:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: living-handbook\n"
@@ -19,8 +19,8 @@ msgstr ""
 #: src/Abilities/Abilities.php:81
 #: src/Blocks/Blocks.php:128
 #: src/Blocks/Patterns.php:67
-#: src/Privacy/Privacy.php:111
-#: src/Privacy/Privacy.php:428
+#: src/Privacy/Privacy.php:112
+#: src/Privacy/Privacy.php:429
 #: src/Setup/SiteHealth.php:164
 #: src/Setup/SiteHealth.php:223
 msgid "Living Handbook"
@@ -86,11 +86,11 @@ msgstr ""
 msgid "For editors: lists the search terms that found no page, most frequent first, per handbook, from the searches on the site (source \"site\") and through the search ability (source \"ai\"). Counted per calendar week, without any data about who searched. Use it to find what readers miss and suggest which page is lacking."
 msgstr ""
 
-#: src/Abilities/ListFeedback.php:42
+#: src/Abilities/ListFeedback.php:43
 msgid "List unhelpful pages"
 msgstr ""
 
-#: src/Abilities/ListFeedback.php:49
+#: src/Abilities/ListFeedback.php:50
 msgid "For editors: lists pages that readers marked as not helpful, ordered by the share of \"no\" answers, with the counts of both answers. Pages with fewer votes than the minimum are left out, because a share of few votes says little. Mention the counts when you report a share."
 msgstr ""
 
@@ -129,6 +129,47 @@ msgstr ""
 msgid "Back to the site"
 msgstr ""
 
+#: src/Admin/FailedSearchesWidget.php:82
+msgid "Handbook: searched but not found"
+msgstr ""
+
+#. translators: 1: number of days, 2: minimum number of searches.
+#: src/Admin/FailedSearchesWidget.php:134
+#, php-format
+msgid "Searches of the last %1$d days that found no page, from %2$d searches upwards. Who searched and when is not recorded."
+msgstr ""
+
+#: src/Admin/FailedSearchesWidget.php:141
+msgid "Nothing to report."
+msgstr ""
+
+#: src/Admin/FailedSearchesWidget.php:146
+msgid "Search term"
+msgstr ""
+
+#: src/Admin/FailedSearchesWidget.php:147
+#: src/Admin/Maintenance.php:274
+#: src/Admin/Maintenance.php:278
+#: src/Export/MarkdownExport.php:89
+#: src/Export/SiteRenderer.php:289
+#: src/Export/StaticSite.php:1258
+#: src/Import/HandbookExport.php:151
+#: src/PostType/Handbook.php:127
+#: src/PostType/Handbook.php:129
+#: src/Privacy/Privacy.php:265
+#: src/Setup/Onboarding.php:157
+#: src/Taxonomy/Taxonomies.php:273
+msgid "Handbook"
+msgstr ""
+
+#: src/Admin/FailedSearchesWidget.php:148
+msgid "Searches"
+msgstr ""
+
+#: src/Admin/FailedSearchesWidget.php:164
+msgid "Settings of the count"
+msgstr ""
+
 #: src/Admin/Maintenance.php:99
 msgid "Reset feedback"
 msgstr ""
@@ -161,26 +202,12 @@ msgstr ""
 msgid "Show all handbook pages, oldest review first"
 msgstr ""
 
-#: src/Admin/Maintenance.php:274
-#: src/Admin/Maintenance.php:278
-#: src/Export/MarkdownExport.php:89
-#: src/Export/SiteRenderer.php:289
-#: src/Export/StaticSite.php:1258
-#: src/Import/HandbookExport.php:151
-#: src/PostType/Handbook.php:127
-#: src/PostType/Handbook.php:129
-#: src/Privacy/Privacy.php:264
-#: src/Setup/Onboarding.php:156
-#: src/Taxonomy/Taxonomies.php:273
-msgid "Handbook"
-msgstr ""
-
 #: src/Admin/Maintenance.php:281
 #: src/Frontend/PageMeta.php:88
 #: src/Meta/Metadata.php:277
 #: src/Meta/Metadata.php:409
 #: src/Meta/Metadata.php:458
-#: src/Privacy/Privacy.php:223
+#: src/Privacy/Privacy.php:224
 msgid "Last reviewed"
 msgstr ""
 
@@ -259,16 +286,17 @@ msgstr[1] ""
 msgid "The moved pages have no review date yet, so they show as \"Not reviewed\" until you set one."
 msgstr ""
 
-#: src/Admin/ParentNotice.php:71
+#: src/Admin/ParentNotice.php:55
 msgid "Warning when the parent page is in a handbook fewer people may read."
 msgstr ""
 
-#: src/Admin/ParentNotice.php:135
+#: src/Admin/ParentNotice.php:79
+#: src/Files/ProtectedFileUse.php:200
 msgid "no handbook"
 msgstr ""
 
 #. translators: 1: title of the parent page, 2: name of its handbook.
-#: src/Admin/ParentNotice.php:139
+#: src/Admin/ParentNotice.php:83
 #, php-format
 msgid "The parent page \"%1$s\" is in \"%2$s\", which fewer people may read than this page. Its slug is part of this page's address, so readers of this page see it. Choose a parent in the same handbook, or none."
 msgstr ""
@@ -280,12 +308,12 @@ msgid "Table of Contents"
 msgstr ""
 
 #: src/Blocks/Blocks.php:412
-#: src/Frontend/Filters.php:463
+#: src/Frontend/Filters.php:475
 msgid "Search this handbook"
 msgstr ""
 
 #: src/Blocks/Blocks.php:415
-#: src/Frontend/Filters.php:466
+#: src/Frontend/Filters.php:478
 msgid "Search this handbook …"
 msgstr ""
 
@@ -634,7 +662,7 @@ msgstr ""
 #: src/Export/MarkdownExport.php:92
 #: src/Export/StaticSite.php:1261
 #: src/Import/HandbookExport.php:154
-#: src/Import/MarkdownImportPage.php:1305
+#: src/Import/MarkdownImportPage.php:161
 msgid "— select a handbook —"
 msgstr ""
 
@@ -664,12 +692,12 @@ msgid "You are not allowed to export handbooks."
 msgstr ""
 
 #: src/Export/MarkdownExport.php:132
-#: src/Git/ArchiveSource.php:106
-#: src/Git/ArchiveSource.php:140
+#: src/Git/ArchiveSource.php:107
+#: src/Git/ArchiveSource.php:141
 #: src/Import/HandbookExport.php:295
-#: src/Import/HandbookImport.php:214
-#: src/Import/MarkdownImportPage.php:382
-#: src/Import/MarkdownImportPage.php:478
+#: src/Import/HandbookImport.php:215
+#: src/Import/ImportRoutes.php:266
+#: src/Import/ZipReader.php:82
 msgid "ZipArchive is not available on the server."
 msgstr ""
 
@@ -735,7 +763,7 @@ msgstr ""
 
 #: src/Export/SiteRenderer.php:276
 #: src/Export/SiteRenderer.php:277
-#: src/Frontend/Filters.php:469
+#: src/Frontend/Filters.php:481
 #: assets/blocks.js:450
 msgid "Search"
 msgstr ""
@@ -752,7 +780,7 @@ msgstr ""
 
 #. translators: %s: version of the handbook, such as 2.1.14.
 #: src/Export/SiteRenderer.php:308
-#: src/Handbook/HandbookVersion.php:156
+#: src/Handbook/HandbookVersion.php:157
 #, php-format
 msgid "Handbook version %s"
 msgstr ""
@@ -791,7 +819,7 @@ msgstr ""
 #. translators: %d: number of results.
 #. translators: %d: number of matching pages.
 #: src/Export/SiteRenderer.php:829
-#: src/Frontend/Filters.php:776
+#: src/Frontend/Filters.php:788
 #, php-format
 msgid "%d page found"
 msgid_plural "%d pages found"
@@ -900,73 +928,139 @@ msgstr ""
 msgid "Build the website"
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:53
-#: src/Files/ProtectionAdmin.php:67
-#: src/Git/SourceAdmin.php:377
+#: src/Files/ProtectedFileUse.php:81
+msgid "Warning when the page shows files that fewer people may read than the page."
+msgstr ""
+
+#. translators: 1: list of files, 2: number of further files.
+#: src/Files/ProtectedFileUse.php:179
+#, php-format
+msgid "%1$s and %2$d more"
+msgid_plural "%1$s and %2$d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of files with their handbooks.
+#: src/Files/ProtectedFileUse.php:184
+#, php-format
+msgid "This page shows files from handbooks that fewer people may read: %s. Readers who may not read those handbooks see a missing image or a broken link. Upload the file to this page instead, if it may be seen here."
+msgstr ""
+
+#. translators: 1: file title, 2: handbook name.
+#: src/Files/ProtectedFileUse.php:203
+#, php-format
+msgid "\"%1$s\" (%2$s)"
+msgstr ""
+
+#: src/Files/ProtectedFileUse.php:263
+#: src/Files/ProtectionAdmin.php:60
+#: src/Files/ProtectionAdmin.php:74
+#: src/Git/SourceAdmin.php:378
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:102
+#: src/Files/ProtectedFileUse.php:275
+msgid "Protected files on public pages"
+msgstr ""
+
+#. translators: %d: number of pages the check reads.
+#: src/Files/ProtectedFileUse.php:277
+#, php-format
+msgid "Finds protected files shown on pages that more people may read, where some readers see a missing image or a broken link. The check reads the %d most recently changed published pages; the editor warns on every save."
+msgstr ""
+
+#: src/Files/ProtectedFileUse.php:279
+msgid "Check public pages"
+msgstr ""
+
+#. translators: 1: number of pages read, 2: date and time of the check.
+#: src/Files/ProtectedFileUse.php:289
+#, php-format
+msgid "No problems in %1$d page, checked %2$s."
+msgid_plural "No problems in %1$d pages, checked %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of pages with problems, 2: date and time of the check.
+#: src/Files/ProtectedFileUse.php:294
+#, php-format
+msgid "%1$d page shows protected files to readers who may not have them, checked %2$s:"
+msgid_plural "%1$d pages show protected files to readers who may not have them, checked %2$s:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Files/ProtectedFileUse.php:295
+#: src/Privacy/Privacy.php:614
+msgid "Page"
+msgstr ""
+
+#: src/Files/ProtectedFileUse.php:295
+msgid "Files"
+msgstr ""
+
+#: src/Files/ProtectedFileUse.php:303
+#: src/Git/SourceAdmin.php:339
+#: src/Setup/Onboarding.php:508
+msgid "(no title)"
+msgstr ""
+
+#: src/Files/ProtectionAdmin.php:112
 msgid "The protection holds: a file in the protected folder was refused to a visitor who is not signed in."
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:106
+#: src/Files/ProtectionAdmin.php:116
 msgid "The protection does not hold: the protected folder hands out its files to anyone. Add the rule below to the server, or ask your host to."
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:110
+#: src/Files/ProtectionAdmin.php:120
 msgid "The folder is locked, but the files do not reach anyone: the server refuses them before WordPress sees the request. On Apache this means mod_rewrite is missing or the .htaccess may not use it (AllowOverride)."
 msgstr ""
 
 #. translators: %s: error message of the request.
-#: src/Files/ProtectionAdmin.php:115
+#: src/Files/ProtectionAdmin.php:125
 #, php-format
 msgid "The test could not reach the site: %s. Until it passes, treat the protection as not set up."
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:119
+#: src/Files/ProtectionAdmin.php:129
 msgid "Not tested yet. Until the test passes, treat the protection as not set up."
 msgstr ""
 
 #. translators: %s: date and time of the last test.
-#: src/Files/ProtectionAdmin.php:125
+#: src/Files/ProtectionAdmin.php:135
 #, php-format
 msgid "Last tested: %s"
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:129
+#: src/Files/ProtectionAdmin.php:139
 msgid "The uploads are served from another address than the site, probably by an offload plugin or a CDN. Their copies are not protected by this folder."
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:132
+#: src/Files/ProtectionAdmin.php:142
 msgid "Files of pages in handbooks that are not public live in a protected folder, and the plugin hands them out only to whoever may read the page. Public files stay where they are."
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:135
+#: src/Files/ProtectionAdmin.php:144
 msgid "Test the protection"
 msgstr ""
 
 #. translators: %d: number of files that wait to be moved.
-#: src/Files/ProtectionAdmin.php:140
+#: src/Files/ProtectionAdmin.php:148
 #, php-format
 msgid "%d file waits to be moved. This happens in the background; you can also move now."
 msgid_plural "%d files wait to be moved. This happens in the background; you can also move now."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Files/ProtectionAdmin.php:141
+#: src/Files/ProtectionAdmin.php:149
 msgid "Move now"
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:145
+#: src/Files/ProtectionAdmin.php:153
 msgid "nginx reads no .htaccess. Add this to the server block of the site:"
 msgstr ""
 
-#: src/Files/ProtectionAdmin.php:148
-msgid "A protected file shown on a public page appears there only to whoever may read its handbook."
-msgstr ""
-
-#: src/Files/ProtectionAdmin.php:149
+#: src/Files/ProtectionAdmin.php:156
 msgid "Deactivating the plugin keeps these files locked: the rule stays, and without the plugin nothing answers it. Deleting the plugin with \"Also delete all handbook pages, handbooks and their data\" ticked moves them back first."
 msgstr ""
 
@@ -1142,19 +1236,19 @@ msgid_plural "%d matching pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Frontend/Filters.php:577
+#: src/Frontend/Filters.php:589
 msgid "Apply filters"
 msgstr ""
 
-#: src/Frontend/Filters.php:578
+#: src/Frontend/Filters.php:590
 msgid "Reset"
 msgstr ""
 
-#: src/Frontend/Filters.php:780
+#: src/Frontend/Filters.php:792
 msgid "No matches. Adjust the filters or the search."
 msgstr ""
 
-#: src/Frontend/Filters.php:795
+#: src/Frontend/Filters.php:807
 #: src/PostType/Handbook.php:130
 msgid "Handbook pages"
 msgstr ""
@@ -1233,17 +1327,17 @@ msgstr ""
 msgid "never"
 msgstr ""
 
-#: src/Frontend/PageNav.php:101
+#: src/Frontend/PageNav.php:102
 #: src/Training/PathView.php:381
 msgid "Previous"
 msgstr ""
 
-#: src/Frontend/PageNav.php:101
+#: src/Frontend/PageNav.php:102
 #: src/Training/PathView.php:384
 msgid "Next"
 msgstr ""
 
-#: src/Frontend/PageNav.php:112
+#: src/Frontend/PageNav.php:113
 msgid "Previous and next page"
 msgstr ""
 
@@ -1281,7 +1375,7 @@ msgid "Single handbook page: navigation left, content centre, on-this-page right
 msgstr ""
 
 #: src/Frontend/Templates.php:73
-#: src/Privacy/Privacy.php:148
+#: src/Privacy/Privacy.php:149
 #: src/Training/PathView.php:393
 #: src/Training/Training.php:147
 msgid "Learning path"
@@ -1291,44 +1385,44 @@ msgstr ""
 msgid "A single learning path: navigation left, its own text and the ordered lessons in the centre."
 msgstr ""
 
-#: src/Git/ArchiveSource.php:145
+#: src/Git/ArchiveSource.php:146
 msgid "The downloaded repository archive is gone."
 msgstr ""
 
-#: src/Git/ArchiveSource.php:215
+#: src/Git/ArchiveSource.php:216
 msgid "GitHub API rate limit reached (unauthenticated, 60 requests per hour). Try again later."
 msgstr ""
 
 #. translators: %d: HTTP status code returned by the GitHub API.
-#: src/Git/ArchiveSource.php:229
-#: src/Git/FolderImport.php:864
+#: src/Git/ArchiveSource.php:230
+#: src/Git/FolderImport.php:929
 #, php-format
 msgid "GitHub API HTTP %d"
 msgstr ""
 
-#: src/Git/ArchiveSource.php:238
+#: src/Git/ArchiveSource.php:239
 msgid "The archive download was redirected to an unexpected address."
 msgstr ""
 
 #. translators: %d: HTTP status code returned while downloading the archive.
-#: src/Git/ArchiveSource.php:330
+#: src/Git/ArchiveSource.php:331
 #, php-format
 msgid "Archive download failed with HTTP %d"
 msgstr ""
 
-#: src/Git/ArchiveSource.php:338
+#: src/Git/ArchiveSource.php:339
 msgid "The downloaded archive is empty."
 msgstr ""
 
-#: src/Git/ArchiveSource.php:350
+#: src/Git/ArchiveSource.php:351
 msgid "The repository archive is larger than the configured limit."
 msgstr ""
 
-#: src/Git/ArchiveSource.php:372
+#: src/Git/ArchiveSource.php:373
 msgid "Could not open the repository archive."
 msgstr ""
 
-#: src/Git/ArchiveSource.php:381
+#: src/Git/ArchiveSource.php:382
 msgid "The repository archive holds more entries than the import allows."
 msgstr ""
 
@@ -1338,25 +1432,25 @@ msgstr ""
 msgid "The repository archive could not be downloaded (%s), so every file is fetched on its own. That is slower and may hit the GitHub rate limit."
 msgstr ""
 
-#: src/Git/FolderImport.php:150
+#: src/Git/FolderImport.php:151
 msgid "This import cannot be continued: it was paused too long ago and its state is gone. Start it again, already imported pages are found and updated rather than duplicated."
 msgstr ""
 
-#: src/Git/FolderImport.php:226
-#: src/Git/FolderImport.php:236
+#: src/Git/FolderImport.php:227
+#: src/Git/FolderImport.php:237
 msgid "Not a GitHub folder URL."
 msgstr ""
 
-#: src/Git/FolderImport.php:251
+#: src/Git/FolderImport.php:252
 msgid "No Markdown files found in that folder."
 msgstr ""
 
-#: src/Git/FolderImport.php:256
+#: src/Git/FolderImport.php:257
 msgid "The repository is too large for GitHub to return its tree in one piece, so this import may be incomplete."
 msgstr ""
 
 #. translators: %d: maximum number of files imported from one folder.
-#: src/Git/FolderImport.php:262
+#: src/Git/FolderImport.php:263
 #, php-format
 msgid "Only the first %d file was imported. Import the remaining subfolders separately."
 msgid_plural "Only the first %d files were imported. Import the remaining subfolders separately."
@@ -1364,21 +1458,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: page title the link is on, 2: link target file name.
-#: src/Git/FolderImport.php:446
+#: src/Git/FolderImport.php:447
 #, php-format
 msgid "On \"%1$s\": the link to %2$s points at no page, so it was shown as plain text. Add that page, or fix the link."
 msgstr ""
 
-#: src/Git/FolderImport.php:663
+#: src/Git/FolderImport.php:728
 msgid "The app handbook folder was not found in the plugin."
 msgstr ""
 
-#: src/Git/FolderImport.php:668
+#: src/Git/FolderImport.php:733
 msgid "No Markdown files were found in the app handbook folder."
 msgstr ""
 
 #. translators: %d: maximum number of files imported from one folder.
-#: src/Git/FolderImport.php:676
+#: src/Git/FolderImport.php:741
 #, php-format
 msgid "Only the first %d file was imported."
 msgid_plural "Only the first %d files were imported."
@@ -1386,19 +1480,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: page title.
-#: src/Git/FolderImport.php:768
+#: src/Git/FolderImport.php:833
 #, php-format
 msgid "\"%s\" was loaded without the connection to the source and may have been edited since, so it was left as it is. To get the current version, move it to the trash and load the handbook again."
 msgstr ""
 
 #. translators: %s: page title.
-#: src/Git/FolderImport.php:805
+#: src/Git/FolderImport.php:870
 #, php-format
 msgid "\"%s\" is no longer part of the shipped handbook. It was left as it is; delete it if you no longer need it."
 msgstr ""
 
 #. translators: %d: number of further pages not listed.
-#: src/Git/FolderImport.php:812
+#: src/Git/FolderImport.php:877
 #, php-format
 msgid "… and %d more page that is no longer part of the shipped handbook."
 msgid_plural "… and %d more pages that are no longer part of the shipped handbook."
@@ -1406,34 +1500,34 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: local time the GitHub request limit resets.
-#: src/Git/FolderImport.php:855
+#: src/Git/FolderImport.php:920
 #, php-format
 msgid "GitHub's hourly request limit is used up. It allows 60 requests an hour without a login, and comes back at %s."
 msgstr ""
 
-#: src/Git/FolderImport.php:874
+#: src/Git/FolderImport.php:939
 msgid "Unexpected GitHub API response."
 msgstr ""
 
-#: src/Git/FolderImport.php:1026
+#: src/Git/FolderImport.php:1091
 msgid "App handbook page"
 msgstr ""
 
-#: src/Git/GitSync.php:334
+#: src/Git/GitSync.php:335
 msgid "GitHub page"
 msgstr ""
 
-#: src/Git/GitSync.php:501
+#: src/Git/GitSync.php:502
 msgid "Error: CommonMark is not installed."
 msgstr ""
 
-#: src/Git/GitSync.php:509
+#: src/Git/GitSync.php:510
 msgid "Error: source host not allowed."
 msgstr ""
 
 #. translators: %s: error message from the HTTP request.
 #. translators: %s is the error message.
-#: src/Git/GitSync.php:532
+#: src/Git/GitSync.php:533
 #: assets/js/markdown-import.js:385
 #: assets/js/markdown-import.js:570
 #, php-format,js-format
@@ -1441,113 +1535,108 @@ msgid "Error: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: src/Git/GitSync.php:538
+#: src/Git/GitSync.php:539
 #, php-format
 msgid "Error: HTTP %d"
 msgstr ""
 
-#: src/Git/GitSync.php:550
+#: src/Git/GitSync.php:551
 msgid "Error: the Markdown could not be converted."
 msgstr ""
 
 #. translators: %s: date and time of the successful sync.
-#: src/Git/GitSync.php:560
+#: src/Git/GitSync.php:561
 #, php-format
 msgid "OK %s"
 msgstr ""
 
 #. translators: 1: pages imported so far, 2: total pages, 3: local time the limit resets.
-#: src/Git/RateLimit.php:100
+#: src/Git/RateLimit.php:101
 #, php-format
 msgid "GitHub's hourly request limit is used up. The import stopped after %1$d of %2$d page, nothing is lost. Start it again from %3$s: pages that already exist are updated, not duplicated."
 msgid_plural "GitHub's hourly request limit is used up. The import stopped after %1$d of %2$d pages, nothing is lost. Start it again from %3$s: pages that already exist are updated, not duplicated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Git/SourceAdmin.php:118
-#: src/Git/SourceAdmin.php:393
+#: src/Git/SourceAdmin.php:119
+#: src/Git/SourceAdmin.php:394
 msgid "Source"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:141
+#: src/Git/SourceAdmin.php:142
 msgid "Maintained in WordPress"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:142
+#: src/Git/SourceAdmin.php:143
 msgid "Synced from GitHub"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:144
+#: src/Git/SourceAdmin.php:145
 msgid "Only someone who may upload files can set GitHub as the source or change it, because a sync stores the page's images in the media library."
 msgstr ""
 
-#: src/Git/SourceAdmin.php:147
+#: src/Git/SourceAdmin.php:148
 msgid "Markdown source (raw or blob URL)"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:152
+#: src/Git/SourceAdmin.php:153
 msgid "Sync now"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:156
+#: src/Git/SourceAdmin.php:157
 msgid "Last sync:"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:158
+#: src/Git/SourceAdmin.php:159
 msgid "A GitHub page is pulled when you save it, and its content editor is locked. Change the source here."
 msgstr ""
 
-#: src/Git/SourceAdmin.php:274
+#: src/Git/SourceAdmin.php:275
 msgid "This page is part of the app handbook that ships with the plugin. Its content is managed there and a re-load replaces it, so it cannot be edited here."
 msgstr ""
 
-#: src/Git/SourceAdmin.php:277
+#: src/Git/SourceAdmin.php:278
 msgid "This page is synced from GitHub. Its content is managed in the repository and cannot be edited here."
 msgstr ""
 
 #. translators: %d: number of GitHub pages that failed to sync.
-#: src/Git/SourceAdmin.php:319
+#: src/Git/SourceAdmin.php:320
 #, php-format
 msgid "Living Handbook: %d GitHub page could not be synced. Open it to see the error."
 msgid_plural "Living Handbook: %d GitHub pages could not be synced. Open them to see the error."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Git/SourceAdmin.php:338
-#: src/Setup/Onboarding.php:507
-msgid "(no title)"
-msgstr ""
-
 #. translators: %d: number of further failed pages not listed.
 #. translators: %d: number of further affected pages not listed.
-#: src/Git/SourceAdmin.php:349
-#: src/Setup/Onboarding.php:521
+#: src/Git/SourceAdmin.php:350
+#: src/Setup/Onboarding.php:522
 #, php-format
 msgid "… and %d more."
 msgid_plural "… and %d more."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Git/SourceAdmin.php:409
-#: src/Git/SourceAdmin.php:433
-#: src/Import/MarkdownImportPage.php:1368
+#: src/Git/SourceAdmin.php:410
+#: src/Git/SourceAdmin.php:434
+#: src/Import/MarkdownImportPage.php:224
 msgid "GitHub"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:409
-#: src/Git/SourceAdmin.php:434
+#: src/Git/SourceAdmin.php:410
+#: src/Git/SourceAdmin.php:435
 msgid "WordPress"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:413
+#: src/Git/SourceAdmin.php:414
 msgid "(sync failed)"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:432
+#: src/Git/SourceAdmin.php:433
 msgid "All sources"
 msgstr ""
 
-#: src/Git/SourceAdmin.php:452
+#: src/Git/SourceAdmin.php:453
 msgid "Filter by source"
 msgstr ""
 
@@ -1702,21 +1791,21 @@ msgstr ""
 msgid "Open and Closed override the setting on each page. Closing hides the comment form; comments already written stay readable and are not deleted."
 msgstr ""
 
-#: src/Handbook/HandbookVersion.php:469
+#: src/Handbook/HandbookVersion.php:470
 msgid "The handbook has no pages from GitHub."
 msgstr ""
 
-#: src/Handbook/HandbookVersion.php:482
+#: src/Handbook/HandbookVersion.php:483
 msgid "The repository has no tag that names a version, such as v1.0."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: src/Handbook/HandbookVersion.php:523
+#: src/Handbook/HandbookVersion.php:524
 #, php-format
 msgid "GitHub answered the request for the tags with status %d."
 msgstr ""
 
-#: src/Handbook/HandbookVersion.php:529
+#: src/Handbook/HandbookVersion.php:530
 msgid "GitHub answered the request for the tags with something that is no list of tags."
 msgstr ""
 
@@ -1781,71 +1870,71 @@ msgstr ""
 msgid "You are not allowed to export this handbook."
 msgstr ""
 
-#: src/Import/HandbookImport.php:196
+#: src/Import/HandbookImport.php:197
 msgid "Skip pages that already exist (never overwrite)"
 msgstr ""
 
-#: src/Import/HandbookImport.php:197
+#: src/Import/HandbookImport.php:198
 msgid "Update pages that already exist"
 msgstr ""
 
-#: src/Import/HandbookImport.php:198
+#: src/Import/HandbookImport.php:199
 msgid "Always create new pages"
 msgstr ""
 
-#: src/Import/HandbookImport.php:209
+#: src/Import/HandbookImport.php:210
 msgid "You are not allowed to import bundles."
 msgstr ""
 
-#: src/Import/HandbookImport.php:234
+#: src/Import/HandbookImport.php:235
 msgid "No bundle file received."
 msgstr ""
 
-#: src/Import/HandbookImport.php:239
+#: src/Import/HandbookImport.php:240
 msgid "Could not open the bundle."
 msgstr ""
 
-#: src/Import/HandbookImport.php:251
+#: src/Import/HandbookImport.php:252
 msgid "The bundle has no manifest.json."
 msgstr ""
 
-#: src/Import/HandbookImport.php:257
+#: src/Import/HandbookImport.php:258
 msgid "This file is not a Living Handbook bundle."
 msgstr ""
 
 #. translators: 1: maximum number of entries, 2: name of the filter that changes it.
-#: src/Import/HandbookImport.php:295
+#: src/Import/HandbookImport.php:296
 #, php-format
 msgid "The bundle has too many entries (maximum is %1$d). The limit can be raised with the %2$s filter."
 msgstr ""
 
 #. translators: 1: maximum uncompressed size in whole megabytes, 2: name of the filter that changes it.
-#: src/Import/HandbookImport.php:316
+#: src/Import/HandbookImport.php:317
 #, php-format
 msgid "The bundle is too large: the uncompressed contents exceed %1$d MB. The limit can be raised with the %2$s filter."
 msgstr ""
 
-#: src/Import/HandbookImport.php:460
+#: src/Import/HandbookImport.php:461
 msgid "The bundle was imported as ordinary WordPress pages, as drafts. They carry no handbook, so no access rule, no navigation, no table of contents, no badges and no review data; the text, the images and the diagrams are there."
 msgstr ""
 
-#: src/Import/HandbookImport.php:464
-#: src/Import/MarkdownImportPage.php:334
+#: src/Import/HandbookImport.php:465
+#: src/Import/ImportRoutes.php:225
 msgid "You are not allowed to import into this handbook."
 msgstr ""
 
-#: src/Import/HandbookImport.php:467
+#: src/Import/HandbookImport.php:468
 msgid "The bundle names no handbook."
 msgstr ""
 
 #. translators: %s: version number of the plugin that made the bundle.
-#: src/Import/HandbookImport.php:475
+#: src/Import/HandbookImport.php:476
 #, php-format
 msgid "The bundle was made with Living Handbook %s."
 msgstr ""
 
 #. translators: %d: number of pages.
-#: src/Import/HandbookImport.php:526
+#: src/Import/HandbookImport.php:527
 #, php-format
 msgid "%d page of the bundle already exists on this site, but you may not edit it, so it was left alone."
 msgid_plural "%d pages of the bundle already exist on this site, but you may not edit them, so they were left alone."
@@ -1853,47 +1942,47 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of learning paths.
-#: src/Import/HandbookImport.php:539
+#: src/Import/HandbookImport.php:540
 #, php-format
 msgid "%d learning path of the bundle already exists on this site, but you may not edit it, so it was left alone."
 msgid_plural "%d learning paths of the bundle already exist on this site, but you may not edit them, so they were left alone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Import/HandbookImport.php:623
+#: src/Import/HandbookImport.php:624
 msgid "The learning paths in the bundle were not imported: they need handbook pages, and this import created ordinary WordPress pages."
 msgstr ""
 
-#: src/Import/HandbookImport.php:638
+#: src/Import/HandbookImport.php:639
 msgid "Learning paths are switched off on this site. The imported paths are kept and appear once learning paths are switched on in the settings."
 msgstr ""
 
 #. translators: 1: number of lessons, 2: learning path title.
-#: src/Import/HandbookImport.php:748
+#: src/Import/HandbookImport.php:749
 #, php-format
 msgid "Learning path \"%2$s\": %1$d lesson is not among the pages of the bundle and was left out."
 msgid_plural "Learning path \"%2$s\": %1$d lessons are not among the pages of the bundle and were left out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Import/HandbookImport.php:779
+#: src/Import/HandbookImport.php:780
 msgid "The pages went into the handbook you chose; its access configuration was left unchanged."
 msgstr ""
 
-#: src/Import/HandbookImport.php:796
+#: src/Import/HandbookImport.php:797
 msgid "An existing handbook was reused; its access configuration was left unchanged."
 msgstr ""
 
-#: src/Import/HandbookImport.php:808
+#: src/Import/HandbookImport.php:809
 msgid "The handbook was created with visibility \"members\". Raise it by hand if the content really should be public."
 msgstr ""
 
-#: src/Import/HandbookImport.php:826
+#: src/Import/HandbookImport.php:827
 msgid "The bundle carried a list of individually allowed users. It was not applied; set the people by hand if the handbook should be restricted."
 msgstr ""
 
 #. translators: %s: list of file names.
-#: src/Import/HandbookImport.php:883
+#: src/Import/HandbookImport.php:884
 #, php-format
 msgid "This file from the bundle was not imported, because its type is not accepted, its content does not match its name, or it could not be stored: %s. Pages that use it still point at the old site."
 msgid_plural "These files from the bundle were not imported, because their type is not accepted, their content does not match their name, or they could not be stored: %s. Pages that use them still point at the old site."
@@ -1901,7 +1990,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: list of file names.
-#: src/Import/HandbookImport.php:896
+#: src/Import/HandbookImport.php:897
 #, php-format
 msgid "This file from the bundle was not imported, because it is too large for the import on this website: %s. Pages that use it still point at the old site."
 msgid_plural "These files from the bundle were not imported, because they are too large for the import on this website: %s. Pages that use them still point at the old site."
@@ -1909,7 +1998,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: list of file names.
-#: src/Import/HandbookImport.php:909
+#: src/Import/HandbookImport.php:910
 #, php-format
 msgid "This file is listed in the bundle but missing from it: %s. Pages that use it still point at the old site."
 msgid_plural "These files are listed in the bundle but missing from it: %s. Pages that use them still point at the old site."
@@ -1917,19 +2006,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: list of page counts, such as "3 pages created and 1 page updated".
-#: src/Import/HandbookImport.php:1252
+#: src/Import/HandbookImport.php:1253
 #, php-format
 msgid "Bundle imported: %s."
 msgstr ""
 
 #. translators: %s: list of learning path counts, such as "1 learning path created and 2 learning paths updated".
-#: src/Import/HandbookImport.php:1264
+#: src/Import/HandbookImport.php:1265
 #, php-format
 msgid "Learning paths: %s."
 msgstr ""
 
 #. translators: %d: number of pages.
-#: src/Import/HandbookImport.php:1300
+#: src/Import/HandbookImport.php:1301
 #, php-format
 msgid "%d page created"
 msgid_plural "%d pages created"
@@ -1937,7 +2026,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of pages.
-#: src/Import/HandbookImport.php:1302
+#: src/Import/HandbookImport.php:1303
 #, php-format
 msgid "%d page updated"
 msgid_plural "%d pages updated"
@@ -1945,7 +2034,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of pages.
-#: src/Import/HandbookImport.php:1304
+#: src/Import/HandbookImport.php:1305
 #, php-format
 msgid "%d page skipped"
 msgid_plural "%d pages skipped"
@@ -1953,7 +2042,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of pages.
-#: src/Import/HandbookImport.php:1306
+#: src/Import/HandbookImport.php:1307
 #, php-format
 msgid "%d page protected"
 msgid_plural "%d pages protected"
@@ -1961,7 +2050,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of learning paths.
-#: src/Import/HandbookImport.php:1326
+#: src/Import/HandbookImport.php:1327
 #, php-format
 msgid "%d learning path created"
 msgid_plural "%d learning paths created"
@@ -1969,7 +2058,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of learning paths.
-#: src/Import/HandbookImport.php:1328
+#: src/Import/HandbookImport.php:1329
 #, php-format
 msgid "%d learning path updated"
 msgid_plural "%d learning paths updated"
@@ -1977,7 +2066,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of learning paths.
-#: src/Import/HandbookImport.php:1330
+#: src/Import/HandbookImport.php:1331
 #, php-format
 msgid "%d learning path skipped"
 msgid_plural "%d learning paths skipped"
@@ -1985,329 +2074,313 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of learning paths.
-#: src/Import/HandbookImport.php:1332
+#: src/Import/HandbookImport.php:1333
 #, php-format
 msgid "%d learning path protected"
 msgid_plural "%d learning paths protected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Import/MarkdownImportPage.php:126
-#: src/Setup/SiteHealth.php:187
-msgid "Markdown import"
-msgstr ""
-
-#: src/Import/MarkdownImportPage.php:127
-#: src/Import/MarkdownImportPage.php:1338
-#: src/Import/MarkdownImportPage.php:1353
-msgid "Import"
-msgstr ""
-
-#: src/Import/MarkdownImportPage.php:151
-msgid "How the import works"
-msgstr ""
-
-#: src/Import/MarkdownImportPage.php:152
-msgid "Import Markdown into handbook pages. Paste a single draft or upload a ZIP of .md files: these become editable pages. If the ZIP contains a mkdocs.yml, its navigation defines the page structure, titles, and order (the ZIP must also hold the referenced files). Or give a GitHub URL: a file URL becomes one locked page, a folder (tree) URL imports every .md file in the folder as locked pages pulled from the repository. Front matter is dropped, transport metadata and the parent and order are applied, Mermaid diagrams and collapsible details become blocks, images in the ZIP are added to the media library, and internal .md links are pointed at the imported pages."
-msgstr ""
-
-#: src/Import/MarkdownImportPage.php:219
+#: src/Import/ImportRoutes.php:110
 msgid "Address of a repository folder or a Markdown file on GitHub."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:223
+#: src/Import/ImportRoutes.php:114
 msgid "Title of the page a single file becomes."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:227
+#: src/Import/ImportRoutes.php:118
 msgid "Handbook to import into (term id), 0 for none."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:232
+#: src/Import/ImportRoutes.php:123
 msgid "Id of a folder import that is being continued."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:236
+#: src/Import/ImportRoutes.php:127
 msgid "Load the user manual of the plugin."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:240
+#: src/Import/ImportRoutes.php:131
 msgid "Which part of the user manual to load."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:244
+#: src/Import/ImportRoutes.php:135
 msgid "Keep the pages tied to their GitHub source."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:259
+#: src/Import/ImportRoutes.php:150
 msgid "Page title."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:263
+#: src/Import/ImportRoutes.php:154
 msgid "Page content, block markup."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:267
+#: src/Import/ImportRoutes.php:158
 msgid "Slug, empty to derive it from the title."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:271
+#: src/Import/ImportRoutes.php:162
 msgid "Handbook (term id), 0 for none."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:276
+#: src/Import/ImportRoutes.php:167
 msgid "Fields read from the transport block and the front matter."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:280
+#: src/Import/ImportRoutes.php:171
 msgid "Parent page id, 0 for the top level."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:285
+#: src/Import/ImportRoutes.php:176
 msgid "Path of the source file within the import."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:289
+#: src/Import/ImportRoutes.php:180
 msgid "Position among the pages of the same parent."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:304
+#: src/Import/ImportRoutes.php:195
 msgid "Ids of the pages just created, whose internal links are to be resolved."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:343
+#: src/Import/ImportRoutes.php:234
 msgid "CommonMark is not installed. Run: composer require league/commonmark"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:359
+#: src/Import/ImportRoutes.php:250
 msgid "The Markdown could not be converted."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:387
-msgid "Could not open the ZIP file."
-msgstr ""
-
-#. translators: %d: maximum number of entries in a ZIP.
-#: src/Import/MarkdownImportPage.php:395
-#, php-format
-msgid "The ZIP has too many entries (maximum is %d)."
-msgstr ""
-
-#. translators: %d: maximum uncompressed size in whole megabytes.
-#: src/Import/MarkdownImportPage.php:441
-#, php-format
-msgid "The ZIP is too large: the uncompressed contents exceed %d MB."
-msgstr ""
-
-#: src/Import/MarkdownImportPage.php:486
+#: src/Import/ImportRoutes.php:274
 #: assets/js/markdown-import.js:1047
 msgid "No ZIP file received."
 msgstr ""
 
 #. translators: 1: size limit in whole megabytes, 2: list of file paths in the ZIP.
-#: src/Import/MarkdownImportPage.php:501
+#: src/Import/ImportRoutes.php:289
 #, php-format
 msgid "This file in the ZIP is larger than %1$d MB and was left out: %2$s."
 msgid_plural "These files in the ZIP are larger than %1$d MB each and were left out: %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Import/MarkdownImportPage.php:513
+#: src/Import/ImportRoutes.php:301
 msgid "No .md files found in the ZIP."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:531
+#: src/Import/ImportRoutes.php:319
 msgid "The structure of the mkdocs.yml could not be applied, because one of its pages could not be converted. The pages were imported without it."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:542
+#: src/Import/ImportRoutes.php:330
 msgid "The ZIP carries a mkdocs.yml, but this server has no YAML reader, so its structure could not be applied. Each page takes its first heading as its title, or its file name when it has none."
 msgstr ""
 
 #. translators: %s: file name.
-#: src/Import/MarkdownImportPage.php:554
+#: src/Import/ImportRoutes.php:342
 #, php-format
 msgid "%s could not be converted and was left out."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:602
+#: src/Import/ImportRoutes.php:390
 msgid "You are not allowed to load the app handbook."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:628
+#: src/Import/ImportRoutes.php:416
 #: assets/js/markdown-import.js:1061
 msgid "No GitHub URL given."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:639
+#: src/Import/ImportRoutes.php:427
 msgid "Could not create the page. Check the URL."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:696
+#: src/Import/ImportRoutes.php:484
 #: assets/js/markdown-import.js:480
 #: assets/js/markdown-import.js:558
 msgid "Imported page"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1302
+#: src/Import/MarkdownImportPage.php:62
+#: src/Setup/SiteHealth.php:187
+msgid "Markdown import"
+msgstr ""
+
+#: src/Import/MarkdownImportPage.php:63
+#: src/Import/MarkdownImportPage.php:194
+#: src/Import/MarkdownImportPage.php:209
+msgid "Import"
+msgstr ""
+
+#: src/Import/MarkdownImportPage.php:87
+msgid "How the import works"
+msgstr ""
+
+#: src/Import/MarkdownImportPage.php:88
+msgid "Import Markdown into handbook pages. Paste a single draft or upload a ZIP of .md files: these become editable pages. If the ZIP contains a mkdocs.yml, its navigation defines the page structure, titles, and order (the ZIP must also hold the referenced files). Or give a GitHub URL: a file URL becomes one locked page, a folder (tree) URL imports every .md file in the folder as locked pages pulled from the repository. Front matter is dropped, transport metadata and the parent and order are applied, Mermaid diagrams and collapsible details become blocks, images in the ZIP are added to the media library, and internal .md links are pointed at the imported pages."
+msgstr ""
+
+#: src/Import/MarkdownImportPage.php:158
 msgid "Target handbook"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1312
+#: src/Import/MarkdownImportPage.php:168
 msgid "Applied to the imported page(s). A \"Handbook\" line in the transport block overrides it."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1314
+#: src/Import/MarkdownImportPage.php:170
 msgid "No handbooks yet. Create one first under Handbook, Handbooks."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1320
+#: src/Import/MarkdownImportPage.php:176
 msgid "Page title (optional)"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1323
+#: src/Import/MarkdownImportPage.php:179
 msgid "If empty, the first heading of the document is used."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1339
+#: src/Import/MarkdownImportPage.php:195
 msgid "The Markdown library is missing. Run in the plugin folder: composer require league/commonmark"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1363
+#: src/Import/MarkdownImportPage.php:219
 msgid "Pick a source. Everything that source needs sits in its own tab."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1365
+#: src/Import/MarkdownImportPage.php:221
 msgid "Import source"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1366
+#: src/Import/MarkdownImportPage.php:222
 msgid "Paste text"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1367
-#: src/Import/MarkdownImportPage.php:1385
+#: src/Import/MarkdownImportPage.php:223
+#: src/Import/MarkdownImportPage.php:241
 msgid "ZIP file"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1370
+#: src/Import/MarkdownImportPage.php:226
 msgid "Bundle"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1373
+#: src/Import/MarkdownImportPage.php:229
 msgid "App handbook"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1378
+#: src/Import/MarkdownImportPage.php:234
 msgid "Paste Markdown"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1379
+#: src/Import/MarkdownImportPage.php:235
 msgid "Paste a Markdown draft here"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1381
+#: src/Import/MarkdownImportPage.php:237
 msgid "Import Markdown"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1387
+#: src/Import/MarkdownImportPage.php:243
 msgid "Flat set of .md files, or a repository export with a mkdocs.yml for a structured import."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1389
+#: src/Import/MarkdownImportPage.php:245
 msgid "Import ZIP"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1393
+#: src/Import/MarkdownImportPage.php:249
 msgid "GitHub URL"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1395
+#: src/Import/MarkdownImportPage.php:251
 msgid "Creates locked pages pulled from a public GitHub repository."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1397
+#: src/Import/MarkdownImportPage.php:253
 msgid "Import from GitHub"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1405
+#: src/Import/MarkdownImportPage.php:261
 msgid "Bundle file"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1407
+#: src/Import/MarkdownImportPage.php:263
 msgid "A bundle exported from another site running the plugin. Nothing is ever deleted, and a page marked as protected is never overwritten."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1410
+#: src/Import/MarkdownImportPage.php:266
 msgid "Import into"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1413
+#: src/Import/MarkdownImportPage.php:269
 msgid "— the handbook named in the bundle —"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1420
+#: src/Import/MarkdownImportPage.php:276
 msgid "By default the bundle goes into its own handbook, which is created here if it does not exist yet. Pick an existing handbook to put the pages there instead; its access configuration stays as it is."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1424
-#: src/Import/MarkdownImportPage.php:1427
+#: src/Import/MarkdownImportPage.php:280
+#: src/Import/MarkdownImportPage.php:283
 msgid "If a page already exists"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1440
+#: src/Import/MarkdownImportPage.php:296
 msgid "What to create"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1444
+#: src/Import/MarkdownImportPage.php:300
 msgid "Ordinary WordPress pages instead of handbook pages"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1446
+#: src/Import/MarkdownImportPage.php:302
 msgid "The text, the images, the diagrams and the page structure come along. Everything the handbook adds around a page does not: no handbook, and therefore no access rule, no navigation, no table of contents, no badges and no review data. The pages are created as drafts, whatever the bundle says, so nothing from an internal handbook is published by importing it."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1450
+#: src/Import/MarkdownImportPage.php:306
 msgid "Import bundle"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1456
+#: src/Import/MarkdownImportPage.php:312
 msgid "The plugin brings its own handbooks: the documentation of the app, written as a Living Handbook. They ship with the plugin, so this loads them from the installed version, with their pages, structure and images."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1459
+#: src/Import/MarkdownImportPage.php:315
 msgid "Which handbook"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1466
+#: src/Import/MarkdownImportPage.php:322
 msgid "The user handbook is for the people who write and read the handbook. The technical documentation is for whoever installs, styles or extends the plugin. Load one, or load several into handbooks of their own."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1470
+#: src/Import/MarkdownImportPage.php:326
 msgid "Load into"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1473
+#: src/Import/MarkdownImportPage.php:329
 msgid "— no handbook (assign later) —"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1480
+#: src/Import/MarkdownImportPage.php:336
 msgid "Pick the handbook the pages should belong to. Create one first (for example \"App handbook\") if you want them in their own, and set who may read it there. The pages are published into it; whether anyone sees them is that handbook's access rule, not this button."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1484
+#: src/Import/MarkdownImportPage.php:340
 msgid "Connection to the source"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1488
+#: src/Import/MarkdownImportPage.php:344
 msgid "Keep the pages tied to the shipped copy"
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1490
+#: src/Import/MarkdownImportPage.php:346
 msgid "Tied, the pages are locked in the editor and a later load refreshes them, so they follow the plugin. Untied, they arrive as ordinary handbook pages you can edit freely, which is what you want when you use them as a template for your own; the price is that they stay as they are, a plugin update does not touch them again."
 msgstr ""
 
-#: src/Import/MarkdownImportPage.php:1494
+#: src/Import/MarkdownImportPage.php:350
 msgid "Load handbook"
 msgstr ""
 
@@ -2325,6 +2398,22 @@ msgstr ""
 #: src/Import/MkDocsImport.php:214
 #, php-format
 msgid "The navigation entry \"%s\" points to another address, not to a file in the ZIP, so it was left out."
+msgstr ""
+
+#: src/Import/ZipReader.php:87
+msgid "Could not open the ZIP file."
+msgstr ""
+
+#. translators: %d: maximum number of entries in a ZIP.
+#: src/Import/ZipReader.php:95
+#, php-format
+msgid "The ZIP has too many entries (maximum is %d)."
+msgstr ""
+
+#. translators: %d: maximum uncompressed size in whole megabytes.
+#: src/Import/ZipReader.php:141
+#, php-format
+msgid "The ZIP is too large: the uncompressed contents exceed %d MB."
 msgstr ""
 
 #: src/Meta/Metadata.php:255
@@ -2386,11 +2475,11 @@ msgstr ""
 msgid "Empty fields are left as they are on each page."
 msgstr ""
 
-#: src/Plugin.php:286
+#: src/Plugin.php:294
 msgid "Living Handbook cannot be activated for the whole network. Activate it on each site that needs a handbook instead."
 msgstr ""
 
-#: src/Plugin.php:287
+#: src/Plugin.php:295
 msgid "Network activation not supported"
 msgstr ""
 
@@ -2486,29 +2575,29 @@ msgstr ""
 msgid "A link to a handbook page."
 msgstr ""
 
-#: src/Privacy/Privacy.php:84
+#: src/Privacy/Privacy.php:85
 msgid "Living Handbook feedback"
 msgstr ""
 
-#: src/Privacy/Privacy.php:88
+#: src/Privacy/Privacy.php:89
 msgid "Living Handbook reviews"
 msgstr ""
 
-#: src/Privacy/Privacy.php:92
+#: src/Privacy/Privacy.php:93
 msgid "Living Handbook access"
 msgstr ""
 
-#: src/Privacy/Privacy.php:96
+#: src/Privacy/Privacy.php:97
 msgid "Living Handbook learning paths"
 msgstr ""
 
 #. translators: 1: lesson title, 2: date and time it was read.
-#: src/Privacy/Privacy.php:136
+#: src/Privacy/Privacy.php:137
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/Privacy/Privacy.php:143
+#: src/Privacy/Privacy.php:144
 #: src/Setup/Settings.php:60
 #: src/Setup/Settings.php:418
 #: src/Setup/SiteHealth.php:195
@@ -2519,45 +2608,45 @@ msgstr ""
 msgid "Learning paths"
 msgstr ""
 
-#: src/Privacy/Privacy.php:144
+#: src/Privacy/Privacy.php:145
 msgid "The lessons of each learning path you have read while signed in, and when."
 msgstr ""
 
-#: src/Privacy/Privacy.php:152
+#: src/Privacy/Privacy.php:153
 msgid "Lessons read"
 msgstr ""
 
-#: src/Privacy/Privacy.php:189
+#: src/Privacy/Privacy.php:190
 msgid "Handbook feedback"
 msgstr ""
 
-#: src/Privacy/Privacy.php:190
+#: src/Privacy/Privacy.php:191
 msgid "Handbook pages on which you answered \"Was this helpful?\". Your account is recorded so that your answer counts once; whether you answered yes or no is not stored with it."
 msgstr ""
 
-#: src/Privacy/Privacy.php:228
+#: src/Privacy/Privacy.php:229
 msgid "Handbook reviews"
 msgstr ""
 
-#: src/Privacy/Privacy.php:229
+#: src/Privacy/Privacy.php:230
 msgid "Handbook pages that name you as the person who last reviewed them. Your name and avatar are shown in the footer of these pages."
 msgstr ""
 
-#: src/Privacy/Privacy.php:259
+#: src/Privacy/Privacy.php:260
 msgid "Handbook access"
 msgstr ""
 
-#: src/Privacy/Privacy.php:260
+#: src/Privacy/Privacy.php:261
 msgid "Handbooks that name you individually as somebody who may read them."
 msgstr ""
 
-#: src/Privacy/Privacy.php:268
-#: src/Privacy/Privacy.php:619
+#: src/Privacy/Privacy.php:269
+#: src/Privacy/Privacy.php:618
 msgid "Address"
 msgstr ""
 
 #. translators: %d: number of handbook pages.
-#: src/Privacy/Privacy.php:326
+#: src/Privacy/Privacy.php:327
 #, php-format
 msgid "Living Handbook: this person is still named as the reviewer of %d page. Who reviewed a page is part of its editorial record, so it is not erased automatically. Change the reviewer on the page if it should go."
 msgid_plural "Living Handbook: this person is still named as the reviewer of %d pages. Who reviewed a page is part of its editorial record, so it is not erased automatically. Change the reviewer on the pages if it should go."
@@ -2565,113 +2654,109 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of handbooks.
-#: src/Privacy/Privacy.php:341
+#: src/Privacy/Privacy.php:342
 #, php-format
 msgid "Living Handbook: this person is named in the access list of %d handbook. Taking them off would silently end their access, so it is not erased automatically. Remove them in the handbook's settings if they should no longer read it."
 msgid_plural "Living Handbook: this person is named in the access lists of %d handbooks. Taking them off would silently end their access, so it is not erased automatically. Remove them in the handbooks' settings if they should no longer read them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Privacy/Privacy.php:438
+#: src/Privacy/Privacy.php:439
 msgid "Feedback on handbook pages"
 msgstr ""
 
-#: src/Privacy/Privacy.php:439
+#: src/Privacy/Privacy.php:440
 msgid "When you are signed in and answer \"Was this helpful?\" on a handbook page, we store your user account with that page so that your answer is counted only once. Whether you answered yes or no is not stored with your account, only the total of each answer. Without signing in, an answer is counted without any personal data: no cookie, no IP address and no account."
 msgstr ""
 
-#: src/Privacy/Privacy.php:440
+#: src/Privacy/Privacy.php:441
 msgid "Who edited and reviewed a page"
 msgstr ""
 
-#: src/Privacy/Privacy.php:441
+#: src/Privacy/Privacy.php:442
 msgid "The footer of a handbook page can show who created, last updated and last reviewed it, with their name and profile picture. The reviewer is stored with the page."
 msgstr ""
 
-#: src/Privacy/Privacy.php:442
+#: src/Privacy/Privacy.php:443
 msgid "Profile pictures"
 msgstr ""
 
-#: src/Privacy/Privacy.php:443
+#: src/Privacy/Privacy.php:444
 msgid "Profile pictures in the page footer are provided by Gravatar, a service of Automattic, unless this site uses a different avatar setting. To show one, your browser loads the image from gravatar.com, which receives a hash of the person's email address, your IP address and the usual browser information."
 msgstr ""
 
-#: src/Privacy/Privacy.php:444
+#: src/Privacy/Privacy.php:445
 msgid "Access to handbooks"
 msgstr ""
 
-#: src/Privacy/Privacy.php:445
+#: src/Privacy/Privacy.php:446
 msgid "A handbook can be opened to named people only. Their user accounts are stored with the handbook's settings for as long as they are meant to read it, and are removed when an account is deleted."
 msgstr ""
 
-#: src/Privacy/Privacy.php:446
+#: src/Privacy/Privacy.php:447
 msgid "Content from GitHub"
 msgstr ""
 
-#: src/Privacy/Privacy.php:447
+#: src/Privacy/Privacy.php:448
 msgid "Handbook pages can be imported and kept up to date from GitHub. These requests are made by this website's server to api.github.com, raw.githubusercontent.com and codeload.github.com. They name the repository and the files, and contain no data about the visitors of this site."
 msgstr ""
 
-#: src/Privacy/Privacy.php:448
+#: src/Privacy/Privacy.php:449
 msgid "Searches without results"
 msgstr ""
 
 #. translators: %d: number of days the counts are kept.
-#: src/Privacy/Privacy.php:451
+#: src/Privacy/Privacy.php:452
 #, php-format
 msgid "When a search in a handbook finds no page, we count the search term so that the editors can see what is missing. We store the term in lower case, the handbook, the calendar week and whether the search came from the website or from an AI tool, nothing else: no user account, no IP address, no time of day and no cookie. Very short and very long terms are not stored. A term is stored as it was typed, so it can contain a name. Because nothing is tied to a person, these counts cannot be exported or erased for a person. They are deleted after %d days."
 msgstr ""
 
-#: src/Privacy/Privacy.php:454
+#: src/Privacy/Privacy.php:455
 msgid "Progress through learning paths"
 msgstr ""
 
-#: src/Privacy/Privacy.php:455
+#: src/Privacy/Privacy.php:456
 msgid "Which lessons of a learning path you have read is kept in your browser's local storage, so the path can mark them as read. Without signing in, it is not sent to this website and is gone when you clear your browser data. When you are signed in, it is also stored with your user account, the lessons and the time you read them, so it is there on every device. Nobody else sees it. It is included when you ask for your personal data and deleted when you ask for it to be erased."
 msgstr ""
 
-#: src/Privacy/Privacy.php:615
-msgid "Page"
-msgstr ""
-
-#: src/Setup/Onboarding.php:122
+#: src/Setup/Onboarding.php:123
 msgid "The active theme is a classic theme. Handbook pages are laid out with block templates, which only a block theme uses, so on this site they appear in the theme's own layout, without the handbook navigation, the table of contents and the search bar."
 msgstr ""
 
-#: src/Setup/Onboarding.php:123
+#: src/Setup/Onboarding.php:124
 msgid "Switch to a block theme such as Twenty Twenty-Five to get the full layout. If the theme has to stay, the shortcode [living_handbook_nav] places the page tree in a classic template."
 msgstr ""
 
-#: src/Setup/Onboarding.php:309
+#: src/Setup/Onboarding.php:310
 msgid "Done:"
 msgstr ""
 
-#: src/Setup/Onboarding.php:380
+#: src/Setup/Onboarding.php:381
 msgid "Living Handbook is ready. Two steps, in this order:"
 msgstr ""
 
-#: src/Setup/Onboarding.php:392
+#: src/Setup/Onboarding.php:393
 msgid "Load one of the handbooks that ship with the plugin and read it as an example."
 msgstr ""
 
-#: src/Setup/Onboarding.php:400
+#: src/Setup/Onboarding.php:401
 msgid "Go to the import screen"
 msgstr ""
 
-#: src/Setup/Onboarding.php:406
+#: src/Setup/Onboarding.php:407
 msgid "Create a handbook of your own and set who may read it. Your pages then go into it."
 msgstr ""
 
-#: src/Setup/Onboarding.php:408
+#: src/Setup/Onboarding.php:409
 msgid "Create a handbook"
 msgstr ""
 
-#: src/Setup/Onboarding.php:419
+#: src/Setup/Onboarding.php:420
 msgid "The overview page was created for you, as a normal page:"
 msgstr ""
 
 #. translators: %d: number of handbook pages without a handbook.
-#: src/Setup/Onboarding.php:469
+#: src/Setup/Onboarding.php:470
 #, php-format
 msgid "%d handbook page is not assigned to a handbook, so it stays invisible on the front end. Open it and pick a handbook in the sidebar."
 msgid_plural "%d handbook pages are not assigned to a handbook, so they stay invisible on the front end. Open them and pick a handbook in the sidebar."

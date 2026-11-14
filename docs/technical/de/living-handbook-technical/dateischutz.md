@@ -90,6 +90,19 @@ location /lh-protected-internal/ {
 
 Geprüft auf Apache 2.4 mit und ohne `mod_rewrite` und mit `AllowOverride None`, und auf nginx mit und ohne den Block, je mit PHP-FPM. Auf LiteSpeed ist es noch nicht geprüft.
 
+Die Buttons des Reiters (**Schutz testen**, **Jetzt verschieben**, **Öffentliche Seiten prüfen**) stehen im Einstellungsformular, und ein Formular kann kein zweites enthalten. Jeder gehört zu einem eigenen kleinen Formular, das `ProtectionAdmin::button()` in den Fuß der Seite schreibt, verbunden über das Attribut `form`. Bis 0.83.0 schickten sie das Einstellungsformular mit `formaction` an `admin-post.php`, samt seinem `action=update`; `admin-post.php` las dieses statt der Aktion in der Adresse und antwortete mit 400. `ProtectionAdminTest`.
+
+## Geschützte Dateien auf öffentlichen Seiten
+
+Eine geschützte Datei auf einer Seite, die mehr Leute lesen dürfen, erscheint dort für alle, die ihr Handbuch nicht lesen dürfen, als fehlendes Bild oder toter Link. Es gelangt nichts nach außen, aber die Seite wirkt kaputt, also erfährt es die Autorin (`Files\ProtectedFileUse`, seit 0.84.0):
+
+- **Im Editor,** nach jedem Speichern. `Admin\EditorNotices` bringt Prüfungen des Servers als schreibgeschützte REST-Felder im Kontext `edit` in den Block-Editor, ein Skript (`assets/js/editor-notices.js`) zeigt jede als Warnung. Geprüft wird auf jedem Inhaltstyp mit Lesenden in der REST-API, Handbuch-Seiten eingeschlossen. Die Warnung zur übergeordneten Seite (`Admin\ParentNotice`) nutzt denselben Weg.
+- **Im Reiter Zugriff,** auf Anfrage: **Öffentliche Seiten prüfen** liest die 200 zuletzt geänderten veröffentlichten Inhalte mit einem Bild oder einem Datei-Block und legt das Ergebnis in der Option `living_handbook_file_use_report` ab.
+
+Eine Datei gilt als verwendet, wenn ihre Adresse im Schutzordner im Inhalt steht (auch eine alte, weil `ProtectedFiles::rewrite_moved()` sie bei der Ausgabe berichtigt), wenn ein Bild die Klasse `wp-image-<ID>` trägt oder wenn ein Bild-, Datei-, Video-, Audio-, Cover- oder Medien-und-Text-Block sie per `id` nennt. Die Leserschaften vergleicht `Handbook\Readership`: 0 alle, 1 alle Angemeldeten, 2 weniger. Eine Datei warnt, wenn ihr Handbuch weniger Lesende zulässt als die Seite; zwei eingeschränkte Handbücher gelten gegenseitig als strenger, weil sich ihre Listen nicht decken müssen, außer Seite und Datei liegen im selben Handbuch. Ein Entwurf zählt als das, was er veröffentlicht sein wird, ein privater Beitrag und eine Handbuch-Seite ohne Handbuch werden nicht geprüft. `ProtectedFileUseTest`.
+
+Beim Verschieben einer Datei wird nicht geprüft: Das hieße, bei jedem Verschieben jede öffentliche Seite zu lesen.
+
 ## In einem Netzwerk
 
 In einem Multisite hat jede Website, auf der das Plugin läuft, ihren eigenen Schutzordner, `wp-content/uploads/sites/<ID>/living-handbook-protected/`, mit eigener `.htaccess`, eigenem Selbsttest und eigener Warteschlange.
@@ -105,6 +118,8 @@ RewriteRule ^(.*)$ /team-b/index.php?living_handbook_file=$1 [R=302,NE,L,QSA,B]
 `NE` verhindert, dass der von `B` maskierte Pfad auf dem Weg hinaus ein zweites Mal maskiert wird. Ein Bild oder ein Download folgt der Weiterleitung zum Preis eines Umlaufs; die Zugriffsprüfung ist dieselbe. Auf nginx endet die Regel mit `redirect` statt `last`, und ihre `location` schützt den Ordner unter dem Wurzelverzeichnis, `/wp-content/uploads/sites/<ID>/…`, nicht die Adresse mit `/team-b/`: Die Multisite-Regeln von nginx schreiben die Adresse mit dem Pfad der Website auf die ohne ihn um, bevor eine `location` gewählt wird, und die Datei antwortet unter beiden. Jede Website hat ihren eigenen internen Ort, `/lh-protected-internal-<ID>/` (Filter `living_handbook_protected_files_internal_path`), so passen die Blöcke aller Websites nebeneinander in einen `server`-Block. Trag den Block jeder Website ein, auf der das Plugin läuft.
 
 Geprüft in einem Netzwerk mit Unterverzeichnissen und einem mit Subdomains, je auf Apache 2.4 und auf nginx mit PHP-FPM: der Selbsttest, eine Person mit Konto auf der Website, eine Person, die auf einer anderen Website des Netzwerks angemeldet ist (403), die Adresse mit und ohne Pfad der Website und die Übergabe per X-Accel-Redirect.
+
+Die Weiterleitung von nginx setzt den erfassten Pfad in die Abfrage der neuen Adresse. nginx maskiert ihn dort, sobald die Anfrage ein maskiertes Zeichen oder ein `+` enthielt, so kommen `&`, `#`, `%`, `+`, `?`, Leerzeichen und Umlaute heil an (geprüft mit nginx stable in 0.84.0). Ein wörtliches `&` in einer Adresse ohne jedes maskierte Zeichen würde den Namen abschneiden; WordPress speichert keinen solchen Namen, weil `sanitize_file_name()` diese Zeichen beim Hochladen entfernt.
 
 ## WP-CLI
 
@@ -122,7 +137,7 @@ Der erste Aufruf listet jede Datei, die nicht liegt, wo sie hingehört, mit ID, 
 
 ## Grenzen
 
-- **Eine Datei, ein Handbuch.** Der Schutz folgt der Elternseite. Ein geschütztes Bild auf einer öffentlichen Seite sehen dort nur Personen, die das interne Handbuch lesen.
+- **Eine Datei, ein Handbuch.** Der Schutz folgt der übergeordneten Seite. Ein geschütztes Bild auf einer öffentlichen Seite sehen dort nur Personen, die das interne Handbuch lesen; siehe [Geschützte Dateien auf öffentlichen Seiten](#geschützte-dateien-auf-öffentlichen-seiten).
 - **Offload-Plugins und CDN-Kopien** umgehen den Ordner. Der Reiter **Zugriff** warnt, wenn die Uploads von einem anderen Host kommen als die Website.
 - **Page-Cache und CDN** dürfen die Antworten nicht zwischenspeichern. `Cache-Control: private` sagt das, ein falsch eingestellter Cache kann es übergehen.
 - **Weitergegebene Adressen** zeigen nach dem Verschieben ins Leere. Das ist gewollt.
@@ -132,4 +147,4 @@ Der erste Aufruf listet jede Datei, die nicht liegt, wo sie hingehört, mit ID, 
 * Seitentyp: Hintergrund / Konzept
 * Zielgruppe: Technik
 * Reihenfolge: 14
-* Letzte Aktualisierung: 2026-11-10
+* Letzte Aktualisierung: 2026-11-14

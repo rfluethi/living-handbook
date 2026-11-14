@@ -90,6 +90,19 @@ location /lh-protected-internal/ {
 
 Checked on Apache 2.4 with and without `mod_rewrite` and with `AllowOverride None`, and on nginx with and without the block, each with PHP-FPM. Not yet checked on LiteSpeed.
 
+The buttons of the tab (**Test the protection**, **Move now**, **Check public pages**) sit inside the settings form, and a form cannot hold another. Each belongs to a small form of its own that `ProtectionAdmin::button()` prints into the page footer, linked by the `form` attribute. Up to 0.83.0 they sent the settings form to `admin-post.php` with `formaction`, which carried its `action=update` along; `admin-post.php` read that instead of the action in the address and answered 400. `ProtectionAdminTest`.
+
+## Protected files on public pages
+
+A protected file shown on a page more people may read appears there as a missing image or a broken link for everyone who may not read its handbook. Nothing leaks, but the page looks broken, so the author hears of it (`Files\ProtectedFileUse`, since 0.84.0):
+
+- **In the editor,** after every save. `Admin\EditorNotices` carries server-side checks to the block editor as read-only REST fields in the edit context, one script (`assets/js/editor-notices.js`) shows each as a warning notice. The check runs on every post type with readers in the REST API, handbook pages included. The parent page warning (`Admin\ParentNotice`) uses the same channel.
+- **On the Access tab,** on demand: **Check public pages** reads the 200 most recently changed published posts that contain an image or a file block and keeps the result in the option `living_handbook_file_use_report`.
+
+A file counts as used when its address in the protected folder is in the content (an old address too, as `ProtectedFiles::rewrite_moved()` corrects it on output), when an image carries the class `wp-image-<ID>`, or when an image, file, video, audio, cover or media-and-text block names it by `id`. The readerships are compared by `Handbook\Readership`: 0 everyone, 1 everyone signed in, 2 fewer. A file warns when its handbook admits fewer readers than the page; two restricted handbooks count as stricter than each other, because their lists need not overlap, except when page and file are in the same handbook. A draft counts as what it will be once published, a private post and a handbook page in no handbook are not checked. `ProtectedFileUseTest`.
+
+Checking at the moment a file moves would mean reading every public page on every move, so it is not done there.
+
 ## In a network
 
 On multisite every site that runs the plugin has its own protected folder, `wp-content/uploads/sites/<ID>/living-handbook-protected/`, with its own `.htaccess`, its own self-test and its own queue.
@@ -105,6 +118,8 @@ RewriteRule ^(.*)$ /team-b/index.php?living_handbook_file=$1 [R=302,NE,L,QSA,B]
 `NE` keeps the path escaped by `B` from being escaped a second time on its way out. An image or a download follows the redirect at the cost of one round trip; the access check is the same. On nginx the rule ends with `redirect` instead of `last`, and its `location` guards the folder below the document root, `/wp-content/uploads/sites/<ID>/…`, not the address with `/team-b/`: the multisite rules of nginx rewrite the address with the site's path to the one without it before a location is chosen, and the file answers at both. Each site has its own internal location, `/lh-protected-internal-<ID>/` (filter `living_handbook_protected_files_internal_path`), so the blocks of all sites fit into one `server` block side by side. Add the block of every site that runs the plugin.
 
 Checked on a network with subdirectories and one with subdomains, each on Apache 2.4 and on nginx with PHP-FPM: the self-test, a reader with an account on the site, a person signed in on another site of the network (403), the address with and without the site's path, and the X-Accel-Redirect hand-off.
+
+The nginx redirect puts the captured path into the query of the new address. nginx escapes it there whenever the request carried an escaped character or a `+`, so `&`, `#`, `%`, `+`, `?`, spaces and umlauts arrive intact (checked with nginx stable in 0.84.0). A literal `&` in an address with nothing escaped would cut the name short; WordPress never stores such a name, because `sanitize_file_name()` removes these characters on upload.
 
 ## WP-CLI
 
@@ -122,7 +137,7 @@ The first lists every file that is not where it belongs, with ID, direction (`pr
 
 ## Limits
 
-- **One file, one handbook.** The protection follows the parent page. A protected image on a public page is seen there only by people who read the internal handbook.
+- **One file, one handbook.** The protection follows the parent page. A protected image on a public page is seen there only by people who read the internal handbook; see [Protected files on public pages](#protected-files-on-public-pages).
 - **Offload plugins and CDN copies** bypass the folder. The **Access** tab warns when the uploads come from another host than the site.
 - **Page caches and CDNs** must not keep the responses. `Cache-Control: private` says so; a cache that is set up wrongly can ignore it.
 - **Addresses passed on** lead nowhere after a move. That is intended.
@@ -132,4 +147,4 @@ The first lists every file that is not where it belongs, with ID, direction (`pr
 * Seitentyp: Background / Concept
 * Zielgruppe: Tech
 * Reihenfolge: 14
-* Letzte Aktualisierung: 2026-11-10
+* Letzte Aktualisierung: 2026-11-14
