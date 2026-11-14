@@ -868,7 +868,7 @@ final class HandbookImport {
 			}
 			// Not sideload_image(): that takes images only, and a bundle also
 			// carries the PDFs and other files its pages link to.
-			$url = MarkdownImportPage::sideload_media( basename( $file ), $data );
+			$url = MediaSideload::sideload_media( basename( $file ), $data );
 			if ( '' !== $url ) {
 				$map[ $original ] = $url;
 			} else {

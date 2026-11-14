@@ -10,15 +10,15 @@ declare( strict_types=1 );
 namespace LivingHandbook\Git;
 
 use LivingHandbook\Access\AccessController;
+use LivingHandbook\Admin\ListScreen;
 use LivingHandbook\Handbook\HandbookVersion;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Import\HtmlSanitizer;
 use LivingHandbook\Import\ImageRefs;
 use LivingHandbook\Import\MarkdownConverter;
-use LivingHandbook\Import\MarkdownImportPage;
+use LivingHandbook\Import\MediaSideload;
 use LivingHandbook\Import\Postprocessor;
 use LivingHandbook\Meta\Metadata;
-use LivingHandbook\Admin\ListScreen;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Setup\Settings;
 use LivingHandbook\Support\Lock;
@@ -671,7 +671,7 @@ final class GitSync {
 			if ( '' === $data ) {
 				continue;
 			}
-			$url = MarkdownImportPage::sideload_image( $name, $data, $post_id );
+			$url = MediaSideload::sideload_image( $name, $data, $post_id );
 			if ( '' !== $url ) {
 				$map[ $name ] = $url;
 			}

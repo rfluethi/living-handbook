@@ -471,7 +471,7 @@ final class Postprocessor {
 	 * The title is looked up across every handbook, so the page it finds is
 	 * not necessarily one the importing person may touch. It becomes the parent
 	 * only when they may edit it, the same rule the import screen applies to a
-	 * parent it is handed (MarkdownImportPage::allowed_parent()). Up to 0.75.1
+	 * parent it is handed (ImportRoutes::allowed_parent()). Up to 0.75.1
 	 * an "Eltern-Seite" line hung the page under any page of that title, a
 	 * private one or one in a handbook the person may not read. Without a
 	 * logged-in user (the scheduled sync, WP-CLI) the site itself is acting,

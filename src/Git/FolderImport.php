@@ -12,7 +12,7 @@ namespace LivingHandbook\Git;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Import\ImageRefs;
-use LivingHandbook\Import\MarkdownImportPage;
+use LivingHandbook\Import\MediaSideload;
 use LivingHandbook\Import\Postprocessor;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Support\TimeBudget;
@@ -1108,7 +1108,7 @@ final class FolderImport {
 			if ( '' === $data ) {
 				continue;
 			}
-			$url = MarkdownImportPage::sideload_image( $name, $data, $post_id );
+			$url = MediaSideload::sideload_image( $name, $data, $post_id );
 			if ( '' !== $url ) {
 				$map[ $name ] = $url;
 			}

@@ -14,7 +14,7 @@ namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Import\HandbookExport;
 use LivingHandbook\Import\HandbookImport;
-use LivingHandbook\Import\MarkdownImportPage;
+use LivingHandbook\Import\ZipReader;
 use WP_Term;
 use WP_UnitTestCase;
 
@@ -566,8 +566,8 @@ final class BundleTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'living_handbook_bundle_max_bytes', $too_large, 'Past the uncompressed total the bundle is refused, naming the filter.' );
 		$this->assertStringContainsString( 'living_handbook_bundle_max_entries', $too_many, 'Past the entry count the bundle is refused, naming the filter.' );
 		$this->assertSame( '', $within, 'Under the default limits the same bundle passes.' );
-		$this->assertGreaterThan( MarkdownImportPage::ZIP_MAX_TOTAL_BYTES, HandbookImport::BUNDLE_MAX_TOTAL_BYTES );
-		$this->assertGreaterThan( MarkdownImportPage::ZIP_MAX_ENTRIES, HandbookImport::BUNDLE_MAX_ENTRIES );
+		$this->assertGreaterThan( ZipReader::ZIP_MAX_TOTAL_BYTES, HandbookImport::BUNDLE_MAX_TOTAL_BYTES );
+		$this->assertGreaterThan( ZipReader::ZIP_MAX_ENTRIES, HandbookImport::BUNDLE_MAX_ENTRIES );
 	}
 
 	/**

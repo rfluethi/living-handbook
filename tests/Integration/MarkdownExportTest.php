@@ -13,9 +13,11 @@ use LivingHandbook\Export\MarkdownExport;
 use LivingHandbook\Export\MarkdownWriter;
 use LivingHandbook\Files\ServerRules;
 use LivingHandbook\Handbook\Handbooks;
+use LivingHandbook\Import\ImportRoutes;
 use LivingHandbook\Import\MarkdownConverter;
-use LivingHandbook\Import\MarkdownImportPage;
+use LivingHandbook\Import\MediaSideload;
 use LivingHandbook\Import\MkDocsImport;
+use LivingHandbook\Import\ZipReader;
 use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Taxonomy\Taxonomies;
@@ -299,14 +301,14 @@ final class MarkdownExportTest extends WP_UnitTestCase {
 		$this->made[] = $zip;
 		$this->assertFileExists( $zip );
 
-		$read = MarkdownImportPage::read_zip( $zip );
+		$read = ZipReader::read_zip( $zip );
 		$this->assertIsArray( $read );
 		$this->assertNotSame( '', $read['mkdocs'] );
 		$this->assertSame( array( 'canola.jpg' ), array_keys( $read['images'] ) );
 
 		$image_map = array();
 		foreach ( $read['images'] as $name => $data ) {
-			$image_map[ $name ] = MarkdownImportPage::sideload_image( $name, $data );
+			$image_map[ $name ] = MediaSideload::sideload_image( $name, $data );
 			$found              = attachment_url_to_postid( $image_map[ $name ] );
 			if ( $found > 0 ) {
 				$this->made[] = $found;
@@ -318,7 +320,7 @@ final class MarkdownExportTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'Pflege', 'Seiten prüfen', 'Feedback auswerten', 'Über uns' ), array_column( $specs, 'navTitle' ) );
 
 		$target = $this->handbook( 'Ziel' );
-		$import = new MarkdownImportPage();
+		$import = new ImportRoutes();
 		$ids    = array();
 		$by     = array();
 		foreach ( $specs as $spec ) {

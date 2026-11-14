@@ -336,7 +336,7 @@ final class RobustnessTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_import_leaves_the_comment_default_to_the_site(): void {
-		$sources = array( 'src/Import/HandbookImport.php', 'src/Import/MarkdownImportPage.php' );
+		$sources = array( 'src/Import/HandbookImport.php', 'src/Import/MarkdownImportPage.php', 'src/Import/ImportRoutes.php' );
 
 		foreach ( $sources as $source ) {
 			$code = (string) file_get_contents( LIVING_HANDBOOK_DIR . $source );

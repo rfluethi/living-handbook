@@ -22,7 +22,7 @@ namespace LivingHandbook\Tests\Integration;
 use LivingHandbook\Access\AccessController;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Import\HandbookImport;
-use LivingHandbook\Import\MarkdownImportPage;
+use LivingHandbook\Import\ImportRoutes;
 use LivingHandbook\PostType\Handbook;
 use WP_Query;
 use WP_REST_Request;
@@ -430,7 +430,7 @@ final class RestrictedFromEditorsTest extends WP_UnitTestCase {
 		$request->set_param( 'title', 'Planted' );
 		$request->set_param( 'content', '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->' );
 		$request->set_param( 'handbook', $this->board );
-		$created = ( new MarkdownImportPage() )->create_callback( $request );
+		$created = ( new ImportRoutes() )->create_callback( $request );
 		$this->assertArrayHasKey( 'error', $created );
 		$this->assertArrayNotHasKey( 'id', $created );
 	}
@@ -450,7 +450,7 @@ final class RestrictedFromEditorsTest extends WP_UnitTestCase {
 		$request->set_param( 'content', '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->' );
 		$request->set_param( 'handbook', $this->team );
 		$request->set_param( 'transport', array( 'handbook' => 'Board' ) );
-		$created = ( new MarkdownImportPage() )->create_callback( $request );
+		$created = ( new ImportRoutes() )->create_callback( $request );
 
 		$this->assertArrayHasKey( 'id', $created, wp_json_encode( $created ) );
 		$terms = wp_get_object_terms( (int) $created['id'], Handbooks::TAXONOMY, array( 'fields' => 'ids' ) );
@@ -561,14 +561,14 @@ final class RestrictedFromEditorsTest extends WP_UnitTestCase {
 			$request->set_param( 'content', '<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->' );
 			$request->set_param( 'handbook', $this->team );
 			$request->set_param( 'transport', array( 'parent' => $parent_title ) );
-			$result = ( new MarkdownImportPage() )->create_callback( $request );
+			$result = ( new ImportRoutes() )->create_callback( $request );
 			$this->assertArrayHasKey( 'id', $result, wp_json_encode( $result ) );
 			$created[ $slug ] = (int) $result['id'];
 		}
 
 		$finalize = new WP_REST_Request( 'POST', '/living-handbook/v1/finalize' );
 		$finalize->set_param( 'ids', array_values( $created ) );
-		( new MarkdownImportPage() )->finalize_callback( $finalize );
+		( new ImportRoutes() )->finalize_callback( $finalize );
 
 		$this->assertNotSame( $secret, (int) get_post_field( 'post_parent', $created['planted'] ), 'A page the editor may not edit does not become the parent.' );
 		$this->assertSame( 0, (int) get_post_field( 'post_parent', $created['planted'] ) );

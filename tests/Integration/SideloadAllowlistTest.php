@@ -2,7 +2,7 @@
 /**
  * What an import may put into the media library.
  *
- * Every import path hands its files to MarkdownImportPage::sideload_image().
+ * Every import path hands its files to MediaSideload::sideload_image().
  * Up to 0.75.0 that took any name: the GitHub sync passes whatever a page in a
  * foreign repository references, and wp_upload_bits() accepts .html for anyone
  * with unfiltered_html, which is every editor and administrator on a single
@@ -17,7 +17,7 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Tests\Integration;
 
-use LivingHandbook\Import\MarkdownImportPage;
+use LivingHandbook\Import\MediaSideload;
 use WP_UnitTestCase;
 
 /**
@@ -57,7 +57,7 @@ final class SideloadAllowlistTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_an_html_file_is_refused(): void {
-		$url = MarkdownImportPage::sideload_image( 'evil.html', '<script>alert(document.cookie)</script>' );
+		$url = MediaSideload::sideload_image( 'evil.html', '<script>alert(document.cookie)</script>' );
 
 		$this->assertSame( '', $url );
 		$this->assertSame( 0, $this->count_attachments() );
@@ -69,7 +69,7 @@ final class SideloadAllowlistTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_html_dressed_as_png_is_refused(): void {
-		$this->assertSame( '', MarkdownImportPage::sideload_image( 'pixel.png', '<html><script>alert(1)</script></html>' ) );
+		$this->assertSame( '', MediaSideload::sideload_image( 'pixel.png', '<html><script>alert(1)</script></html>' ) );
 	}
 
 	/**
@@ -91,14 +91,14 @@ final class SideloadAllowlistTest extends WP_UnitTestCase {
 			2
 		);
 
-		$url = MarkdownImportPage::sideload_image( 'logo.svg.', $svg );
+		$url = MediaSideload::sideload_image( 'logo.svg.', $svg );
 
 		if ( '' !== $url ) {
 			$id     = attachment_url_to_postid( $url );
 			$stored = (string) file_get_contents( (string) get_attached_file( $id ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading what was stored.
 			$this->assertStringNotContainsString( '<script', $stored, 'An SVG is cleaned, whatever dots its name ends in.' );
 		}
-		$this->assertStringEndsWith( '.svg', MarkdownImportPage::image_file_name( 'logo.svg.', $svg ), 'It is judged by the name it is stored under.' );
+		$this->assertStringEndsWith( '.svg', MediaSideload::image_file_name( 'logo.svg.', $svg ), 'It is judged by the name it is stored under.' );
 	}
 
 	/**
@@ -107,7 +107,7 @@ final class SideloadAllowlistTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_a_real_png_is_stored(): void {
-		$url = MarkdownImportPage::sideload_image( 'pixel.png', $this->png() );
+		$url = MediaSideload::sideload_image( 'pixel.png', $this->png() );
 
 		$this->assertNotSame( '', $url );
 		$this->assertStringEndsWith( '.png', $url );
@@ -121,11 +121,11 @@ final class SideloadAllowlistTest extends WP_UnitTestCase {
 	public function test_bundle_media_keeps_documents_but_not_html(): void {
 		$pdf = "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n";
 
-		$this->assertNotSame( '', MarkdownImportPage::sideload_media( '12-handout.pdf', $pdf ), 'A document a page links to is part of the bundle.' );
-		$this->assertNotSame( '', MarkdownImportPage::sideload_media( '13-pixel.png', $this->png() ) );
-		$this->assertSame( '', MarkdownImportPage::sideload_media( '14-page.html', '<script>alert(1)</script>' ) );
-		$this->assertSame( '', MarkdownImportPage::sideload_media( '15-tool.js', 'alert(1)' ) );
-		$this->assertSame( '', MarkdownImportPage::sideload_media( '16-fake.pdf', '<html><script>alert(1)</script></html>' ), 'The content has to match the extension.' );
+		$this->assertNotSame( '', MediaSideload::sideload_media( '12-handout.pdf', $pdf ), 'A document a page links to is part of the bundle.' );
+		$this->assertNotSame( '', MediaSideload::sideload_media( '13-pixel.png', $this->png() ) );
+		$this->assertSame( '', MediaSideload::sideload_media( '14-page.html', '<script>alert(1)</script>' ) );
+		$this->assertSame( '', MediaSideload::sideload_media( '15-tool.js', 'alert(1)' ) );
+		$this->assertSame( '', MediaSideload::sideload_media( '16-fake.pdf', '<html><script>alert(1)</script></html>' ), 'The content has to match the extension.' );
 	}
 
 	/**
@@ -149,9 +149,9 @@ final class SideloadAllowlistTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_an_avif_image_is_stored(): void {
-		$this->assertStringEndsWith( '.avif', MarkdownImportPage::sideload_image( 'photo.avif', $this->avif() ) );
-		$this->assertStringEndsWith( '.avif', MarkdownImportPage::sideload_media( '17-sequence.avif', $this->avif( 'avis', 'msf1' ) ), 'A bundle carries it too.' );
-		$this->assertNotSame( '', MarkdownImportPage::image_file_name( 'brand.avif', $this->avif( 'mif1', 'avifmiaf' ) ), 'A compatible brand is enough.' );
+		$this->assertStringEndsWith( '.avif', MediaSideload::sideload_image( 'photo.avif', $this->avif() ) );
+		$this->assertStringEndsWith( '.avif', MediaSideload::sideload_media( '17-sequence.avif', $this->avif( 'avis', 'msf1' ) ), 'A bundle carries it too.' );
+		$this->assertNotSame( '', MediaSideload::image_file_name( 'brand.avif', $this->avif( 'mif1', 'avifmiaf' ) ), 'A compatible brand is enough.' );
 	}
 
 	/**
@@ -160,9 +160,9 @@ final class SideloadAllowlistTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_html_dressed_as_avif_is_refused(): void {
-		$this->assertSame( '', MarkdownImportPage::sideload_image( 'x.avif', '<html><script>alert(1)</script></html>' ) );
-		$this->assertSame( '', MarkdownImportPage::sideload_media( '18-x.avif', '<html><script>alert(1)</script></html>' ) );
-		$this->assertSame( '', MarkdownImportPage::image_file_name( 'movie.avif', $this->avif( 'isom', 'mp41' ) ), 'Another ISO media file is no AVIF.' );
+		$this->assertSame( '', MediaSideload::sideload_image( 'x.avif', '<html><script>alert(1)</script></html>' ) );
+		$this->assertSame( '', MediaSideload::sideload_media( '18-x.avif', '<html><script>alert(1)</script></html>' ) );
+		$this->assertSame( '', MediaSideload::image_file_name( 'movie.avif', $this->avif( 'isom', 'mp41' ) ), 'Another ISO media file is no AVIF.' );
 	}
 
 	/**

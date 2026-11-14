@@ -15,9 +15,10 @@ declare( strict_types=1 );
 namespace LivingHandbook\Tests\Integration;
 
 use LivingHandbook\Handbook\Handbooks;
+use LivingHandbook\Import\ImportRoutes;
 use LivingHandbook\Import\MarkdownConverter;
-use LivingHandbook\Import\MarkdownImportPage;
 use LivingHandbook\Import\Postprocessor;
+use LivingHandbook\Import\ZipReader;
 use LivingHandbook\PostType\Handbook;
 use WP_Error;
 use WP_REST_Request;
@@ -87,7 +88,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 			)
 		);
 
-		$read = MarkdownImportPage::read_zip( $path );
+		$read = ZipReader::read_zip( $path );
 
 		$this->assertIsArray( $read );
 		$this->assertSame( array( 'docs/index.md', 'docs/second.md' ), array_keys( $read['markdown'] ) );
@@ -111,7 +112,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 			)
 		);
 
-		$read = MarkdownImportPage::read_zip( $path );
+		$read = ZipReader::read_zip( $path );
 
 		$this->assertSame( array( 'docs/real.md' ), array_keys( $read['markdown'] ) );
 	}
@@ -124,13 +125,13 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_too_many_entries_names_the_limit(): void {
 		$entries = array();
-		for ( $i = 0; $i <= MarkdownImportPage::ZIP_MAX_ENTRIES; $i++ ) {
+		for ( $i = 0; $i <= ZipReader::ZIP_MAX_ENTRIES; $i++ ) {
 			$entries[ 'docs/p' . $i . '.md' ] = '';
 		}
-		$read = MarkdownImportPage::read_zip( $this->make_zip( $entries ) );
+		$read = ZipReader::read_zip( $this->make_zip( $entries ) );
 
 		$this->assertInstanceOf( WP_Error::class, $read );
-		$this->assertSame( 'The ZIP has too many entries (maximum is ' . MarkdownImportPage::ZIP_MAX_ENTRIES . ').', $read->get_error_message() );
+		$this->assertSame( 'The ZIP has too many entries (maximum is ' . ZipReader::ZIP_MAX_ENTRIES . ').', $read->get_error_message() );
 	}
 
 	/**
@@ -147,7 +148,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 			)
 		);
 
-		$read = MarkdownImportPage::read_zip( $path );
+		$read = ZipReader::read_zip( $path );
 
 		$this->assertSame( array( 'docs/small.md' ), array_keys( $read['markdown'] ), 'The 5 MB per-file limit holds.' );
 	}
@@ -167,7 +168,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 			)
 		);
 
-		$read = MarkdownImportPage::read_zip( $path );
+		$read = ZipReader::read_zip( $path );
 
 		$this->assertIsArray( $read );
 		$this->assertSame( array( 'docs/huge.md' ), $read['skipped'] ?? null );
@@ -195,7 +196,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 			)
 		);
 
-		$read = MarkdownImportPage::read_zip( $path );
+		$read = ZipReader::read_zip( $path );
 
 		$this->assertInstanceOf( WP_Error::class, $read );
 		$this->assertSame( 400, $read->get_error_data()['status'] ?? 0 );
@@ -211,7 +212,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 		file_put_contents( $path, 'this is not an archive' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A test fixture on the local disk.
 		$this->archives[] = $path;
 
-		$read = MarkdownImportPage::read_zip( $path );
+		$read = ZipReader::read_zip( $path );
 
 		$this->assertInstanceOf( WP_Error::class, $read );
 	}
@@ -239,7 +240,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_a_re_import_by_source_path_updates_instead_of_duplicating(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$first = $page->create_callback(
 			$this->create_request(
@@ -284,7 +285,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_a_different_source_path_creates_its_own_page(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$first  = $page->create_callback( $this->create_request( array( 'title' => 'Guide', 'sourcePath' => 'docs/a.md' ) ) );
 		$second = $page->create_callback( $this->create_request( array( 'title' => 'Guide', 'sourcePath' => 'docs/b.md' ) ) );
@@ -301,7 +302,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_a_pasted_draft_never_overwrites_anything(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$first  = $page->create_callback( $this->create_request( array( 'title' => 'Pasted' ) ) );
 		$second = $page->create_callback( $this->create_request( array( 'title' => 'Pasted' ) ) );
@@ -319,7 +320,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	public function test_a_contributor_cannot_overwrite_another_authors_page(): void {
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
 		wp_set_current_user( $author );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$owned = $page->create_callback(
 			$this->create_request(
@@ -360,7 +361,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_the_written_content_is_sanitized(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$result = $page->create_callback(
 			$this->create_request(
@@ -385,7 +386,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_a_re_import_keeps_the_publication_status(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$first = $page->create_callback( $this->create_request( array( 'title' => 'Draft first', 'sourcePath' => 'docs/status.md' ) ) );
 		$this->assertSame( 'draft', get_post_status( (int) $first['id'] ), 'An import lands as a draft for review.' );
@@ -410,7 +411,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_a_slug_match_stays_inside_its_handbook(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$one = wp_insert_term( 'Handbook one', Handbooks::TAXONOMY );
 		$two = wp_insert_term( 'Handbook two', Handbooks::TAXONOMY );
@@ -553,7 +554,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_a_source_path_match_does_not_reach_into_a_child_handbook(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$parent = wp_insert_term( 'Parent handbook', Handbooks::TAXONOMY );
 		$child  = wp_insert_term( 'Child handbook', Handbooks::TAXONOMY, array( 'parent' => (int) $parent['term_id'] ) );
@@ -589,7 +590,7 @@ final class MarkdownImportTest extends WP_UnitTestCase {
 	 */
 	public function test_a_re_import_is_matched_in_the_handbook_the_file_names(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$page = new MarkdownImportPage();
+		$page = new ImportRoutes();
 
 		$chosen = wp_insert_term( 'Chosen handbook', Handbooks::TAXONOMY );
 		wp_insert_term( 'Named handbook', Handbooks::TAXONOMY );

@@ -3,7 +3,7 @@
  * SVG files that arrive through an import are cleaned before they are stored.
  *
  * Every import path (ZIP, folder, GitHub sync, bundle) hands its images to
- * MarkdownImportPage::sideload_image(), and an SVG is the one image format that
+ * MediaSideload::sideload_image(), and an SVG is the one image format that
  * can carry script. The cleaning is done by a bundled library, so these tests
  * are what notices when a version of that library lets something through:
  * 0.75.0 shipped svg-sanitize 0.22.0, which kept a javascript: link behind a
@@ -16,11 +16,11 @@ declare( strict_types=1 );
 
 namespace LivingHandbook\Tests\Integration;
 
-use LivingHandbook\Import\MarkdownImportPage;
+use LivingHandbook\Import\MediaSideload;
 use WP_UnitTestCase;
 
 /**
- * MarkdownImportPage::sideload_image() for SVG files.
+ * MediaSideload::sideload_image() for SVG files.
  */
 final class SvgSanitizeTest extends WP_UnitTestCase {
 
@@ -48,7 +48,7 @@ final class SvgSanitizeTest extends WP_UnitTestCase {
 			. '<a href="javascript:alert(2)"><rect onload="alert(3)" width="10" height="10"/></a>'
 			. '<circle r="4"/></svg>';
 
-		$url = MarkdownImportPage::sideload_image( 'drawing.svg', $svg );
+		$url = MediaSideload::sideload_image( 'drawing.svg', $svg );
 		$this->assertNotSame( '', $url );
 
 		$stored = $this->stored( $url );
@@ -70,7 +70,7 @@ final class SvgSanitizeTest extends WP_UnitTestCase {
 			. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 12">'
 			. '<a href="&Tab;javascript:alert(document.domain)"><rect width="40" height="12"/></a></svg>';
 
-		$url = MarkdownImportPage::sideload_image( 'click-me.svg', $svg );
+		$url = MediaSideload::sideload_image( 'click-me.svg', $svg );
 		if ( '' === $url ) {
 			$this->assertSame( '', $url, 'Refused outright.' );
 			return;

@@ -49,6 +49,7 @@ use LivingHandbook\Handbook\HandbookVersion;
 use LivingHandbook\Handbook\Handbooks;
 use LivingHandbook\Import\HandbookExport;
 use LivingHandbook\Import\HandbookImport;
+use LivingHandbook\Import\ImportRoutes;
 use LivingHandbook\Import\MarkdownImportPage;
 use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
@@ -145,6 +146,7 @@ final class Plugin {
 		( new EditorNotices() )->register();
 		( new FailedSearchesWidget() )->register();
 		( new MarkdownImportPage() )->register();
+		( new ImportRoutes() )->register();
 		( new HandbookExport() )->register();
 		( new StaticSite() )->register();
 		( new MarkdownExport() )->register();

@@ -274,7 +274,7 @@ function living_handbook_uninstall_site(): void {
 	// image. The images themselves stay on purpose, they belong to the media
 	// library and may be used anywhere on the site; the meta means nothing
 	// without the plugin. Up to 0.75.1 it was left on every one of them.
-	foreach ( array( LivingHandbook\Import\MarkdownImportPage::META_IMPORT_FILE, LivingHandbook\Import\MarkdownImportPage::META_IMPORT_HASH ) as $attachment_key ) {
+	foreach ( array( LivingHandbook\Import\MediaSideload::META_IMPORT_FILE, LivingHandbook\Import\MediaSideload::META_IMPORT_HASH ) as $attachment_key ) {
 		delete_post_meta_by_key( $attachment_key );
 	}
 
