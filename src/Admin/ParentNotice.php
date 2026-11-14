@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace LivingHandbook\Admin;
 
 use LivingHandbook\Handbook\Handbooks;
+use LivingHandbook\Handbook\Readership;
 use LivingHandbook\PostType\Handbook;
 use WP_Post;
 use WP_Term;
@@ -30,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * parent is chosen.
  *
  * The check runs on the saved page and travels to the editor as a read-only
- * REST field; a small script shows it as a warning notice after every save.
+ * REST field; EditorNotices shows it as a warning notice after every save.
  *
  * @since 0.83.0
  */
@@ -42,74 +43,17 @@ final class ParentNotice {
 	public const FIELD = 'living_handbook_parent_notice';
 
 	/**
-	 * Script handle of the editor part.
-	 */
-	public const HANDLE = 'living-handbook-parent-notice';
-
-	/**
-	 * Registers the hooks.
+	 * Registers the warning with the editor notices.
 	 *
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'rest_api_init', array( $this, 'register_field' ) );
-		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue' ) );
-	}
-
-	/**
-	 * Registers the read-only field, in the edit context only.
-	 *
-	 * @return void
-	 */
-	public function register_field(): void {
-		register_rest_field(
-			Handbook::POST_TYPE,
+		EditorNotices::add(
 			self::FIELD,
-			array(
-				'get_callback' => array( $this, 'field_value' ),
-				'schema'       => array(
-					'description' => __( 'Warning when the parent page is in a handbook fewer people may read.', 'living-handbook' ),
-					'type'        => 'string',
-					'context'     => array( 'edit' ),
-					'readonly'    => true,
-				),
-			)
+			array( Handbook::POST_TYPE ),
+			array( __CLASS__, 'message' ),
+			static fn(): string => __( 'Warning when the parent page is in a handbook fewer people may read.', 'living-handbook' )
 		);
-	}
-
-	/**
-	 * The field value for one page.
-	 *
-	 * @param array<string, mixed> $data The prepared response.
-	 * @return string
-	 */
-	public function field_value( array $data ): string {
-		$post_id = isset( $data['id'] ) ? (int) $data['id'] : 0;
-		if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
-			return '';
-		}
-
-		return self::message( $post_id );
-	}
-
-	/**
-	 * Loads the editor part on handbook pages.
-	 *
-	 * @return void
-	 */
-	public function enqueue(): void {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( null === $screen || Handbook::POST_TYPE !== $screen->post_type ) {
-			return;
-		}
-		wp_enqueue_script(
-			self::HANDLE,
-			LIVING_HANDBOOK_URL . 'assets/js/parent-notice.js',
-			array( 'wp-data', 'wp-editor', 'wp-notices' ),
-			LIVING_HANDBOOK_VERSION,
-			true
-		);
-		wp_add_inline_script( self::HANDLE, 'window.livingHandbookParentNotice = ' . wp_json_encode( array( 'field' => self::FIELD ) ) . ';', 'before' );
 	}
 
 	/**
@@ -127,7 +71,7 @@ final class ParentNotice {
 		$own    = Handbooks::for_post( $post_id );
 		$parent = Handbooks::for_post( (int) $post->post_parent );
 		// A page in no handbook is not out yet; it gets the warning once it is.
-		if ( $own <= 0 || $own === $parent || ! self::stricter( $parent, $own ) ) {
+		if ( $own <= 0 || $own === $parent || ! Readership::stricter( Readership::of_handbook( $parent ), Readership::of_handbook( $own ) ) ) {
 			return '';
 		}
 
@@ -140,45 +84,5 @@ final class ParentNotice {
 			get_the_title( $post->post_parent ),
 			$name
 		);
-	}
-
-	/**
-	 * Whether handbook $a admits fewer readers than handbook $b.
-	 *
-	 * Public admits everyone, members everyone signed in, restricted a list.
-	 * Two restricted handbooks have lists that need not overlap, so either
-	 * counts as stricter than the other. No handbook is work in progress,
-	 * read only by those who edit (AccessController::reads_unassigned()).
-	 *
-	 * @param int $a Term id, 0 for none.
-	 * @param int $b Term id, 0 for none.
-	 * @return bool
-	 */
-	private static function stricter( int $a, int $b ): bool {
-		$rank_a = self::rank( $a );
-		$rank_b = self::rank( $b );
-
-		return $rank_a > $rank_b || ( 2 === $rank_a && 2 === $rank_b );
-	}
-
-	/**
-	 * The breadth of a handbook's readership: 0 public, 1 members, 2 fewer.
-	 *
-	 * @param int $term_id Term id, 0 for none.
-	 * @return int
-	 */
-	private static function rank( int $term_id ): int {
-		if ( $term_id <= 0 ) {
-			return 2;
-		}
-		$visibility = (string) get_term_meta( $term_id, Handbooks::META_VISIBILITY, true );
-		if ( Handbooks::VISIBILITY_PUBLIC === $visibility ) {
-			return 0;
-		}
-		if ( Handbooks::VISIBILITY_RESTRICTED === $visibility ) {
-			return 2;
-		}
-
-		return 1;
 	}
 }

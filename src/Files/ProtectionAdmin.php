@@ -33,6 +33,13 @@ final class ProtectionAdmin {
 	public const ACTION_MOVE = 'living_handbook_protect_now';
 
 	/**
+	 * The actions whose forms the page footer prints.
+	 *
+	 * @var array<string, true>
+	 */
+	private static array $forms = array();
+
+	/**
 	 * Hooks the two actions.
 	 *
 	 * @return void
@@ -53,7 +60,7 @@ final class ProtectionAdmin {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'living-handbook' ) );
 		}
 		ServerRules::selftest();
-		$this->back();
+		self::back_to_tab();
 	}
 
 	/**
@@ -70,7 +77,7 @@ final class ProtectionAdmin {
 			update_option( ProtectedFiles::OPTION_QUEUE, 'all', false );
 		}
 		ProtectedFiles::run_queue();
-		$this->back();
+		self::back_to_tab();
 	}
 
 	/**
@@ -78,7 +85,7 @@ final class ProtectionAdmin {
 	 *
 	 * @return void
 	 */
-	private function back(): void {
+	public static function back_to_tab(): void {
 		wp_safe_redirect( admin_url( 'edit.php?post_type=' . Handbook::POST_TYPE . '&page=' . Settings::PAGE_SLUG . '&tab=access' ) );
 		exit;
 	}
@@ -86,8 +93,11 @@ final class ProtectionAdmin {
 	/**
 	 * The field on the Access tab.
 	 *
-	 * The two buttons sit inside the settings form, so they send it elsewhere
-	 * with formaction rather than nesting a form.
+	 * The field sits inside the settings form, and a form cannot hold another.
+	 * The buttons therefore belong to small forms in the page footer
+	 * (button()); sending the settings form elsewhere with formaction would
+	 * carry its fields along, among them action=update, and admin-post.php
+	 * would answer 400.
 	 *
 	 * @return void
 	 */
@@ -131,22 +141,63 @@ final class ProtectionAdmin {
 
 		echo '<p>' . esc_html__( 'Files of pages in handbooks that are not public live in a protected folder, and the plugin hands them out only to whoever may read the page. Public files stay where they are.', 'living-handbook' ) . '</p>';
 
-		$test = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION_TEST ), self::ACTION_TEST );
-		echo '<p><button type="submit" class="button" formaction="' . esc_url( $test ) . '" formmethod="post">' . esc_html__( 'Test the protection', 'living-handbook' ) . '</button></p>';
+		echo '<p>' . self::button( self::ACTION_TEST, __( 'Test the protection', 'living-handbook' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button().
 
 		if ( $misplaced > 0 ) {
-			$move = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION_MOVE ), self::ACTION_MOVE );
 			/* translators: %d: number of files that wait to be moved. */
 			echo '<p>' . esc_html( sprintf( _n( '%d file waits to be moved. This happens in the background; you can also move now.', '%d files wait to be moved. This happens in the background; you can also move now.', $misplaced, 'living-handbook' ), $misplaced ) ) . '</p>';
-			echo '<p><button type="submit" class="button" formaction="' . esc_url( $move ) . '" formmethod="post">' . esc_html__( 'Move now', 'living-handbook' ) . '</button></p>';
+			echo '<p>' . self::button( self::ACTION_MOVE, __( 'Move now', 'living-handbook' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button().
 		}
 
 		if ( 'nginx' === $server || 'open' === $last['result'] ) {
 			echo '<p>' . esc_html__( 'nginx reads no .htaccess. Add this to the server block of the site:', 'living-handbook' ) . '</p>';
 			echo '<textarea class="large-text code" rows="9" readonly>' . esc_textarea( ServerRules::nginx() ) . '</textarea>';
 		}
-		echo '<p class="description">' . esc_html__( 'A protected file shown on a public page appears there only to whoever may read its handbook.', 'living-handbook' ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'Deactivating the plugin keeps these files locked: the rule stays, and without the plugin nothing answers it. Deleting the plugin with "Also delete all handbook pages, handbooks and their data" ticked moves them back first.', 'living-handbook' ) . '</p>';
+
+		ProtectedFileUse::render_report();
+	}
+
+	/**
+	 * A button that sends its own form to admin-post.php.
+	 *
+	 * @since 0.84.0
+	 *
+	 * @param string $action admin-post action, also the nonce action.
+	 * @param string $label  Button text.
+	 * @return string Escaped HTML.
+	 */
+	public static function button( string $action, string $label ): string {
+		if ( array() === self::$forms ) {
+			add_action( 'admin_footer', array( __CLASS__, 'print_forms' ) );
+		}
+		self::$forms[ $action ] = true;
+
+		return '<button type="submit" class="button" form="' . esc_attr( self::form_id( $action ) ) . '">' . esc_html( $label ) . '</button>';
+	}
+
+	/**
+	 * Prints the forms of the buttons, outside the settings form.
+	 *
+	 * @return void
+	 */
+	public static function print_forms(): void {
+		foreach ( array_keys( self::$forms ) as $action ) {
+			echo '<form id="' . esc_attr( self::form_id( $action ) ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" hidden>';
+			echo '<input type="hidden" name="action" value="' . esc_attr( $action ) . '">';
+			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( $action ) ) . '">';
+			echo '</form>';
+		}
+	}
+
+	/**
+	 * The id of a button's form.
+	 *
+	 * @param string $action admin-post action.
+	 * @return string
+	 */
+	private static function form_id( string $action ): string {
+		return str_replace( '_', '-', $action ) . '-form';
 	}
 
 	/**
