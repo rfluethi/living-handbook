@@ -16,7 +16,7 @@ Vor den einzelnen Blöcken hilft es zu wissen, welche drei Seiten ein Handbuch h
 | **Einstiegsseite** | Die Startseite eines Handbuchs: Suche, Filter, Bereiche, zuletzt geändert. Wird für jedes Handbuch automatisch erzeugt. | `/handbook-set/<handbuch-slug>/` |
 | **Einzelseite** | Eine Handbuchseite: Navigation, Inhalt, Inhaltsverzeichnis, Abzeichen, Feedback, Metadaten. | `/handbook/<seiten-slug>/` |
 
-Die Einstiegsseite und die Einzelseite kommen mit Block-Templates, die die richtigen Blöcke bereits setzen, du musst sie also selten von Hand bauen. Die Übersicht ist eine gewöhnliche Seite: die Aktivierung legt eine namens „Handbuch" an, mit dem Block „Handbuch-Übersicht" bereits darauf, damit eine frische Installation etwas zeigt statt nichts. Ihr Slug ist `handbooks`, oder `handbook-overview`, wenn `living_handbook_post_type_slug` die Handbuchseiten selbst auf `handbooks` legt. Installationen von vor 0.76.0 behalten ihre Übersicht unter `handbook`; dort ist eine Unterseite der Übersicht nicht erreichbar, weil WordPress `/handbook/<slug>/` als Handbuchseite liest. Abhilfe ist, den Slug der Übersicht zu ändern. Weil es eine gewöhnliche Seite ist, kannst du sie verschieben, umgestalten oder durch eine eigene ersetzen. Ein automatisches Archiv unter `/handbook/` gibt es bewusst nicht, denn das wäre eine zweite, konkurrierende Übersicht, die du nicht gestalten kannst.
+Die Einstiegsseite und die Einzelseite kommen mit Block-Templates, die die richtigen Blöcke bereits setzen, du musst sie also selten von Hand bauen. Die Übersicht ist eine gewöhnliche Seite: die Aktivierung legt eine namens „Handbuch" an, mit dem Block „Handbuch-Übersicht" bereits darauf, damit eine frische Installation etwas zeigt statt nichts. Ihre Titelform ist `handbooks`, oder `handbook-overview`, wenn `living_handbook_post_type_slug` die Handbuchseiten selbst auf `handbooks` legt. Installationen von vor 0.76.0 behalten ihre Übersicht unter `handbook`; dort ist eine Unterseite der Übersicht nicht erreichbar, weil WordPress `/handbook/<slug>/` als Handbuchseite liest. Abhilfe ist, die Titelform der Übersicht zu ändern. Weil es eine gewöhnliche Seite ist, kannst du sie verschieben, umgestalten oder durch eine eigene ersetzen. Ein automatisches Archiv unter `/handbook/` gibt es bewusst nicht, denn das wäre eine zweite, konkurrierende Übersicht, die du nicht gestalten kannst.
 
 ## Handbuch-Übersicht (`living-handbook/overview`)
 
@@ -54,7 +54,7 @@ Die Ergebnisspalte der Startseite eines Handbuchs: die Bereiche des Handbuchs (s
 
 Die Suchleiste eines Handbuchs. Sie sucht im Handbuch und grenzt die Ergebnisspalte ein; die gesetzten Facetten reisen als versteckte Felder mit, damit eine Suche die Filter nicht stillschweigend verwirft. Mit JavaScript aktualisiert sich die Spalte beim Tippen, ohne wird das Formular abgeschickt und die Seite lädt mit der Suche in der URL neu.
 
-**Einstellungen:** *Beschriftung anzeigen* samt Wortlaut, Platzhaltertext, Aufschrift der Schaltfläche und deren Position (neben dem Feld, im Feld, oder keine). Ohne Schaltfläche sucht die Eingabetaste. Die Beschriftung steht in jedem Fall im Dokument: ein Suchfeld mit bloßem Platzhalter verliert seinen zugänglichen Namen, sobald etwas hineingeschrieben wird.
+**Einstellungen:** *Beschriftung anzeigen* samt Wortlaut, Platzhaltertext, Text des Buttons und dessen Position (neben dem Feld, im Feld, oder keine). Ohne Button sucht die Eingabetaste. Die Beschriftung steht in jedem Fall im Dokument: ein Suchfeld mit bloßem Platzhalter verliert seinen zugänglichen Namen, sobald etwas hineingeschrieben wird.
 
 Farben, Rahmen, Schrift und Abstände sind keine Einstellungen dieses Blocks, sondern seine `supports` in der Seitenleiste, dieselben, die die Kern-Blöcke nutzen. Was der Kern-Suchblock hat und dieser nicht, ist die ausklappbare Variante; sie bleibt weg, bis jemand sie verlangt.
 
@@ -64,11 +64,11 @@ Farben, Rahmen, Schrift und Abstände sind keine Einstellungen dieses Blocks, so
 
 Der Facettenfilter eines Handbuchs als eigener Block: Seitentyp, Thema, verantwortliche Rolle, Zielgruppe. Jede Facette trägt als Überschrift die Bezeichnung ihrer Taxonomie aus den Einstellungen (Seitentyp, Themen, Verantwortung, Zielgruppen), Filterleiste und Einstellungen nennen eine Taxonomie also gleich. Angeboten wird nur, was die Seiten dieses Handbuchs wirklich tragen; solange nichts gesetzt ist, bleibt der Block leer.
 
-Mit JavaScript filtert er die Ergebnisliste an Ort und Stelle, ohne lädt sein Absende-Knopf die Seite mit der Auswahl in der URL neu. Er steuert die Ergebnisspalte des Einstiegs-Blocks, auch wenn dieser an einer anderen Stelle derselben Seite sitzt.
+Mit JavaScript filtert er die Ergebnisliste an Ort und Stelle, ohne lädt sein Absende-Button die Seite mit der Auswahl in der URL neu. Er steuert die Ergebnisspalte des Einstiegs-Blocks, auch wenn dieser an einer anderen Stelle derselben Seite sitzt.
 
 **Einstellungen:** keine eigenen. Farben, Rahmen, Schrift und Abstände kommen aus den Block-`supports`.
 
-**Rendert auf:** einer Handbuch-Einstiegsseite, einer Einzelseite und einem Lernpfad (dort mit den Facetten des Handbuchs dieser Seite oder dieses Pfads). Ohne Ergebnisspalte auf derselben Seite schickt sein Absende-Knopf die Auswahl an die Einstiegsseite.
+**Rendert auf:** einer Handbuch-Einstiegsseite, einer Einzelseite und einem Lernpfad (dort mit den Facetten des Handbuchs dieser Seite oder dieses Pfads). Ohne Ergebnisspalte auf derselben Seite schickt sein Absende-Button die Auswahl an die Einstiegsseite.
 
 ## Handbuch-Menü (`living-handbook/menu`)
 
@@ -100,7 +100,7 @@ Zwei weitere Vorbehalte. Das Einhängen bildet das Markup des Core-Blocks Naviga
 
 ![](_attachments/handbook-navigation-en.png)
 
-Der Seitenbaum des aktuellen Handbuchs, als in sich geschlossene, einklappbare Liste, vom Plugin gestaltet. Ein weiteres Plugin ist nicht nötig. Die Titelzeile hat dieselbe Form wie jede Zeile mit Unterseiten: links ein Umschalt-Knopf, daneben der Handbuchname als gewöhnlicher Link auf die Einstiegsseite des Handbuchs. Es ist kein natives `<details>`-Element; der Umschalt-Knopf klappt die ganze Navigation auf oder zu, im geschlossenen Zustand trägt sie die Klasse `.living-handbook-nav.is-collapsed`. Auf dem Desktop verhält sie sich gleich wie auf schmalen Bildschirmen (dort startet sie eingeklappt). Die erste Ebene ist unter dem Titel eingerückt wie jede weitere Ebene. Der Baum ist auf das aktuelle Handbuch begrenzt und listet nie Seiten eines anderen, er wird bei jedem Aufruf frisch gebaut, und die aktuelle Seite wird automatisch markiert.
+Der Seitenbaum des aktuellen Handbuchs, als in sich geschlossene, einklappbare Liste, vom Plugin gestaltet. Ein weiteres Plugin ist nicht nötig. Die Titelzeile hat dieselbe Form wie jede Zeile mit Unterseiten: links ein Umschalt-Button, daneben der Handbuchname als gewöhnlicher Link auf die Einstiegsseite des Handbuchs. Es ist kein natives `<details>`-Element; der Umschalt-Button klappt die ganze Navigation auf oder zu, im geschlossenen Zustand trägt sie die Klasse `.living-handbook-nav.is-collapsed`. Auf dem Desktop verhält sie sich gleich wie auf schmalen Bildschirmen (dort startet sie eingeklappt). Die erste Ebene ist unter dem Titel eingerückt wie jede weitere Ebene. Der Baum ist auf das aktuelle Handbuch begrenzt und listet nie Seiten eines anderen, er wird bei jedem Aufruf frisch gebaut, und die aktuelle Seite wird automatisch markiert.
 
 **Einstellungen:** *Darstellung* wählt zwischen **Menü** (der ganze Baum ist zu sehen, nichts klappt ein) und **Akkordeon** (jeder Zweig mit Kindern klappt ein; der Zweig zur aktuellen Seite startet offen, der Rest geschlossen, und ein Schalter links am Zweig öffnet oder schließt ihn).
 
@@ -130,7 +130,7 @@ Die Templates setzen zwei Instanzen: eine klebende für den Desktop in der Seite
 
 ![](_attachments/handbook-feedback-en.png)
 
-Die Frage „War das hilfreich?" mit den Knöpfen Ja und Nein. Standardmäßig zählt eine Stimme pro Person und Seite, und nur Personen, die diese Seite lesen dürfen, stimmen ab; die Knöpfe erscheinen dann nur für Angemeldete. Ist in den Einstellungen **Öffentliches Feedback** eingeschaltet, sehen die Knöpfe auch abgemeldete Besuchende auf öffentlichen Seiten. Solche Stimmen speichern nichts Persönliches (kein Cookie, keine IP) und haben deshalb keine Begrenzung auf eine Stimme. Das Wartungs-Dashboard zeigt die Summen.
+Die Frage „War das hilfreich?" mit den Buttons Ja und Nein. Standardmäßig zählt eine Stimme pro Person und Seite, und nur Personen, die diese Seite lesen dürfen, stimmen ab; die Buttons erscheinen dann nur für Angemeldete. Ist in den Einstellungen **Öffentliches Feedback** eingeschaltet, sehen die Buttons auch abgemeldete Besuchende auf öffentlichen Seiten. Solche Stimmen speichern nichts Persönliches (kein Cookie, keine IP) und haben deshalb keine Begrenzung auf eine Stimme. Das Wartungs-Dashboard zeigt die Summen.
 
 **Rendert auf:** nur auf Einzelseiten.
 
@@ -138,7 +138,7 @@ Die Frage „War das hilfreich?" mit den Knöpfen Ja und Nein. Standardmäßig z
 
 ![](_attachments/handbook-page-meta-en.png)
 
-Die Metadaten-Fußzeile einer Einzelseite: erstellt, zuletzt geändert, zuletzt geprüft und die verantwortliche Rolle, jeweils mit der Person (Avatar und Name), wo eine zugewiesen ist. Die Zeile der Rolle fehlt, solange die Taxonomie Verantwortung ausgeschaltet ist (`living_handbook_enabled_taxonomies`); die Begriffe bleiben an der Seite. Das Prüfdatum trägt ein Aktualitäts-Abzeichen mit einem von vier Zuständen:
+Der Metadaten-Footer einer Einzelseite: erstellt, zuletzt geändert, zuletzt geprüft und die verantwortliche Rolle, jeweils mit der Person (Avatar und Name), wo eine zugewiesen ist. Die Zeile der Rolle fehlt, solange die Taxonomie Verantwortung ausgeschaltet ist (`living_handbook_enabled_taxonomies`); die Begriffe bleiben an der Seite. Das Prüfdatum trägt ein Aktualitäts-Abzeichen mit einem von vier Zuständen:
 
 | Abzeichen | Bedeutung |
 | --- | --- |
@@ -187,15 +187,15 @@ Die Liste wird für die lesende Person aufgelöst: eine Lektion, die gelöscht, 
 
 ## Lernpfad-Leiste (`living-handbook/path-nav`)
 
-Auf einer Handbuchseite, die aus einem Lernpfad geöffnet wurde: der Name des Pfads, «Lektion 3 von 9», und der Weg zur vorherigen und zur nächsten Lektion. Sie steht in der mitgelieferten Einzelseiten-Vorlage zweimal, über dem Titel und seit 0.83.0 noch einmal unter dem Text (`{"position":"bottom"}`), damit der Weg weiter dort steht, wo die Lektion endet; die beiden Navigationsbereiche tragen verschiedene Namen. Sie rendert überhaupt nichts, solange nicht alles zutrifft: die Adresse nennt einen Pfad, dieser Pfad existiert, die lesende Person darf ihn sehen, und diese Seite ist für sie eine seiner Lektionen. Ein veraltetes oder geratenes `living_handbook_path_id` ergibt darum eine gewöhnliche Seite, keine Fehlermeldung. Einen Pfad im Entwurf sehen alle, die ihn bearbeiten dürfen: in der Vorschau eines Lernpfad-Entwurfs zeigen die Lektionen die Leiste, Lernende sehen Entwürfe nicht.
+Auf einer Handbuchseite, die aus einem Lernpfad geöffnet wurde: der Name des Pfads, «Lektion 3 von 9», und der Weg zur vorherigen und zur nächsten Lektion. Sie steht in der mitgelieferten Einzelseiten-Template zweimal, über dem Titel und seit 0.83.0 noch einmal unter dem Text (`{"position":"bottom"}`), damit der Weg weiter dort steht, wo die Lektion endet; die beiden Navigationsbereiche tragen verschiedene Namen. Sie rendert überhaupt nichts, solange nicht alles zutrifft: die Adresse nennt einen Pfad, dieser Pfad existiert, die lesende Person darf ihn sehen, und diese Seite ist für sie eine seiner Lektionen. Ein veraltetes oder geratenes `living_handbook_path_id` ergibt darum eine gewöhnliche Seite, keine Fehlermeldung. Einen Pfad im Entwurf sehen alle, die ihn bearbeiten dürfen: in der Vorschau eines Lernpfad-Entwurfs zeigen die Lektionen die Leiste, Lernende sehen Entwürfe nicht.
 
 **Rendert auf:** Einzelseiten, die über einen Lernpfad geöffnet wurden.
 
 ## Vorherige und nächste Seite (`living-handbook/page-nav`)
 
-Unter dem Text einer Handbuchseite: die Seite davor und die Seite danach in der Lesereihenfolge des Handbuchs. Die Lesereihenfolge ist die Navigation mit allen Zweigen geöffnet, von oben nach unten gelesen: Auf eine Seite folgt ihre erste Unterseite, dann ihre nächste Schwesterseite, dann die nächste Schwesterseite des nächsten Vorfahren, der eine hat. Innerhalb einer Eltern-Seite gilt die Reihenfolge des Menüs und danach der Titel, wie in der Navigation.
+Unter dem Text einer Handbuchseite: die Seite davor und die Seite danach in der Lesereihenfolge des Handbuchs. Die Lesereihenfolge ist die Navigation mit allen Zweigen geöffnet, von oben nach unten gelesen: Auf eine Seite folgt ihre erste Unterseite, dann ihre nächste Schwesterseite, dann die nächste Schwesterseite des nächsten Vorfahren, der eine hat. Innerhalb einer übergeordneten Seite gilt die Reihenfolge des Menüs und danach der Titel, wie in der Navigation.
 
-`Frontend\PageNav` liest die Nachbarn nicht aus dem ganzen Seitenbaum, den der Navigations-Block auf derselben Seite eben erst aufgebaut hat. Die Klasse fragt nach der ersten Unterseite, nach den Schwesterseiten und, nur wo ein Zweig endet, nach den Schwesterseiten eines Vorfahren: einige Abfragen nach IDs unter einer Eltern-Seite, unabhängig von der Größe des Handbuchs. Jede läuft durch die Zugriffsschicht, und jeder Nachbar wird mit `AccessController::can_view_post()` geprüft, bevor er verlinkt wird.
+`Frontend\PageNav` liest die Nachbarn nicht aus dem ganzen Seitenbaum, den der Navigations-Block auf derselben Seite eben erst aufgebaut hat. Die Klasse fragt nach der ersten Unterseite, nach den Schwesterseiten und, nur wo ein Zweig endet, nach den Schwesterseiten eines Vorfahren: einige Abfragen nach IDs unter einer übergeordneten Seite, unabhängig von der Größe des Handbuchs. Jede läuft durch die Zugriffsschicht, und jeder Nachbar wird mit `AccessController::can_view_post()` geprüft, bevor er verlinkt wird.
 
 Der Block rendert nichts auf einer Seite ohne Nachbarn, auf einer Seite ohne Handbuch und solange die Seite als Lektion eines Lernpfads gelesen wird: Dort sagt die Lernpfad-Leiste, was als Nächstes kommt. Seit 0.83.0.
 
@@ -203,7 +203,7 @@ Der Block rendert nichts auf einer Seite ohne Nachbarn, auf einer Seite ohne Han
 
 ## Lernpfade dieses Handbuchs (`living-handbook/paths`)
 
-Die Lernpfade des Handbuchs, dessen Einstiegsseite das ist, je mit der Anzahl Lektionen, die es für diese Person hat. Der Block steht zuoberst in der mitgelieferten Einstiegs-Vorlage. Ein Lernpfad hat kein Archiv und steht in keiner Navigation, ohne diese Liste wäre er also nur erreichbar, wenn jemand seinen Link herumschickt. Ein Handbuch ohne Pfade rendert nichts.
+Die Lernpfade des Handbuchs, dessen Einstiegsseite das ist, je mit der Anzahl Lektionen, die es für diese Person hat. Der Block steht zuoberst in der mitgelieferten Einstiegs-Template. Ein Lernpfad hat kein Archiv und steht in keiner Navigation, ohne diese Liste wäre er also nur erreichbar, wenn jemand seinen Link herumschickt. Ein Handbuch ohne Pfade rendert nichts.
 
 **Rendert auf:** Handbuch-Einstiegsseiten.
 

@@ -47,7 +47,7 @@ Vermutlich liegt deine Übersicht noch unter `/handbook/`, wie bei Installatione
 <details>
 <summary>Wie ändere ich die Reihenfolge der Seiten in der Navigation?</summary>
 
-Über die Seiten-Attribute jeder Seite: Eltern-Seite und Reihenfolge. Bei importierten Handbüchern ordnest du stattdessen in den Quelldateien. Dort zählt die Zeile „Reihenfolge“ in den Transport-Metadaten. Details: [Seiten ordnen](erste-schritte/seiten-ordnen.md).
+Über die Seiten-Attribute jeder Seite: übergeordnete Seite und Reihenfolge. Bei importierten Handbüchern ordnest du stattdessen in den Quelldateien. Dort zählt die Zeile „Reihenfolge“ in den Transport-Metadaten. Details: [Seiten ordnen](erste-schritte/seiten-ordnen.md).
 
 </details>
 
@@ -73,9 +73,9 @@ Nein. Es bedeutet nur: Niemand hat die Seite innerhalb ihres Prüfintervalls bes
 </details>
 
 <details>
-<summary>Warum sehe ich die Feedback-Knöpfe „War das hilfreich?“ nicht?</summary>
+<summary>Warum sehe ich die Feedback-Buttons „War das hilfreich?“ nicht?</summary>
 
-Standardmäßig erscheinen die Knöpfe nur für angemeldete Personen, mit einer Stimme pro Person und Seite. In den [Einstellungen](die-einstellungen.md) lässt sich öffentliches Feedback einschalten; dann stimmen auf öffentlichen Seiten auch Abgemeldete ab. Details: [Feedback auswerten](pflege/feedback-auswerten.md).
+Standardmäßig erscheinen die Buttons nur für angemeldete Personen, mit einer Stimme pro Person und Seite. In den [Einstellungen](die-einstellungen.md) lässt sich öffentliches Feedback einschalten; dann stimmen auf öffentlichen Seiten auch Abgemeldete ab. Details: [Feedback auswerten](pflege/feedback-auswerten.md).
 
 </details>
 
@@ -89,7 +89,7 @@ Nein, standardmäßig bleiben alle Handbücher und Seiten erhalten. Entfernt wer
 <details>
 <summary>Sendet das Plugin Daten an GitHub oder sonst wohin?</summary>
 
-Inhalte deiner Website sendet es nirgendwohin. Zwei Dienste fragt es aber an. GitHub: Beim Import und bei der Synchronisation liest es nur die Adressen, die du selbst einträgst; mitgeschickt wird dabei nur, was in diesen Adressen steht. Und Gravatar: Die Fußzeile einer Handbuch-Seite zeigt Profilbilder, und die lädt WordPress standardmäßig bei Gravatar, also bei jedem Seitenaufruf im Browser der Lesenden. Das schaltest du unter **Einstellungen → Diskussion → Avatare anzeigen** für die ganze Website ab, oder im Block „Handbuch-Seiten-Meta“ mit **Personen anzeigen (Avatar und Name)**. Details: [GitHub-Synchronisation](inhalte/github-synchronisation.md).
+Inhalte deiner Website sendet es nirgendwohin. Zwei Dienste fragt es aber an. GitHub: Beim Import und bei der Synchronisation liest es nur die Adressen, die du selbst einträgst; mitgeschickt wird dabei nur, was in diesen Adressen steht. Und Gravatar: Der Footer einer Handbuch-Seite zeigt Profilbilder, und die lädt WordPress standardmäßig bei Gravatar, also bei jedem Seitenaufruf im Browser der Lesenden. Das schaltest du unter **Einstellungen → Diskussion → Avatare anzeigen** für die ganze Website ab, oder im Block „Handbuch-Seiten-Meta“ mit **Personen anzeigen (Avatar und Name)**. Details: [GitHub-Synchronisation](inhalte/github-synchronisation.md).
 
 </details>
 

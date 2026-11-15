@@ -10,7 +10,7 @@ Jede Seite trägt zwei Daten und ein Intervall:
 - **Zuletzt geprüft** ist der Zeitpunkt, an dem zuletzt jemand die Seite auf Richtigkeit durchgesehen hat, auch wenn nichts zu ändern war. Das setzt du von Hand, denn nur ein Mensch kann sagen „ich habe das gelesen und es stimmt noch".
 - **Prüfintervall** ist, wie lange eine Prüfung für diese Seite gilt. Schnelllebige Themen (Werkzeuge, externe Dienste) bekommen ein kurzes Intervall, stabile Themen (Grundsätze, Organisationsstruktur) ein langes.
 
-Aus Prüfdatum und Intervall berechnet das Plugin einen **Prüfstatus** und zeigt ihn als Badge in der Metadaten-Fußzeile der Seite.
+Aus Prüfdatum und Intervall berechnet das Plugin einen **Prüfstatus** und zeigt ihn als Badge im Metadaten-Footer der Seite.
 
 ## Die vier Zustände
 

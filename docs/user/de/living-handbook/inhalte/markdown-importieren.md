@@ -69,13 +69,13 @@ Auch die Bezeichnungen der Zeilen sind fest vorgegeben. Jede gibt es auf Deutsch
 | Prüfintervall | Review interval |
 | Slug | Slug |
 
-Was dahinter steht, gehört dir: Begriffe in der Sprache deines Handbuchs, der Seitentitel der Eltern-Seite, dein Textauszug. Die englischen Bezeichnungen brauchen Plugin-Version 0.83 oder neuer. Ein Export schreibt immer die deutschen, damit auch eine ältere Installation die Datei lesen kann.
+Was dahinter steht, gehört dir: Begriffe in der Sprache deines Handbuchs, der Seitentitel der übergeordneten Seite, dein Textauszug. Die englischen Bezeichnungen brauchen Plugin-Version 0.83 oder neuer. Ein Export schreibt immer die deutschen, damit auch eine ältere Installation die Datei lesen kann.
 
 **Wichtig:** Ab Plugin-Version 0.43 darf die Überschrift „Transport-Metadaten“ auch in Beispielen und Codeblöcken vorkommen. Der Import überspringt Codeblöcke und nimmt das letzte Vorkommen außerhalb davon. Ältere Versionen trennen dagegen am ersten Auftreten; dort schneidet ein zweites Vorkommen den Rest der Seite ab. Deshalb fehlt die Überschrift im Beispiel oben.
 
 Drei Zeilen brauchen eine Erklärung:
 
-* **Eltern-Seite** ordnet die Seite einer übergeordneten Seite zu. Genannt wird deren Titel. Die Eltern-Seite darf im selben Import erst später drankommen, das Zuordnen passiert am Schluss. Die Zeile ordnet die Seite nur unter einer Seite ein, die du bearbeiten darfst.
+* **Eltern-Seite** ordnet die Seite einer übergeordneten Seite zu. Genannt wird deren Titel. Die übergeordnete Seite darf im selben Import erst später drankommen, das Zuordnen passiert am Schluss. Die Zeile ordnet die Seite nur unter einer Seite ein, die du bearbeiten darfst.
 * **Reihenfolge** bestimmt die Position im Menü. Kleine Zahlen stehen oben. Seiten ohne Zahl folgen dahinter, alphabetisch. Nummeriere also nur, was eine feste Position braucht.
 * **Handbuch** darf zusätzlich ergänzt werden. Damit bestimmt die Datei ihr Ziel-Handbuch selbst und übersteuert die Auswahl auf der Import-Seite.
 
@@ -102,7 +102,7 @@ Die Bezeichnungen des Steckbriefs gelten auch hier, deutsch oder englisch, ebens
 
 ## Dieselbe Quelle noch einmal importieren
 
-Ein zweiter Import derselben Quelle legt keine Kopien an. Er aktualisiert die bestehenden Seiten. Deren Adresse bleibt gleich. Eine veröffentlichte Seite bleibt veröffentlicht. Titel, Inhalt und Zuordnung werden aus der Quelle aufgefrischt. Eine Ausnahme gibt es beim Ordner-Import: Er stellt auch die Struktur wieder her. Hast du eine Eltern-Seite von Hand geändert, wird das zurückgesetzt. Bei importierten Handbüchern ordnest du darum besser in den Dateien, über die Zeile „Reihenfolge“.
+Ein zweiter Import derselben Quelle legt keine Kopien an. Er aktualisiert die bestehenden Seiten. Deren Adresse bleibt gleich. Eine veröffentlichte Seite bleibt veröffentlicht. Titel, Inhalt und Zuordnung werden aus der Quelle aufgefrischt. Eine Ausnahme gibt es beim Ordner-Import: Er stellt auch die Struktur wieder her. Hast du eine übergeordnete Seite von Hand geändert, wird das zurückgesetzt. Bei importierten Handbüchern ordnest du darum besser in den Dateien, über die Zeile „Reihenfolge“.
 
 <details>
 <summary>Stolpersteine: Grenzen des Imports</summary>

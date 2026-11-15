@@ -7,7 +7,7 @@ Jede Handbuch-Seite wird nach vier Gruppen eingeordnet: Seitentyp, Thema, Zielgr
 
 Die Einordnung macht Seiten auffindbar. Aus ihr entstehen die Abzeichen auf jeder Seite und die Filter auf der Einstiegsseite. Damit das funktioniert, müssen alle Autorinnen und Autoren dieselben Begriffe verwenden. Darum sind die Begriffe zentral gepflegt und beim Schreiben wählst du nur noch aus. Das Plugin liefert für Seitentyp, Zielgruppe und Rolle Startwerte mit. Themen legst du selbst an, passend zu deinen Inhalten.
 
-Die Einordnung ist keine Navigation. Wo eine Seite steht, entscheidet die Eltern-Seite; die Einordnung sagt, was für eine Seite es ist und wen sie betrifft.
+Die Einordnung ist keine Navigation. Wo eine Seite steht, entscheidet die übergeordnete Seite; die Einordnung sagt, was für eine Seite es ist und wen sie betrifft.
 
 </details>
 

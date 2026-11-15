@@ -22,7 +22,7 @@ Diese Seite ist für alle, die den Code ändern. Die Grundsätze dahinter: lesen
 | Ability | Wer | Was sie liefert |
 | --- | --- | --- |
 | `living-handbook/list-handbooks` | angemeldet | Die lesbaren Handbücher mit Name, Titelform, Beschreibung, Adresse, Anzahl Seiten und Version des Handbuchs. |
-| `living-handbook/get-structure` | angemeldet | Den Seitenbaum eines Handbuchs, flach, in der Reihenfolge der Navigation, mit Tiefe und Eltern-Seite. Höchstens 1000 Seiten, `truncated` sagt, wenn es mehr waren. |
+| `living-handbook/get-structure` | angemeldet | Den Seitenbaum eines Handbuchs, flach, in der Reihenfolge der Navigation, mit Tiefe und übergeordneter Seite. Höchstens 1000 Seiten, `truncated` sagt, wenn es mehr waren. |
 | `living-handbook/search` | angemeldet | Bis zu 20 Seiten zu einer Volltextsuche, wahlweise in einem Handbuch und nach den vier Einordnungen. |
 | `living-handbook/get-page` | angemeldet | Eine Seite nach ID oder Adresse, ihr Text als Markdown mit Überschriften, Listen und Tabellen. Höchstens 100 000 Zeichen. |
 | `living-handbook/list-due-pages` | `edit_others_posts` | Überfällige, fällige und ungeprüfte Seiten und Seiten ohne prüfende Person, die dringendsten zuerst. |
@@ -41,7 +41,7 @@ Jede Seite in einer Antwort trägt ihre Adresse und ihren Prüfstatus (`ok`, `du
 
 Handbücher laufen über `Pages::handbook()` oder `Pages::readable_handbooks()`, beide mit `AccessController::can_view_term()`. Ein Handbuch oder eine Seite, die es nicht gibt, und eines, das das Konto nicht lesen darf, geben denselben Fehler `living_handbook_not_found` mit derselben Meldung. Eine Antwort verrät also nicht, was existiert.
 
-Der Aufbau folgt der Navigation: Eine Seite, die das Konto nicht lesen darf, steht nicht in `PageTree::children_map()`, und ihre Unterseiten werden nicht erreicht. Eine Seite, die nur für den KI-Zugang wegfällt (ausgeschlossen oder mit Passwort), nimmt nichts mit: Ihre Unterseiten rücken zu ihrer Eltern-Seite hoch.
+Der Aufbau folgt der Navigation: Eine Seite, die das Konto nicht lesen darf, steht nicht in `PageTree::children_map()`, und ihre Unterseiten werden nicht erreicht. Eine Seite, die nur für den KI-Zugang wegfällt (ausgeschlossen oder mit Passwort), nimmt nichts mit: Ihre Unterseiten rücken zu ihrer übergeordneten Seite hoch.
 
 `get-page` lässt in jedem Handbuch, das nicht öffentlich ist, die Adressen hochgeladener Dateien weg. Der Dateischutz deckt die Dateien, die an einer Seite eines solchen Handbuchs hängen, nicht jede Datei, auf die eine Seite verweist, und eine Adresse, die bei einem KI-Anbieter gelandet ist, hat die Website nicht mehr in der Hand. Der Linktext und der Alternativtext eines Bildes bleiben.
 

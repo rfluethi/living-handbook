@@ -104,7 +104,7 @@ add_filter(
 
 ### `living_handbook_uninstall_remove_content`
 
-Filtert, ob beim Löschen des Plugins auch alle Handbuch-Inhalte entfernt werden. Standardmäßig behält die Deinstallation deine Inhalte und entfernt nur die eigenen Optionen und Caches des Plugins; dieselbe Wahl gibt es als Häkchen auf der Einstellungsseite. Dieser Filter wird mit dem Häkchen ODER-verknüpft, `true` erzwingt also die vollständige Entfernung auch bei ausgeschalteter Option: die Handbuch-Seiten, die Handbücher und ihre Metadaten, die vier geseedeten Einordnungs-Taxonomien, die bei der Aktivierung angelegte Übersichtsseite und alle im Site-Editor bearbeiteten Vorlagen. Dateien der Mediathek bleiben in jedem Fall stehen, auch die zu Handbuch-Seiten hochgeladenen.
+Filtert, ob beim Löschen des Plugins auch alle Handbuch-Inhalte entfernt werden. Standardmäßig behält die Deinstallation deine Inhalte und entfernt nur die eigenen Optionen und Caches des Plugins; dieselbe Wahl gibt es als Häkchen auf der Einstellungsseite. Dieser Filter wird mit dem Häkchen ODER-verknüpft, `true` erzwingt also die vollständige Entfernung auch bei ausgeschalteter Option: die Handbuch-Seiten, die Handbücher und ihre Metadaten, die vier geseedeten Einordnungs-Taxonomien, die bei der Aktivierung angelegte Übersichtsseite und alle im Website-Editor bearbeiteten Templates. Dateien der Mediathek bleiben in jedem Fall stehen, auch die zu Handbuch-Seiten hochgeladenen.
 
 Parameter:
 
@@ -282,11 +282,11 @@ Parameter:
 
 ### `living_handbook_export_user_identifier`
 
-Filtert, wie der Prüfer einer Seite im Export-Bündel benannt wird. Standard ist der Login, der in einer Datei, die die Website verlässt, weniger über die Person verrät als die E-Mail-Adresse. Der Import liest beides, ein Bündel mit E-Mail-Adressen wird also ebenfalls zugeordnet. Der Preis, offen gesagt: die Zuordnung über den Login scheitert, wo dieselbe Person am Ziel einen anderen Login hat; gibst du hier die E-Mail-Adresse zurück, wird über sie zugeordnet.
+Filtert, wie der Prüfer einer Seite im Export-Bündel benannt wird. Standard ist der Benutzername, der in einer Datei, die die Website verlässt, weniger über die Person verrät als die E-Mail-Adresse. Der Import liest beides, ein Bündel mit E-Mail-Adressen wird also ebenfalls zugeordnet. Der Preis, offen gesagt: die Zuordnung über den Benutzernamen scheitert, wo dieselbe Person am Ziel einen anderen Benutzernamen hat; gibst du hier die E-Mail-Adresse zurück, wird über sie zugeordnet.
 
 Parameter:
 
-- `string $identifier` Die Kennung des Prüfers. Standard ist der Login.
+- `string $identifier` Die Kennung des Prüfers. Standard ist der Benutzername.
 ### `living_handbook_heading_anchors`
 
 Bestimmt, ob die Überschriften h2, h3 und h4 einer Handbuch-Seite eine ID aus ihrem eigenen Text und daneben einen kleinen Link auf den Abschnitt bekommen. Standard: `true`.
@@ -302,7 +302,7 @@ Gibt einen bool zurück.
 
 Bestimmt, welche der vier klassifizierenden Taxonomien diese Website nutzt: Seitentyp, Thema, Verantwortung, Zielgruppe. Standard ist das, was die Ankreuzfelder unter **Handbuch → Einstellungen → Einordnung** sagen, und alle vier, solange nichts gespeichert wurde.
 
-Eine Taxonomie, die nicht in der Liste steht, verschwindet aus Spalte und Filter der Seitenliste, aus der Facette auf der Einstiegsseite, aus dem Abzeichen auf Seite und Karte, aus der Zeile „Verantwortliche Rolle“ in der Fußzeile (bei der Verantwortung), aus dem Feld in der Editor-Seitenleiste und aus der Zeile, die ein Import im Transport-Block liest. Registriert bleibt es, und gelöscht wird nichts: die Begriffe bleiben, die Seiten behalten sie, und wer es zurückstellt, bekommt jede Zuordnung unverändert wieder.
+Eine Taxonomie, die nicht in der Liste steht, verschwindet aus Spalte und Filter der Seitenliste, aus der Facette auf der Einstiegsseite, aus dem Abzeichen auf Seite und Karte, aus der Zeile „Verantwortliche Rolle“ im Footer (bei der Verantwortung), aus dem Feld in der Editor-Seitenleiste und aus der Zeile, die ein Import im Transport-Block liest. Registriert bleibt es, und gelöscht wird nichts: die Begriffe bleiben, die Seiten behalten sie, und wer es zurückstellt, bekommt jede Zuordnung unverändert wieder.
 
 Die Handbuch-Gruppierung (`living_handbook_set`) steht bewusst nicht zur Wahl. An ihr hängt der Zugriff, und eine Seite ohne Handbuch ist im Frontend unsichtbar.
 
@@ -316,7 +316,7 @@ Gibt ein Array von Taxonomie-Namen zurück; alles, was keines der vier ist, wird
 
 Bestimmt, ob das Modul Lernpfade aktiv ist. Standard ist das Ankreuzfeld unter **Handbuch → Einstellungen → Lernpfade**, und das ist aus.
 
-Ausschalten blendet den Beitragstyp, seinen Menüeintrag und seine Seiten aus, gelöscht wird nichts: die Pfade, ihre Texte und ihre Lektionslisten bleiben, und Einschalten bringt sie unverändert zurück. Was es nicht berührt: die Zugriffsregeln schützen Lernpfade in beiden Fällen, denn eine Website, die das Modul ausschaltet, hat ihre Pfade weiterhin in der Datenbank.
+Ausschalten blendet den Inhaltstyp, seinen Menüeintrag und seine Seiten aus, gelöscht wird nichts: die Pfade, ihre Texte und ihre Lektionslisten bleiben, und Einschalten bringt sie unverändert zurück. Was es nicht berührt: die Zugriffsregeln schützen Lernpfade in beiden Fällen, denn eine Website, die das Modul ausschaltet, hat ihre Pfade weiterhin in der Datenbank.
 
 Parameter:
 
@@ -357,7 +357,7 @@ Gibt einen float zurück.
 
 ### `living_handbook_static_export_page`
 
-Filtert das vollständige HTML-Dokument einer Seite im Website-Export, nachdem Links und Bilder darin auf die Dateien im ZIP zeigen. Hier hängt eine Website einen eigenen Kopf, einen Vertraulichkeitshinweis, ein Druck-Stylesheet oder eine eigene Fußzeile an einen Export, ohne das Plugin anzufassen.
+Filtert das vollständige HTML-Dokument einer Seite im Website-Export, nachdem Links und Bilder darin auf die Dateien im ZIP zeigen. Hier hängt eine Website einen eigenen Kopf, einen Vertraulichkeitshinweis, ein Druck-Stylesheet oder einen eigenen Footer an einen Export, ohne das Plugin anzufassen.
 
 Das Dokument wird genau so ins Archiv geschrieben, wie es zurückkommt: Was hier dazukommt, wird danach nicht mehr escaped, bereinigt oder geprüft.
 
@@ -373,7 +373,7 @@ Gibt einen String zurück.
 
 Filtert die Gestaltungen, die der Export-Bildschirm für eine statische Website anbietet. Jeder Eintrag hat einen Schlüssel, ein `label` und einen `css`-Block, der hinter das eigene Stylesheet des Exports gehängt wird. So ergänzt eine Website eine eigene Gestaltung, benennt die mitgelieferten um oder wirft weg, was sie nicht braucht.
 
-Es genügt, die `--lh-user-*`-Eigenschaften zu setzen, um alles umzufärben, was das Plugin zeichnet: Abzeichen, Karten, Prüfstatus-Farben und Metadaten-Fußzeile lesen sie über eine Fallback-Kette. Eine Gestaltung, die stattdessen einzelne Bausteine umstylt, muss bei jeder Änderung an diesen Bausteinen nachgezogen werden.
+Es genügt, die `--lh-user-*`-Eigenschaften zu setzen, um alles umzufärben, was das Plugin zeichnet: Abzeichen, Karten, Prüfstatus-Farben und Metadaten-Footer lesen sie über eine Fallback-Kette. Eine Gestaltung, die stattdessen einzelne Bausteine umstylt, muss bei jeder Änderung an diesen Bausteinen nachgezogen werden.
 
 Der Eintrag `site` lässt sich nicht entfernen. Auf ihn fällt eine unbekannte oder fehlende Wahl zurück, und ein Bildschirm ohne gültige Auswahl wäre schlimmer als eine ungewollte.
 
@@ -404,7 +404,7 @@ add_filter(
 
 ### `living_handbook_protected_files_handoff`
 
-Filtert, wie der Webserver das Senden einer geschützten Datei übernimmt. Standardmäßig liest PHP die Datei selbst, in Blöcken. Mit einem dieser Werte schickt das Plugin nur noch die Kopfzeilen und überlässt den Inhalt dem Server: `x-accel-redirect` (nginx, mit dem internen Ort aus [dateischutz.md](dateischutz.md)), `x-sendfile` (Apache mit `mod_xsendfile`) oder `x-litespeed-location` (LiteSpeed, ungeprüft). Schalte ihn nur ein, wenn der Server dafür eingerichtet ist: Eine Kopfzeile, die er nicht versteht, ergibt eine leere Datei.
+Filtert, wie der Webserver das Senden einer geschützten Datei übernimmt. Standardmäßig liest PHP die Datei selbst, in Blöcken. Mit einem dieser Werte schickt das Plugin nur noch die Header und überlässt den Inhalt dem Server: `x-accel-redirect` (nginx, mit dem internen Ort aus [dateischutz.md](dateischutz.md)), `x-sendfile` (Apache mit `mod_xsendfile`) oder `x-litespeed-location` (LiteSpeed, ungeprüft). Schalte ihn nur ein, wenn der Server dafür eingerichtet ist: Ein Header, den er nicht versteht, ergibt eine leere Datei.
 
 Parameter:
 

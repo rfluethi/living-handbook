@@ -4707,7 +4707,7 @@ msgstr "Platzhaltertext"
 
 #: assets/blocks.js:412
 msgid "Button text"
-msgstr "Beschriftung des Buttons"
+msgstr "Text des Buttons"
 
 #: assets/blocks.js:419
 msgid "Button position"

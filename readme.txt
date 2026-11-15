@@ -123,7 +123,7 @@ The page footer of a handbook page (the Handbook page meta block) shows the peop
 * New: the editor warns when a page shows a protected image or file from a handbook fewer people may read, because those readers see it missing. Settings, Access checks the recently changed public pages on demand.
 * Fixed: the buttons "Test the protection" and "Move now" under Settings, Access answered with an error page instead of doing their work.
 * Fixed: a search result ran a heading into the paragraph after it ("StepsOpen the page").
-* Improved: the German translation follows the glossary of WordPress more closely (Footer, Button, slug as Titelform, übergeordnete Seite).
+* Improved: the German translation and the German docs follow the glossary of WordPress more closely (Footer, Button, slug as Titelform, übergeordnete Seite, Template).
 * Developers: the Markdown import page is split into the screen, its REST routes, the ZIP reader and the media sideload; PHPStan runs at level 7.
 
 = 0.83.0 =

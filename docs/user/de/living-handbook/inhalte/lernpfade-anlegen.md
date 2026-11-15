@@ -1,6 +1,6 @@
 # Lernpfade anlegen
 
-Jemand fängt neu an, und du willst nicht sagen «lies mal das Handbuch». Ein Lernpfad ist die Antwort darauf: eine geordnete Auswahl von Seiten, die es in deinem Handbuch schon gibt, mit einem Weiter-Knopf von einer zur nächsten. Aus «lies das Handbuch» wird «arbeite diese neun Seiten in dieser Reihenfolge durch».
+Jemand fängt neu an, und du willst nicht sagen «lies mal das Handbuch». Ein Lernpfad ist die Antwort darauf: eine geordnete Auswahl von Seiten, die es in deinem Handbuch schon gibt, mit einem Weiter-Button von einer zur nächsten. Aus «lies das Handbuch» wird «arbeite diese neun Seiten in dieser Reihenfolge durch».
 
 <details>
 <summary>Konzept: Warum das kein Kurssystem ist</summary>
@@ -23,13 +23,13 @@ Ausschalten blendet alles wieder aus und löscht nichts. Deine Pfade, ihre Texte
 2. Gib ihm einen **Titel** («Onboarding Redaktion»), wähle rechts das **Handbuch**, zu dem er gehört, **speichere einmal und lade die Seite neu**. Erst danach weiß der Pfad, in welchem Handbuch er nach Lektionen suchen soll, und erst nach dem Neuladen zeigt der Kasten **Lektionen** das Suchfeld.
 3. Schreib in den Textbereich ein paar Sätze: für wen der Pfad gedacht ist, was am Ende sitzen soll, wie lange es etwa dauert. Dieser Text ist die Einstiegsseite.
 4. Im Kasten **Lektionen** tippst du in das Suchfeld. Angeboten werden veröffentlichte Seiten dieses Handbuchs. Ein Klick auf einen Treffer hängt ihn unten an die Liste an.
-5. Mit **Nach oben** und **Nach unten** bringst du die Liste in die richtige Reihenfolge, mit **Entfernen** fliegt eine Lektion wieder raus. Die Knöpfe funktionieren mit Maus und Tastatur gleichermaßen.
+5. Mit **Nach oben** und **Nach unten** bringst du die Liste in die richtige Reihenfolge, mit **Entfernen** fliegt eine Lektion wieder raus. Die Buttons funktionieren mit Maus und Tastatur gleichermaßen.
 6. Freiwillig: Gib einer Lektion eine **Abschnittsüberschrift**. Das Feld steht in der Liste über jeder Lektion. Die Überschrift steht auf der Einstiegsseite über dieser Lektion und fasst sie mit den folgenden zusammen, bis zur nächsten Überschrift: «Grundlagen», «Alltag», «Sonderfälle». Die Nummerierung läuft über die Abschnitte weiter. Eine Überschrift gehört zu ihrer Lektion und wandert mit ihr.
 7. **Veröffentlichen.**
 
 ## Was die Lesenden sehen
 
-Auf der Einstiegsseite des Pfads steht dein Text, darunter die nummerierte Liste der Lektionen, gegliedert nach deinen Abschnittsüberschriften, und ein Knopf **Start**. Neben jeder Lektion steht ihre Lesezeit, oben die Summe: «9 Lektionen, etwa 40 Minuten». Die Zeit wird aus der Zahl der Wörter berechnet, 200 Wörter pro Minute; Bilder, Diagramme und Codeblöcke zählen nicht mit, nimm sie also als Untergrenze. Auch die Einstiegsseite des Handbuchs zeigt die Summe neben jedem Pfad. Auf jeder Lektion erscheint über dem Titel eine schmale Leiste: der Name des Pfads, «Lektion 3 von 9», und die Wege zur vorherigen und zur nächsten Seite.
+Auf der Einstiegsseite des Pfads steht dein Text, darunter die nummerierte Liste der Lektionen, gegliedert nach deinen Abschnittsüberschriften, und ein Button **Start**. Neben jeder Lektion steht ihre Lesezeit, oben die Summe: «9 Lektionen, etwa 40 Minuten». Die Zeit wird aus der Zahl der Wörter berechnet, 200 Wörter pro Minute; Bilder, Diagramme und Codeblöcke zählen nicht mit, nimm sie also als Untergrenze. Auch die Einstiegsseite des Handbuchs zeigt die Summe neben jedem Pfad. Auf jeder Lektion erscheint über dem Titel eine schmale Leiste: der Name des Pfads, «Lektion 3 von 9», und die Wege zur vorherigen und zur nächsten Seite.
 
 Eine Lektion gilt als gelesen, sobald ihr Ende erreicht ist, also die untere Pfadleiste unter dem Text ins Bild kommt. Öffnen allein reicht nicht. Wer schon gelesen hat, sieht die erledigten Lektionen abgehakt, oben steht «3 von 9 Lektionen gelesen», und aus **Start** wird **Weiterlesen**, das direkt zur ersten offenen Lektion führt.
 
@@ -47,7 +47,7 @@ Einen Pfad im Entwurf sehen nur Personen, die ihn bearbeiten dürfen. In der Vor
 
 ## Wenn sich das Handbuch ändert
 
-Am Pfad ist nichts nachzuführen. Gespeichert sind Verweise und eine Reihenfolge, alles andere wird beim Lesen ermittelt. Eine Lektion fällt automatisch aus Liste, Nummerierung und Weiter-Knopf, sobald sie gelöscht, in den Entwurf zurückgesetzt oder in ein anderes Handbuch verschoben wird. Umbenannte oder verschobene Seiten erscheinen einfach mit ihrem neuen Titel.
+Am Pfad ist nichts nachzuführen. Gespeichert sind Verweise und eine Reihenfolge, alles andere wird beim Lesen ermittelt. Eine Lektion fällt automatisch aus Liste, Nummerierung und Weiter-Button, sobald sie gelöscht, in den Entwurf zurückgesetzt oder in ein anderes Handbuch verschoben wird. Umbenannte oder verschobene Seiten erscheinen einfach mit ihrem neuen Titel.
 
 Was der Pfad in dieser Etappe **nicht** tut: melden, dass sich eine Lektion wesentlich geändert hat und jemand sie nochmals lesen sollte. Das ist die zweite Etappe.
 

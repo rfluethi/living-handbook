@@ -4,7 +4,7 @@ Alle Optionen des Plugins auf einen Blick. Du findest sie unter **Handbuch → E
 
 ## GitHub-Sync
 
-**Automatischer Sync:** Wie oft WordPress die [mit GitHub verbundenen Seiten](inhalte/github-synchronisation.md) im Hintergrund aktualisiert. Zur Wahl stehen: aus, stündlich, zweimal täglich, täglich oder wöchentlich (Standard). Unabhängig davon wird eine Seite immer beim Speichern und über den Knopf **Jetzt synchronisieren** abgeglichen. Die Seite zeigt auch an, wann der nächste automatische Abgleich geplant ist.
+**Automatischer Sync:** Wie oft WordPress die [mit GitHub verbundenen Seiten](inhalte/github-synchronisation.md) im Hintergrund aktualisiert. Zur Wahl stehen: aus, stündlich, zweimal täglich, täglich oder wöchentlich (Standard). Unabhängig davon wird eine Seite immer beim Speichern und über den Button **Jetzt synchronisieren** abgeglichen. Die Seite zeigt auch an, wann der nächste automatische Abgleich geplant ist.
 
 ## Einordnung
 
@@ -15,7 +15,7 @@ Alle Optionen des Plugins auf einen Blick. Du findest sie unter **Handbuch → E
 * **Verantwortung:** Welche Rolle die Seite aktuell hält: Handbuch-Redaktion, GitHub-Fachperson. Eine Funktion, keine Person, damit die Angabe einen Weggang übersteht.
 * **Zielgruppen:** Für wen die Seite geschrieben ist: Alle Mitglieder, Content-Team, Koordination, Technik. Wer sie lesen sollte, nicht wer sie lesen darf; das regelt der Zugriff am Handbuch.
 
-Ab Werk sind alle vier eingeschaltet. Nutzt dein Team nur Themen, schalte die anderen drei ab, dann verschwinden sie überall: die Spalte und der Filter in der Seitenliste, die Facette auf der Einstiegsseite, das Abzeichen auf Seite und Karte, das Feld in der Editor-Seitenleiste und, bei der Verantwortung, die Zeile „Verantwortliche Rolle“ in der Fußzeile mit den Seitenangaben. Auch ein Import liest die zugehörige Zeile nicht mehr.
+Ab Werk sind alle vier eingeschaltet. Nutzt dein Team nur Themen, schalte die anderen drei ab, dann verschwinden sie überall: die Spalte und der Filter in der Seitenliste, die Facette auf der Einstiegsseite, das Abzeichen auf Seite und Karte, das Feld in der Editor-Seitenleiste und, bei der Verantwortung, die Zeile „Verantwortliche Rolle“ im Footer mit den Seitenangaben. Auch ein Import liest die zugehörige Zeile nicht mehr.
 
 **Gelöscht wird dabei nichts.** Die Begriffe bleiben bestehen, die Seiten behalten ihre Zuordnung, und sobald du eine Gruppe wieder einschaltest, ist alles unverändert da. Auch ein Bündel-Export nimmt weiterhin alle vier mit, damit beim Umzug auf eine andere Website nichts verloren geht, was diese hier nur ausblendet.
 
@@ -29,9 +29,9 @@ Das Handbuch selbst steht nicht in dieser Liste und lässt sich nicht abschalten
 
 ## Darstellung
 
-**Schriftgröße:** Ein Prozentwert für die Schrift, die das Plugin selbst setzt: Navigation, Inhaltsverzeichnis, Abzeichen, Kacheln und die Metadaten-Fußzeile. Der Text einer Seite bleibt unberührt, der gehört deinem Theme. 100 Prozent sind 16 Pixel, die Größe, für die das Plugin gestaltet ist. Setzt dein Theme größere Schrift, wirkt das Handbuch daneben klein; dann hilft ein Wert um 120 bis 130 Prozent. Alle Größen verschieben sich gemeinsam, ihr Verhältnis zueinander bleibt erhalten.
+**Schriftgröße:** Ein Prozentwert für die Schrift, die das Plugin selbst setzt: Navigation, Inhaltsverzeichnis, Abzeichen, Kacheln und den Metadaten-Footer. Der Text einer Seite bleibt unberührt, der gehört deinem Theme. 100 Prozent sind 16 Pixel, die Größe, für die das Plugin gestaltet ist. Setzt dein Theme größere Schrift, wirkt das Handbuch daneben klein; dann hilft ein Wert um 120 bis 130 Prozent. Alle Größen verschieben sich gemeinsam, ihr Verhältnis zueinander bleibt erhalten.
 
-**Elf Farbfelder:** Fläche, Text auf der Fläche, Akzent, je Hintergrund und Text für das Themen- und das Zielgruppen-Badge, dazu die vier Prüfstatus-Farben (Geprüft, Prüfung fällig, Prüfung überfällig, Nicht geprüft). Leer heißt: das Theme entscheidet. So wird das Plugin ausgeliefert, und so ist es gedacht. Fülle ein Feld nur dort aus, wo dein Theme daneben liegt, etwa weil seine Farbwerte nicht zu dem passen, was es tatsächlich anzeigt, oder weil der Kontrast zu schwach ist. Die Farbauswahl bietet dir die Palette deines Themes an, und mit **Löschen** kommst du zum Theme zurück. Die Schriftfarbe auf farbig gefüllten Knöpfen musst du nicht wählen: Das Plugin nimmt Schwarz oder Weiß, je nachdem, was auf deiner Akzentfarbe besser lesbar ist.
+**Elf Farbfelder:** Fläche, Text auf der Fläche, Akzent, je Hintergrund und Text für das Themen- und das Zielgruppen-Badge, dazu die vier Prüfstatus-Farben (Geprüft, Prüfung fällig, Prüfung überfällig, Nicht geprüft). Leer heißt: das Theme entscheidet. So wird das Plugin ausgeliefert, und so ist es gedacht. Fülle ein Feld nur dort aus, wo dein Theme daneben liegt, etwa weil seine Farbwerte nicht zu dem passen, was es tatsächlich anzeigt, oder weil der Kontrast zu schwach ist. Die Farbauswahl bietet dir die Palette deines Themes an, und mit **Löschen** kommst du zum Theme zurück. Die Schriftfarbe auf farbig gefüllten Buttons musst du nicht wählen: Das Plugin nimmt Schwarz oder Weiß, je nachdem, was auf deiner Akzentfarbe besser lesbar ist.
 
 Eine Seite trägt bis zu drei dieser kleinen Abzeichen, und sie sind mit Absicht farblich unterscheidbar: Der **Seitentyp** nimmt die Akzentfarbe, das **Thema** und die **Zielgruppe** je ihr eigenes Paar. Wenn du also nur den Hintergrund des Themen-Badges änderst, färbt sich genau ein Abzeichen, das ist kein Fehler. Den Seitentyp änderst du über den Akzent.
 

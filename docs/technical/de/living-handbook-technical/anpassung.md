@@ -2,13 +2,13 @@
 
 Das Plugin bringt Standardstile mit und stellt CSS Custom Properties bereit, damit du die Farben an dein Theme anpassen kannst, ohne das Plugin anzufassen. Typografie und Abstände kommen aus deinem Theme. Die Navigation ist ein eigenständiger, aufklappbarer Seitenbaum, den das Plugin rendert; alles, was das Plugin zeigt, ist sein eigenes Markup, gestaltet über die `--lh-*`-Variablen weiter unten.
 
-Leg deine Regeln in das plugin-eigene Feld **Eigenes CSS** unter **Handbuch → Einstellungen**: Es wird nur auf den Handbuch-Seiten geladen, beim Plugin gespeichert und beim Löschen des Plugins mit entfernt. Alternativ nutzt du den Site-Editor unter **Stile → Zusätzliches CSS** oder das Stylesheet deines Themes; beachte aber, dass CSS im Theme nach dem Entfernen des Plugins bestehen bleibt.
+Leg deine Regeln in das plugin-eigene Feld **Eigenes CSS** unter **Handbuch → Einstellungen**: Es wird nur auf den Handbuch-Seiten geladen, beim Plugin gespeichert und beim Löschen des Plugins mit entfernt. Alternativ nutzt du den Website-Editor unter **Stile → Zusätzliches CSS** oder das Stylesheet deines Themes; beachte aber, dass CSS im Theme nach dem Entfernen des Plugins bestehen bleibt.
 
 ## Ohne CSS
 
 **Handbuch → Einstellungen → Darstellung** hat die elf Farben, auf die es ankommt, und eine Schriftgröße, für den Fall, dass ein Theme daneben liegt: eines, dessen Farbwerte nicht zu dem passen, was es tatsächlich anzeigt, oder eines, dessen Kontrast zu schwach ist. Die Farbauswahl bietet die Palette des Themes als Felder an. Die Einstellungsseite ist in fünf Reiter geteilt, und jeder Reiter ist eine eigene Settings-Gruppe. Das ist nicht kosmetisch: `options.php` läuft über die Gruppe des abgeschickten Formulars und ruft für jede Option darin `update_option()` auf, mit `null` für die, die das Formular nicht mitgeschickt hat. Eine gemeinsame Gruppe über fünf Reiter würde also bei jedem Speichern die vier Reiter leeren, die gerade nicht auf dem Bildschirm sind.
 
-Zwei Farben sind bewusst keine Felder. Die Textfarbe auf einem gefüllten Akzent-Knopf (`--lh-on-accent`) wird aus dem Akzent abgeleitet, Schwarz oder Weiß, je nachdem, was den höheren Kontrast hat. Und das Seitentyp-Abzeichen nimmt den Akzent selbst (`--lh-accent-soft` auf `--lh-accent`). Deshalb färbt sich beim Setzen der Schlagwort-Fläche genau eines der drei Abzeichen unter einer Seite: Sie sind mit Absicht farblich unterscheidbar.
+Zwei Farben sind bewusst keine Felder. Die Textfarbe auf einem gefüllten Akzent-Button (`--lh-on-accent`) wird aus dem Akzent abgeleitet, Schwarz oder Weiß, je nachdem, was den höheren Kontrast hat. Und das Seitentyp-Abzeichen nimmt den Akzent selbst (`--lh-accent-soft` auf `--lh-accent`). Deshalb färbt sich beim Setzen der Schlagwort-Fläche genau eines der drei Abzeichen unter einer Seite: Sie sind mit Absicht farblich unterscheidbar.
 
 | Feld | Variable | Wo es landet |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Die Custom Properties sind auf den Frontend-Wrappern des Plugins deklariert. Am 
 	--lh-surface-text: var(--lh-user-surface-text, var(--wp--preset--color--contrast, #1d2327));
 	--lh-accent: var(--lh-user-accent, var(--wp--preset--color--accent, #2c5f8a));
 	--lh-on-accent: var(--lh-user-on-accent, #fff);
-	                           /* Text auf einem gefüllten Akzent-Knopf; die Einstellungen leiten ihn ab */
+	                           /* Text auf einem gefüllten Akzent-Button; die Einstellungen leiten ihn ab */
 
 	/* Linien und sekundärer Text werden aus Fläche und Textfarbe gemischt. */
 	--lh-border: color-mix(in srgb, var(--lh-surface-text) 14%, transparent);
@@ -133,7 +133,7 @@ Jeder Handbuch-Block bietet außerdem im Editor unter seinem Bereich **Erweitert
 ### Übersicht und Einstiegsseiten
 
 - `.living-handbook-overview`, `.living-handbook-entry`: die Block-Wrapper. Beide tragen zusätzlich einen Modifikator `--list` oder `--cards`, der die Einstellung Anzeige des Blocks widerspiegelt, zum Beispiel `.living-handbook-entry--list`.
-- `.living-handbook-start__search`, `.living-handbook-start__search-field`, `.living-handbook-start__search-label`, `.living-handbook-search__input`: die Suchleiste. Das Attribut `data-button-position` am Formular sagt, wo die Schaltfläche sitzt (`button-outside`, `button-inside`, `no-button`). Ihre eigenen Vorgaben stehen in `:where()`, das keine Spezifität hat: was in den Block-Einstellungen gesetzt wird, gewinnt ohne Kampf, und für eigenes CSS genügt eine einzelne Klasse.
+- `.living-handbook-start__search`, `.living-handbook-start__search-field`, `.living-handbook-start__search-label`, `.living-handbook-search__input`: die Suchleiste. Das Attribut `data-button-position` am Formular sagt, wo der Button sitzt (`button-outside`, `button-inside`, `no-button`). Ihre eigenen Vorgaben stehen in `:where()`, das keine Spezifität hat: was in den Block-Einstellungen gesetzt wird, gewinnt ohne Kampf, und für eigenes CSS genügt eine einzelne Klasse.
 - `.living-handbook-filterform`, `.living-handbook-facet`, `.living-handbook-facet__opt`, `.living-handbook-reset`: die Filterleiste, ihre Gruppen und der Zurücksetzen-Link. Der Kasten (Rahmen, Fläche, Innenabstand, klebender Versatz) steht aus demselben Grund in `:where()`. Die Filterleiste ist ein eigener Block, ihr Kasten sitzt deshalb am Formular selbst; Klassen wie `.living-handbook-aside` oder `.living-handbook-layout` gibt es nicht, eigenes CSS, das sie anspricht, greift ins Leere. Die Spalten der Einstiegsseite kommen aus dem Spalten-Block des Templates.
 - `.living-handbook-main`: die Ergebnisspalte, die eingetauscht wird, sobald eine Facette oder die Suche die Liste filtert. Während des Ladens trägt sie `aria-busy="true"`, was die Standardstile zum Abdunkeln nutzen.
 - `.living-handbook-entry__h`, `.living-handbook-count`, `.living-handbook-empty`: Abschnittsüberschriften, Ergebniszahl und der Leerzustand.
@@ -158,32 +158,32 @@ In der Anzeige als Liste verlieren die Karten ihren Rahmen und werden zu flachen
 ### Handbuch-Menü
 
 - `.living-handbook-menu`, `.living-handbook-menu__list`, `.living-handbook-menu__link`: die kompakte Handbuchliste für einen Header.
-- `.living-handbook-menu__toggle`: der Knopf, der die Liste auf schmalen Bildschirmen zusammenklappt. Der geöffnete Zustand ist `.living-handbook-menu.is-open`.
+- `.living-handbook-menu__toggle`: der Button, der die Liste auf schmalen Bildschirmen zusammenklappt. Der geöffnete Zustand ist `.living-handbook-menu.is-open`.
 
 ### Navigation
 
-Die Navigation ist kein natives `<details>`-Element. Ihre Titelzeile hat dieselbe Form wie jede Zeile mit Unterseiten: links ein Umschalt-Knopf, daneben der Handbuchtitel als gewöhnlicher Link auf die Einstiegsseite. Gestaltet wird alles vom Plugin über die `--lh-*`-Variablen weiter oben; ein weiteres Plugin ist nicht beteiligt.
+Die Navigation ist kein natives `<details>`-Element. Ihre Titelzeile hat dieselbe Form wie jede Zeile mit Unterseiten: links ein Umschalt-Button, daneben der Handbuchtitel als gewöhnlicher Link auf die Einstiegsseite. Gestaltet wird alles vom Plugin über die `--lh-*`-Variablen weiter oben; ein weiteres Plugin ist nicht beteiligt.
 
 - `.living-handbook-navwrap`: umschließt die Navigation und hält sie linksbündig.
 - `.living-handbook-nav`: die umrandete, klebende Navigation. Sie trägt `.living-handbook-nav--tree` (die Anzeige **Menü**, der ganze Baum offen) oder `.living-handbook-nav--accordion` (die Anzeige **Akkordeon**, die Äste klappen zu). Ist die ganze Navigation zugeklappt, kommt `.living-handbook-nav.is-collapsed` dazu.
-- `.living-handbook-nav__top`: die Titelzeile mit dem Umschalt-Knopf und dem Handbuchtitel als Link auf die Einstiegsseite. Die Schriftstärke des Titels setzt `--lh-nav-top-weight`.
-- `.living-handbook-nav__toggle--all`: der Umschalt-Knopf der Titelzeile, der die ganze Navigation auf- und zuklappt. Blende ihn nicht aus: auf schmalen Bildschirmen ist er die einzige Möglichkeit, die Navigation aus dem Weg zu räumen.
+- `.living-handbook-nav__top`: die Titelzeile mit dem Umschalt-Button und dem Handbuchtitel als Link auf die Einstiegsseite. Die Schriftstärke des Titels setzt `--lh-nav-top-weight`.
+- `.living-handbook-nav__toggle--all`: der Umschalt-Button der Titelzeile, der die ganze Navigation auf- und zuklappt. Blende ihn nicht aus: auf schmalen Bildschirmen ist er die einzige Möglichkeit, die Navigation aus dem Weg zu räumen.
 - `.living-handbook-nav__list`, `.living-handbook-nav__sublist`: der Baum und seine verschachtelten Ebenen. Die erste Ebene ist unter dem Titel eingerückt wie jede weitere Ebene.
 - `.living-handbook-nav__item`: eine Seite. Sie trägt `.has-children` bei einem Ast, `.is-current` bei der aktuellen Seite und `.is-open` bei einem offenen Ast.
 - `.living-handbook-nav__row`: die Zeile innerhalb eines Eintrags, die den Umschalter (oder einen Platzhalter) und den Seitenlink hält.
-- `.living-handbook-nav__toggle`, `.living-handbook-nav__spacer`: der Auf- und Zuklapp-Knopf eines Astes und der gleich breite Platzhalter, der die Beschriftungen der Blätter bündig hält.
+- `.living-handbook-nav__toggle`, `.living-handbook-nav__spacer`: der Auf- und Zuklapp-Button eines Astes und der gleich breite Platzhalter, der die Beschriftungen der Blätter bündig hält.
 
 ### Inhaltsverzeichnis
 
 - `.living-handbook-toc`, mit `--desktop` oder `--mobile`: die aufklappbare Box.
 - `.living-handbook-toc__summary`, `__list`, `__item`. Der Eintrag des Abschnitts, den du gerade liest, trägt `.is-active`.
 
-### Badges, Metadaten-Fußzeile und Feedback
+### Badges, Metadaten-Footer und Feedback
 
 - `.living-handbook-badges`, `.living-handbook-badge`, mit `--type`, `--audience`, `--ok`, `--due`, `--overdue` oder `--none`.
-- `.living-handbook-meta`, `.living-handbook-metagrid`, `.living-handbook-metagrid__item`, `__label`, `__date`. Die Fußzeile ist eine Beschreibungsliste (`dl`), Label und Wert sind `dt` und `dd`.
-- `.living-handbook-person`, `__avatar`, `__name`: die verantwortliche Person in der Fußzeile.
-- `.living-handbook-feedback`: die Zeile „War das hilfreich?" und ihre Knöpfe.
+- `.living-handbook-meta`, `.living-handbook-metagrid`, `.living-handbook-metagrid__item`, `__label`, `__date`. Der Footer ist eine Beschreibungsliste (`dl`), Label und Wert sind `dt` und `dd`.
+- `.living-handbook-person`, `__avatar`, `__name`: die verantwortliche Person im Footer.
+- `.living-handbook-feedback`: die Zeile „War das hilfreich?" und ihre Buttons.
 - `.living-handbook-visually-hidden`: Text, der nur für Screenreader sichtbar ist (zum Beispiel die Prüfstatus-Beschriftung auf einer Karte). Halte ihn visuell verborgen, aber für assistive Technik lesbar.
 
 ## Barrierefreiheit: was du nicht entfernen solltest
@@ -192,7 +192,7 @@ Die Standardstile enthalten einige Regeln, die es aus Gründen der Barrierefreih
 
 - **Fokusringe.** Jedes interaktive Element erhält bei `:focus-visible` eine sichtbare Umrandung. Themes entfernen den Browser-Standard häufig, das Plugin stellt ihn wieder her. Wenn du ihn umgestaltest, behalte eine Umrandung bei, die sich klar von deinem Hintergrund abhebt.
 - **Reduzierte Bewegung.** Die Hover-Bewegung der Karten und das Einblenden beim Laden werden unter `prefers-reduced-motion: reduce` abgeschaltet, und das Inhaltsverzeichnis springt dann, statt sanft zu scrollen. Wenn du eigene Animationen ergänzt, pack sie in dieselbe Media Query.
-- **Der Vergrößern-Knopf.** Ein Bild oder ein Diagramm, das sich vergrößern lässt, steckt in einem echten `<button class="living-handbook-zoom">`, ist also mit der Tastatur erreichbar und auslösbar und sagt an, was es tut. Der Knopf eines Diagramms nimmt die volle Spaltenbreite ein, weil ein Diagramm auf die Breite gezeichnet wird, die es bekommt, und sonst zusammenfällt. Wenn du den Knopf umgestaltest, mach kein gewöhnliches Element daraus und lass die Breite von `.living-handbook-zoom--diagram` in Ruhe.
+- **Der Vergrößern-Button.** Ein Bild oder ein Diagramm, das sich vergrößern lässt, steckt in einem echten `<button class="living-handbook-zoom">`, ist also mit der Tastatur erreichbar und auslösbar und sagt an, was es tut. Der Button eines Diagramms nimmt die volle Spaltenbreite ein, weil ein Diagramm auf die Breite gezeichnet wird, die es bekommt, und sonst zusammenfällt. Wenn du den Button umgestaltest, mach kein gewöhnliches Element daraus und lass die Breite von `.living-handbook-zoom--diagram` in Ruhe.
 - **Die Klickflächen.** Die kleinen Bedienelemente behalten eine Mindesthöhe von 24 Pixeln (WCAG 2.5.8). Kleiner werden sie schwer zu treffen, auf einem Touchscreen und für alle mit unruhiger Hand.
 
 ```css

@@ -27,9 +27,9 @@ Willst du mehrere davon, wiederhole das mit einem anderen Ziel-Handbuch. Zwei Ha
 
 Der Haken ist gesetzt, und das ist für den Normalfall richtig: die Seiten sind im Editor gesperrt und ein späteres Laden frischt sie auf, das Handbuch folgt also dem Plugin.
 
-Nimm den Haken weg, wenn du ein mitgeliefertes Handbuch als Vorlage für dein eigenes nehmen willst. Dann kommen die Seiten als gewöhnliche Handbuch-Seiten an, die du frei bearbeitest. Der Preis: sie altern. Ein Plugin-Update rührt sie nicht mehr an, und was sich in der Vorlage ändert, erfährst du nicht. Auch ein späteres Laden in dasselbe Handbuch lässt diese Seiten unangetastet, deine Änderungen bleiben also erhalten, und die Ergebnisliste sagt das. Willst du für eine solche Seite doch die frische Fassung, lege sie zuerst in den Papierkorb und lade dann neu.
+Nimm den Haken weg, wenn du ein mitgeliefertes Handbuch als Ausgangspunkt für dein eigenes nehmen willst. Dann kommen die Seiten als gewöhnliche Handbuch-Seiten an, die du frei bearbeitest. Der Preis: sie altern. Ein Plugin-Update rührt sie nicht mehr an, und was sich am mitgelieferten Handbuch ändert, erfährst du nicht. Auch ein späteres Laden in dasselbe Handbuch lässt diese Seiten unangetastet, deine Änderungen bleiben also erhalten, und die Ergebnisliste sagt das. Willst du für eine solche Seite doch die frische Fassung, lege sie zuerst in den Papierkorb und lade dann neu.
 
-![Die Import-Seite mit geöffnetem Reiter „App-Handbuch“, markiert sind die Auswahl „Laden in“ und der Lade-Knopf.](../assets/import-app-handbuch.webp)
+![Die Import-Seite mit geöffnetem Reiter „App-Handbuch“, markiert sind die Auswahl „Laden in“ und der Lade-Button.](../assets/import-app-handbuch.webp)
 
 ## Ergebnis
 

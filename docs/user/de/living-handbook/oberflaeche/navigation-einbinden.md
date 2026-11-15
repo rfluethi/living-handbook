@@ -34,7 +34,7 @@ Der Menüpunkt bleibt bestehen und bekommt ein Untermenü. Darin erscheinen die 
 
 * **Nur der Block „Navigation“ wird unterstützt.** Der klassische Menü-Editor unter **Design → Menüs** bleibt unberührt. Eine dort eingetragene Klasse hat keine Wirkung.
 * **Die Klasse muss exakt stimmen:** `has-handbook-menu`. Varianten wie `has-handbook-menu-alt` werden ignoriert.
-* **Alternative ohne Theme-Menü:** Der Block **Handbuch-Menü** zeigt dieselbe Liste als eigenständigen Block. Du kannst ihn überall platzieren, etwa im Header-Template. Auf schmalen Bildschirmen klappt er hinter einem Knopf zusammen.
+* **Alternative ohne Theme-Menü:** Der Block **Handbuch-Menü** zeigt dieselbe Liste als eigenständigen Block. Du kannst ihn überall platzieren, etwa im Header-Template. Auf schmalen Bildschirmen klappt er hinter einem Button zusammen.
 
 </details>
 

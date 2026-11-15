@@ -1,10 +1,10 @@
 # Erste Schritte
 
-Von der frischen Installation bis zur ersten Seite, die Besucherinnen wirklich sehen. Das geht den ganzen Weg einmal durch; die tieferen Nachschlagewerke (Blöcke, Vorlagen, Import, Wartung) sind am Ende verlinkt.
+Von der frischen Installation bis zur ersten Seite, die Besucherinnen wirklich sehen. Das geht den ganzen Weg einmal durch; die tieferen Nachschlagewerke (Blöcke, Templates, Import, Wartung) sind am Ende verlinkt.
 
 ## Bevor du anfängst
 
-- **WordPress 6.8 oder neuer, mit einem Block-Theme.** Einstiegsseite, Einzelseite und Navigation bestehen aus Block-Vorlagen, ein klassisches Theme rendert sie deshalb nicht.
+- **WordPress 6.8 oder neuer, mit einem Block-Theme.** Einstiegsseite, Einzelseite und Navigation bestehen aus Block-Templates, ein klassisches Theme rendert sie deshalb nicht.
 - **PHP 8.1 oder neuer.**
 - **Eine Website oder eine Website eines Netzwerks.** In einem Multisite aktivierst du es auf jeder Website, die es braucht; die netzwerkweite Aktivierung wird nicht unterstützt. Jede Website behält ihre eigenen Handbücher, Einstellungen, ihre Tabelle der erfolglosen Suchen und ihren Schutzordner.
 
@@ -57,7 +57,7 @@ Die Zuständigkeit wird über die **Rolle** vergeben, nicht über die Person, ei
 
 ## 5. Der Seite einen Platz in der Navigation geben
 
-Die Navigation je Handbuch entsteht aus der Seitenhierarchie, nicht aus einem Menü, das du von Hand pflegst. Setz in der Editor-Seitenleiste unter **Seiten-Attribute** eine **Eltern-Seite** und eine **Reihenfolge**. Oberste Seiten werden zu den Bereichen, die auf der Einstiegsseite erscheinen; ihre Unterseiten werden zur verschachtelten Navigation. Eine Seite ohne Eltern-Seite ist ein oberster Bereich.
+Die Navigation je Handbuch entsteht aus der Seitenhierarchie, nicht aus einem Menü, das du von Hand pflegst. Setz in der Editor-Seitenleiste unter **Seiten-Attribute** eine **Übergeordnete Seite** und eine **Reihenfolge**. Oberste Seiten werden zu den Bereichen, die auf der Einstiegsseite erscheinen; ihre Unterseiten werden zur verschachtelten Navigation. Eine Seite ohne übergeordnete Seite ist ein oberster Bereich.
 
 ## 6. Anschauen
 
@@ -65,9 +65,9 @@ Dein Handbuch hat jetzt drei Flächen:
 
 - Die **Übersichtsseite** („Handbuch") listet jedes Handbuch auf, das die Besucherin lesen darf.
 - Die **Einstiegsseite** unter `/handbook-set/<handbook-slug>/` ist die Startseite eines Handbuchs: Suche, Filter, Bereichskacheln und zuletzt aktualisierte Seiten.
-- Jede **Einzelseite** unter `/handbook/<page-slug>/` zeigt die Navigation, den Inhalt, das Inhaltsverzeichnis, die Badges, die Feedback-Frage und die Metadaten-Fußzeile.
+- Jede **Einzelseite** unter `/handbook/<page-slug>/` zeigt die Navigation, den Inhalt, das Inhaltsverzeichnis, die Badges, die Feedback-Frage und den Metadaten-Footer.
 
-Einstiegsseite und Einzelseite bringen Block-Vorlagen mit, die die richtigen Blöcke bereits platzieren, du musst sie also selten von Hand bauen. Was jeder Block tut und wo er erscheint, steht in [bloecke.md](bloecke.md).
+Einstiegsseite und Einzelseite bringen Block-Templates mit, die die richtigen Blöcke bereits platzieren, du musst sie also selten von Hand bauen. Was jeder Block tut und wo er erscheint, steht in [bloecke.md](bloecke.md).
 
 ## Wie es weitergeht
 

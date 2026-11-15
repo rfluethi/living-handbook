@@ -11,7 +11,7 @@ Der Normalfall ist **In WordPress gepflegt**: Du bearbeitest die Seite direkt in
 
 ## Schritte
 
-Dafür braucht dein Konto das Recht, Dateien hochzuladen, also mindestens die WordPress-Rolle Autor. Ein Abgleich legt die Bilder der Datei in der Mediathek ab. Mit der Rolle Mitarbeiter ist die Wahl **Aus GitHub synchronisiert** darum ausgegraut, und den Knopf **Jetzt synchronisieren** gibt es nicht.
+Dafür braucht dein Konto das Recht, Dateien hochzuladen, also mindestens die WordPress-Rolle Autor. Ein Abgleich legt die Bilder der Datei in der Mediathek ab. Mit der Rolle Mitarbeiter ist die Wahl **Aus GitHub synchronisiert** darum ausgegraut, und den Button **Jetzt synchronisieren** gibt es nicht.
 
 1. Öffne die Seite im Editor und suche den Kasten **Quelle**.
 2. Stelle die Quelle auf **Aus GitHub synchronisiert**.
@@ -25,13 +25,13 @@ Die Seite zeigt den Stand der Datei auf GitHub. Künftig aktualisiert sie sich s
 ```mermaid
 graph TD;
   A["Beim Speichern der Seite"] --> S["Abgleich: Datei holen, Seite neu aufbauen"];
-  B["Von Hand: Knopf 'Jetzt synchronisieren'"] --> S;
+  B["Von Hand: Button 'Jetzt synchronisieren'"] --> S;
   C["Automatisch nach Zeitplan"] --> S;
   S --> D["Seite zeigt den aktuellen Stand"];
   S -->|"Fehler"| E["Seite behält den alten Stand, Hinweis in der Verwaltung"];
 ```
 
-Den Zeitplan stellst du in den [Einstellungen](../die-einstellungen.md) ein: aus, stündlich, zweimal täglich, täglich oder wöchentlich. Auf einer neuen Installation ist wöchentlich eingestellt. „Aus“ heißt nur: kein automatischer Abgleich. Beim Speichern und per Knopf wird trotzdem abgeglichen.
+Den Zeitplan stellst du in den [Einstellungen](../die-einstellungen.md) ein: aus, stündlich, zweimal täglich, täglich oder wöchentlich. Auf einer neuen Installation ist wöchentlich eingestellt. „Aus“ heißt nur: kein automatischer Abgleich. Beim Speichern und per Button wird trotzdem abgeglichen.
 
 <details>
 <summary>Stolpersteine: Wenn ein Abgleich fehlschlägt</summary>

@@ -4,7 +4,7 @@ Dateien von Seiten aus Handbüchern, die nicht öffentlich sind, liegen in einem
 
 ## Ablage
 
-Eine Datei gehört in den Schutzordner `wp-content/uploads/living-handbook-protected/JJJJ/MM/`, wenn ihre Elternseite ein geschützter Inhaltstyp ist (Handbuch-Seite, Lernpfad, siehe `AccessController::guarded_post_types()`) und ihr Handbuch nicht öffentlich ist. Eine Seite ohne Handbuch zählt als geschützt, weil sie noch niemandem sagt, wer sie lesen darf. Die Entscheidung trifft `ProtectedFiles::protects()`. Alle übrigen Dateien bleiben, wo WordPress sie ablegt.
+Eine Datei gehört in den Schutzordner `wp-content/uploads/living-handbook-protected/JJJJ/MM/`, wenn ihre übergeordnete Seite ein geschützter Inhaltstyp ist (Handbuch-Seite, Lernpfad, siehe `AccessController::guarded_post_types()`) und ihr Handbuch nicht öffentlich ist. Eine Seite ohne Handbuch zählt als geschützt, weil sie noch niemandem sagt, wer sie lesen darf. Die Entscheidung trifft `ProtectedFiles::protects()`. Alle übrigen Dateien bleiben, wo WordPress sie ablegt.
 
 Im Schutzordner liegen die Hauptdatei, jede Bildgröße und bei großen Bildern das Original neben der `-scaled`-Fassung. `_wp_attached_file` und `meta['file']` tragen den Pfad mit dem Präfix `living-handbook-protected/`, `wp_get_attachment_url()` liefert also die Adresse im Schutzordner.
 
@@ -13,7 +13,7 @@ Im Schutzordner liegen die Hauptdatei, jede Bildgröße und bei großen Bildern 
 Verschoben wird in diesen Fällen:
 
 - **Beim Hochladen** auf eine Seite eines nicht öffentlichen Handbuchs, im Filter `wp_generate_attachment_metadata`, nachdem WordPress die Bildgrößen erzeugt hat. Früher geht es nicht: WordPress erzeugt die Größen aus dem Pfad, in den es hochgeladen hat, und schreibt diesen Pfad in die Metadaten. Eine Datei ohne Metadaten prüft das Plugin am Ende der Anfrage (`shutdown`), nicht über die Warteschlange, damit kein Durchgang neben einem laufenden Upload die Hauptdatei wegnimmt.
-- **Beim Wechsel der Elternseite** einer Datei (`attachment_updated`).
+- **Beim Wechsel der übergeordneten Seite** einer Datei (`attachment_updated`).
 - **Beim Wechsel einer Seite** in ein anderes Handbuch (`set_object_terms`). Bis 20 Dateien sofort, mehr über die Warteschlange.
 - **Beim Wechsel der Sichtbarkeit** eines Handbuchs (`added_term_meta`, `updated_term_meta`): alle Dateien seiner Seiten über die Warteschlange.
 - **Nach dem Update auf 0.79.0** einmal über alle Dateien von Handbuch-Seiten.
@@ -31,9 +31,9 @@ Der Bündel-Import hängt jede eingespielte Datei an die erste importierte Seite
 Die Serverregel schreibt jede Anfrage an den Schutzordner auf `index.php?living_handbook_file=JJJJ/MM/name` um. `FileDelivery` beantwortet sie auf `parse_request` und beendet die Anfrage.
 
 - **Pfad:** Bevorzugt aus `REQUEST_URI`, weil nginx den Pfad unkodiert in die Abfrage kopiert. Abgelehnt werden leere Teile, `.`, `..`, Backslash und Nullbyte. Nach `realpath()` muss die Datei im Schutzordner liegen, ein Symlink nach draußen ergibt 404. Nur eine Datei, zu der ein Anhang gehört (Hauptdatei, Größe oder Original), wird ausgeliefert.
-- **Zugriff:** Wer den Anhang bearbeiten darf (`edit_post`), bekommt ihn. Sonst entscheidet `AccessController::can_view_post()` der Elternseite. Eine Seite, die nicht veröffentlicht ist, verlangt zusätzlich `read_post`, eine Seite mit Passwort gibt ihre Dateien nicht heraus. Eine Datei, deren Seite keinen Schutz mehr braucht, wird ausgeliefert, bis die Warteschlange sie zurückgelegt hat.
+- **Zugriff:** Wer den Anhang bearbeiten darf (`edit_post`), bekommt ihn. Sonst entscheidet `AccessController::can_view_post()` der übergeordneten Seite. Eine Seite, die nicht veröffentlicht ist, verlangt zusätzlich `read_post`, eine Seite mit Passwort gibt ihre Dateien nicht heraus. Eine Datei, deren Seite keinen Schutz mehr braucht, wird ausgeliefert, bis die Warteschlange sie zurückgelegt hat.
 - **Abgelehnt:** Ein Gast, der die Datei direkt öffnet (`Sec-Fetch-Dest: document`, bei älteren Browsern `Accept: text/html`), bekommt 302 zur Anmeldung. Ein eingebettetes Bild und jede angemeldete Person ohne Zugriff bekommen 403.
-- **Kopfzeilen:** `Content-Type` aus `wp_check_filetype()`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, max-age=0, must-revalidate`, `Last-Modified`, `ETag` mit 304, `Range` mit 206 und 416. SVG, HTML und XML kommen mit `Content-Security-Policy: … sandbox`, damit eingebettetes Skript nicht läuft. Bilder, Video, Audio, PDF und Text kommen `inline`, alles andere als Download.
+- **Header:** `Content-Type` aus `wp_check_filetype()`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, max-age=0, must-revalidate`, `Last-Modified`, `ETag` mit 304, `Range` mit 206 und 416. SVG, HTML und XML kommen mit `Content-Security-Policy: … sandbox`, damit eingebettetes Skript nicht läuft. Bilder, Video, Audio, PDF und Text kommen `inline`, alles andere als Download.
 
 ### Übergabe an den Webserver
 
@@ -45,7 +45,7 @@ Standardmäßig liest PHP die Datei in Blöcken von 1 MB. Für große Dateien lo
 | `x-sendfile` | Apache | Das Modul `mod_xsendfile` mit `XSendFilePath` auf den Schutzordner. |
 | `x-litespeed-location` | LiteSpeed | Ungeprüft. Der interne Abruf geht womöglich noch einmal durch die `.htaccess` und damit zurück an WordPress. Vor dem Einschalten auf einem echten LiteSpeed prüfen. |
 
-Die Übergabe ist nicht automatisch: Eine Kopfzeile, die der Server nicht versteht, ergibt eine leere Datei, und von PHP aus lässt sich nicht sehen, ob nginx den internen Ort kennt.
+Die Übergabe ist nicht automatisch: Ein Header, den der Server nicht versteht, ergibt eine leere Datei, und von PHP aus lässt sich nicht sehen, ob nginx den internen Ort kennt.
 
 ## Serverregeln
 
@@ -83,9 +83,9 @@ location /lh-protected-internal/ {
 
 | Ergebnis | Woran erkannt | Bedeutung |
 | --- | --- | --- |
-| `protected` | Kopfzeile `X-Living-Handbook-Protected` | Das Plugin hat geantwortet. |
+| `protected` | Header `X-Living-Handbook-Protected` | Das Plugin hat geantwortet. |
 | `open` | Der Inhalt der Testdatei kam zurück | Der Server liefert den Ordner direkt aus. |
-| `locked` | 403 ohne die Kopfzeile | Der Server sperrt, WordPress antwortet nicht (Apache ohne `mod_rewrite`). |
+| `locked` | 403 ohne den Header | Der Server sperrt, WordPress antwortet nicht (Apache ohne `mod_rewrite`). |
 | `unknown` | Fehler oder anderer Status | Die Website erreicht sich nicht selbst. |
 
 Geprüft auf Apache 2.4 mit und ohne `mod_rewrite` und mit `AllowOverride None`, und auf nginx mit und ohne den Block, je mit PHP-FPM. Auf LiteSpeed ist es noch nicht geprüft.

@@ -29,11 +29,11 @@ Ganz unten steht für alle die Version des Handbuchs, etwa „Handbuch-Version 2
 
 ## Die Einzelseite
 
-![Schema der Einzelseite: Navigation und Suchfeld links, in der Mitte Titel, Inhalt, Feedback-Frage, Herkunftshinweis, Abzeichen und Metadaten-Fußzeile, rechts das Inhaltsverzeichnis](../assets/einzelseite-aufbau.webp)
+![Schema der Einzelseite: Navigation und Suchfeld links, in der Mitte Titel, Inhalt, Feedback-Frage, Herkunftshinweis, Abzeichen und Metadaten-Footer, rechts das Inhaltsverzeichnis](../assets/einzelseite-aufbau.webp)
 
-Über dem Titel zeigt ab WordPress 7.0 eine Brotkrumen-Navigation, wo die Seite steht: Startseite, Übersicht, Handbuch, Eltern-Seiten. Handbücher und Seiten, die die lesende Person nicht sehen darf, lässt sie weg. Die Seite selbst kommt zuerst: Titel, dann Inhalt. Alles, was über die Seite Auskunft gibt, steht darunter am Fuß: die Feedback-Frage, bei GitHub-Seiten der Herkunftshinweis, die Abzeichen und die Metadaten-Fußzeile. Die Suche des Handbuchs steht links unter der Navigation.
+Über dem Titel zeigt ab WordPress 7.0 eine Brotkrumen-Navigation, wo die Seite steht: Startseite, Übersicht, Handbuch, übergeordnete Seiten. Handbücher und Seiten, die die lesende Person nicht sehen darf, lässt sie weg. Die Seite selbst kommt zuerst: Titel, dann Inhalt. Alles, was über die Seite Auskunft gibt, steht darunter am Fuß: die Feedback-Frage, bei GitHub-Seiten der Herkunftshinweis, die Abzeichen und der Metadaten-Footer. Die Suche des Handbuchs steht links unter der Navigation.
 
-Das Inhaltsverzeichnis rechts baut sich aus den Überschriften der Seite auf. Beim Lesen markiert es den aktuellen Abschnitt. Auf schmalen Bildschirmen erscheint es stattdessen über dem Inhalt. Die Metadaten-Fußzeile zeigt Erstellt, Aktualisiert, Geprüft, die verantwortliche Rolle und die Version des Handbuchs. Dazu kommt das [Prüfstatus-Abzeichen](../pflege/der-pruefzyklus.md).
+Das Inhaltsverzeichnis rechts baut sich aus den Überschriften der Seite auf. Beim Lesen markiert es den aktuellen Abschnitt. Auf schmalen Bildschirmen erscheint es stattdessen über dem Inhalt. Der Metadaten-Footer zeigt Erstellt, Aktualisiert, Geprüft, die verantwortliche Rolle und die Version des Handbuchs. Dazu kommt das [Prüfstatus-Abzeichen](../pflege/der-pruefzyklus.md).
 
 ## Suchen und Finden
 

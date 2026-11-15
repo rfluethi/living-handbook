@@ -10,7 +10,7 @@ Der ganze Weg zum fertigen Handbuch auf einer Seite. Für alle, die WordPress gu
 2. **Handbuch anlegen:** Unter **Handbuch → Handbücher** ein Handbuch erstellen und die **Sichtbarkeit** setzen. Achtung: Neue Handbücher stehen auf „Alle Mitglieder (angemeldet)“, nicht auf „Öffentlich“. Details: [Erstes Handbuch anlegen](erste-schritte/erstes-handbuch-anlegen.md).
 3. **Seiten anlegen:** Unter **Handbuch-Seiten → Neue Handbuch-Seite** schreiben wie gewohnt. Zwingend: **jede Seite einem Handbuch zuweisen**. Eine Seite ohne Handbuch bleibt auf der Website unsichtbar. Details: [Erste Seite anlegen](erste-schritte/erste-seite-anlegen.md).
 4. **Einordnen:** Pro Seite Seitentyp, Thema, Zielgruppe und verantwortliche Rolle wählen. Daraus entstehen Abzeichen und Filter.
-5. **Ordnen:** Über die Seiten-Attribute Eltern-Seite und Reihenfolge setzen. Daraus entsteht die Navigation, ohne Menüpflege. Details: [Seiten ordnen](erste-schritte/seiten-ordnen.md).
+5. **Ordnen:** Über die Seiten-Attribute die übergeordnete Seite und die Reihenfolge setzen. Daraus entsteht die Navigation, ohne Menüpflege. Details: [Seiten ordnen](erste-schritte/seiten-ordnen.md).
 6. **Prüfdaten setzen:** Im Kasten **Handbuch-Wartung** Prüfdatum und Prüfintervall eintragen. Das Plugin zeigt dann auf jeder Seite, wie aktuell sie ist, und meldet überfällige Prüfungen auf dem Dashboard. Details: [Der Prüfzyklus](pflege/der-pruefzyklus.md).
 
 ## Das eine Prinzip, das du kennen musst

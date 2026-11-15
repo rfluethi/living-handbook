@@ -60,13 +60,13 @@ Eine ZIP-Datei mit `manifest.json` im Wurzelverzeichnis und einem Ordner `media/
 
 ## Identität und Abgleich
 
-Jede Seite trägt einen `key` (stabiler Hierarchie-Pfad aus Slugs, die Identität im Bündel) und eine `origin_id` (Quellseiten-URL plus ursprüngliche Post-ID). Beim Import wird die `origin_id` als Meta-Feld `_living_handbook_origin_id` gespeichert; so findet ein erneuter Import dieselbe Seite wieder.
+Jede Seite trägt einen `key` (stabiler Hierarchie-Pfad aus Titelformen, die Identität im Bündel) und eine `origin_id` (Quellseiten-URL plus ursprüngliche Post-ID). Beim Import wird die `origin_id` als Meta-Feld `_living_handbook_origin_id` gespeichert; so findet ein erneuter Import dieselbe Seite wieder.
 
-Abgeglichen wird nur innerhalb des Ziel-Handbuchs: primär über `origin_id`, ersatzweise über `key`, bei GitHub-Seiten zusätzlich über `markdown_url`. Terms werden über den Slug gefunden (ersatzweise über den Namen) und bei Bedarf angelegt, der Prüfer über die E-Mail-Adresse, ersatzweise über den Login.
+Abgeglichen wird nur innerhalb des Ziel-Handbuchs: primär über `origin_id`, ersatzweise über `key`, bei GitHub-Seiten zusätzlich über `markdown_url`. Terms werden über die Titelform gefunden (ersatzweise über den Namen) und bei Bedarf angelegt, der Prüfer über die E-Mail-Adresse, ersatzweise über den Benutzernamen.
 
 ## Lernpfade
 
-`paths` führt die Lernpfade des Handbuchs. Ein Pfad wird erkannt wie eine Seite: sein `key` ist `path:` plus Slug, mit angehängtem `-<ID>`, wenn zwei Pfade denselben hätten, und seine `origin_id` ist die Quellseiten-URL plus die ursprüngliche Post-ID. `lessons` ist die geordnete Liste der Seiten-Keys aus `pages`. Beim Import wird jeder Key auf die Seite aufgelöst, die im selben Lauf angelegt oder gefunden wurde; ein Key, der ins Leere zeigt, fällt weg und wird im Bericht genannt.
+`paths` führt die Lernpfade des Handbuchs. Ein Pfad wird erkannt wie eine Seite: sein `key` ist `path:` plus Titelform, mit angehängtem `-<ID>`, wenn zwei Pfade denselben hätten, und seine `origin_id` ist die Quellseiten-URL plus die ursprüngliche Post-ID. `lessons` ist die geordnete Liste der Seiten-Keys aus `pages`. Beim Import wird jeder Key auf die Seite aufgelöst, die im selben Lauf angelegt oder gefunden wurde; ein Key, der ins Leere zeigt, fällt weg und wird im Bericht genannt.
 
 Ein Pfad folgt demselben Abgleich, denselben Laufregeln und demselben Schutzschalter wie eine Seite, und einen vorhandenen Pfad, den die importierende Person nicht bearbeiten darf, lässt der Import stehen. Der Ergebnisbildschirm zählt Pfade getrennt von Seiten: angelegt, aktualisiert, übersprungen, geschützt und verweigert. Der Export lässt Pfade weg, welche die exportierende Person nicht lesen darf, und ein Bereichs-Export trägt nur Pfade mit mindestens einer Lektion in diesem Bereich. Die Schema-Version bleibt 1: Ältere Plugin-Versionen ignorieren `paths`.
 
@@ -82,7 +82,7 @@ Der geschützte Text reist ohnehin im Klartext im Bündel. Das Passwort macht di
 
 ## Was mitreist
 
-Die Handbuch-Konfiguration (Sichtbarkeit, Rollen, Benutzer als E-Mail oder Login, best effort, dazu die Version des Handbuchs), alle Seiten mit Inhalts-Snapshot, Hierarchie, Reihenfolge, Slug und Status, die vier Vokabular-Terms (unter den Schlüsseln `handbook_type`, `handbook_topic`, `handbook_role` und `handbook_audience`; das sind Namen des Formats, nicht der Taxonomien, und sie sind geblieben, als die Taxonomien in 0.83.0 auf `living_handbook_…` umbenannt wurden, damit Bündel zwischen älteren und neueren Versionen in beide Richtungen reisen), die Metadaten (Prüfdatum, Intervall, Prüfer, Überschriftentiefe, KI-Ausschluss), die Quelle je Seite samt Markdown-URL bei GitHub-Seiten, das Passwort geschützter Seiten, die Lernpfade mit der Reihenfolge ihrer Lektionen, und die Medien.
+Die Handbuch-Konfiguration (Sichtbarkeit, Rollen, Benutzer als E-Mail oder Benutzername, best effort, dazu die Version des Handbuchs), alle Seiten mit Inhalts-Snapshot, Hierarchie, Reihenfolge, Titelform und Status, die vier Vokabular-Terms (unter den Schlüsseln `handbook_type`, `handbook_topic`, `handbook_role` und `handbook_audience`; das sind Namen des Formats, nicht der Taxonomien, und sie sind geblieben, als die Taxonomien in 0.83.0 auf `living_handbook_…` umbenannt wurden, damit Bündel zwischen älteren und neueren Versionen in beide Richtungen reisen), die Metadaten (Prüfdatum, Intervall, Prüfer, Überschriftentiefe, KI-Ausschluss), die Quelle je Seite samt Markdown-URL bei GitHub-Seiten, das Passwort geschützter Seiten, die Lernpfade mit der Reihenfolge ihrer Lektionen, und die Medien.
 
 GitHub-Seiten tragen sowohl den Snapshot, der offline funktioniert, als auch die Quell-URL, mit der die Zielseite den Sync wieder aufnimmt.
 
@@ -95,7 +95,7 @@ Site-Einstellungen (Sync-Zeitplan, seitenweites eigenes CSS, ZIP-Grenze); die Fe
 Eine Laufregel, gewählt beim Import:
 
 - **Überspringen (Standard):** vorhandene Seiten bleiben unberührt, nur neue werden angelegt. Überschreibt nie.
-- **Aktualisieren:** bei einem Treffer werden Titel, Inhalt (bei WordPress-Seiten), Slug, Reihenfolge, Eltern und Term-Zuordnungen aus dem Bündel ersetzt.
+- **Aktualisieren:** bei einem Treffer werden Titel, Inhalt (bei WordPress-Seiten), Titelform, Reihenfolge, Eltern und Term-Zuordnungen aus dem Bündel ersetzt.
 - **Als neu anlegen:** legt immer eine neue Seite an, auch bei einem Treffer (Klonen).
 
 Dazu kommt ein Schutzschalter pro Seite (Meta `_living_handbook_import_protected`), der unabhängig von der Laufregel nie überschrieben wird.
