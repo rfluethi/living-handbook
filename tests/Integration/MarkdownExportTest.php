@@ -21,6 +21,7 @@ use LivingHandbook\Import\ZipReader;
 use LivingHandbook\Meta\Metadata;
 use LivingHandbook\PostType\Handbook;
 use LivingHandbook\Taxonomy\Taxonomies;
+use WP_HTML_Tag_Processor;
 use WP_REST_Request;
 use WP_Term;
 use WP_UnitTestCase;
@@ -372,9 +373,13 @@ final class MarkdownExportTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<summary>Hinweis: Wann prüfen</summary>', $content );
 		$this->assertStringContainsString( '<td>a | b</td>', $content );
 		$this->assertStringContainsString( 'language-mermaid', $content );
-		// Without unfiltered_html (in a network everyone but a super admin) kses
-		// writes the ampersand as &amp; instead of &#038;.
-		$this->assertStringContainsString( 'href="' . str_replace( '&#038;', '&amp;', esc_url( (string) get_permalink( $single ) . '#team' ) ) . '"', str_replace( '&#038;', '&amp;', $content ), 'The link points at the imported page.' );
+		// kses spells the ampersand in the address three ways: &#038; with
+		// unfiltered_html; without it (in a network everyone but a super admin)
+		// &amp; up to WordPress 7.1 and &#38; from 7.2 on. The tag processor reads
+		// the attribute decoded, so the address is checked, not its spelling.
+		$links = new WP_HTML_Tag_Processor( $content );
+		$this->assertTrue( $links->next_tag( 'a' ), 'The page has a link.' );
+		$this->assertSame( (string) get_permalink( $single ) . '#team', $links->get_attribute( 'href' ), 'The link points at the imported page.' );
 		$this->assertStringContainsString( (string) $image_map['canola.jpg'], (string) get_post_field( 'post_content', $second ) );
 	}
 
