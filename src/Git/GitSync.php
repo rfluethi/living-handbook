@@ -495,6 +495,9 @@ final class GitSync {
 	 * @return void
 	 */
 	public function sync_page( int $post_id ): void {
+		if ( $post_id <= 0 ) {
+			return;
+		}
 		if ( self::$is_syncing ) {
 			return;
 		}

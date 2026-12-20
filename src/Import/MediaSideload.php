@@ -193,11 +193,12 @@ final class MediaSideload {
 		if ( $is_svg ) {
 			remove_filter( 'upload_mimes', $allow_svg );
 		}
-		if ( ! empty( $upload['error'] ) ) {
+		if ( ! empty( $upload['error'] ) || ! isset( $upload['file'] ) ) {
 			return '';
 		}
+		$file = (string) $upload['file'];
 
-		$type          = wp_check_filetype( (string) $upload['file'] );
+		$type          = wp_check_filetype( $file );
 		$mime          = ( is_string( $type['type'] ) && '' !== $type['type'] )
 			? $type['type']
 			: ( $is_svg ? 'image/svg+xml' : '' );
@@ -208,7 +209,7 @@ final class MediaSideload {
 				'post_status'    => 'inherit',
 				'post_parent'    => $parent_id,
 			),
-			(string) $upload['file'],
+			$file,
 			$parent_id
 		);
 		if ( 0 === $attachment_id ) {
@@ -221,7 +222,7 @@ final class MediaSideload {
 		update_post_meta( $attachment_id, self::META_IMPORT_HASH, $hash );
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';
-		wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, (string) $upload['file'] ) );
+		wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $file ) );
 
 		$url = wp_get_attachment_url( $attachment_id );
 		return is_string( $url ) ? $url : '';

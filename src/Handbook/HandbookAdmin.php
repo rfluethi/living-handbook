@@ -431,6 +431,9 @@ final class HandbookAdmin {
 	 * @return void
 	 */
 	private static function save_version( int $term_id ): void {
+		if ( $term_id <= 0 ) {
+			return;
+		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in save().
 		$source = isset( $_POST['living_handbook_version_source'] ) && HandbookVersion::SOURCE_GITHUB === sanitize_key( wp_unslash( $_POST['living_handbook_version_source'] ) )
 			? HandbookVersion::SOURCE_GITHUB

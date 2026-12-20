@@ -168,6 +168,9 @@ final class HandbookVersion {
 	 * @return bool Whether the edition changed.
 	 */
 	public static function set_edition( int $term_id, string $edition ): bool {
+		if ( $term_id <= 0 ) {
+			return false;
+		}
 		if ( ! self::valid_edition( $edition ) || self::edition( $term_id ) === $edition ) {
 			return false;
 		}
@@ -186,6 +189,9 @@ final class HandbookVersion {
 	 * @return void
 	 */
 	public static function adopt( int $term_id, $version ): void {
+		if ( $term_id <= 0 ) {
+			return;
+		}
 		if ( ! is_array( $version ) ) {
 			return;
 		}
@@ -458,6 +464,9 @@ final class HandbookVersion {
 	 * @return void
 	 */
 	public static function refresh_tag( int $term_id ): void {
+		if ( $term_id <= 0 ) {
+			return;
+		}
 		if ( self::SOURCE_GITHUB !== self::source( $term_id ) ) {
 			return;
 		}

@@ -102,6 +102,9 @@ final class Lessons {
 	 * @return void
 	 */
 	public static function store( int $training_id, array $ids ): void {
+		if ( $training_id <= 0 ) {
+			return;
+		}
 		$clean = self::sanitize( $ids );
 		if ( array() === $clean ) {
 			delete_post_meta( $training_id, Training::META_LESSONS );
@@ -173,6 +176,9 @@ final class Lessons {
 	 * @return void
 	 */
 	public static function store_sections( int $training_id, array $sections ): void {
+		if ( $training_id <= 0 ) {
+			return;
+		}
 		$clean = array_intersect_key( self::sanitize_sections( $sections ), array_flip( self::stored( $training_id ) ) );
 		if ( array() === $clean ) {
 			delete_post_meta( $training_id, Training::META_SECTIONS );

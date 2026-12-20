@@ -113,6 +113,9 @@ final class Postprocessor {
 	 * @return void
 	 */
 	public static function apply_transport( int $post_id, array $transport, int $default_handbook_id = 0 ): void {
+		if ( $post_id <= 0 ) {
+			return;
+		}
 		$handbook_id = self::transport_handbook( $transport, $default_handbook_id );
 		if ( 0 < $handbook_id ) {
 			wp_set_object_terms( $post_id, array( $handbook_id ), Handbooks::TAXONOMY );
@@ -481,6 +484,9 @@ final class Postprocessor {
 	 * @return void
 	 */
 	private static function resolve_parent( int $post_id ): void {
+		if ( $post_id <= 0 ) {
+			return;
+		}
 		$parent_title = (string) get_post_meta( $post_id, self::PARENT_META, true );
 		if ( '' === $parent_title ) {
 			return;
