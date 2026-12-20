@@ -48,13 +48,13 @@ jobs:
         # WordPress/WordPress, which is trunk (7.2-beta at the time), so the
         # "current release" was never what it said.
         #
-        # - 6.8.12: the declared minimum ("Requires at least: 6.8"), in its
+        # - 6.8.13: the declared minimum ("Requires at least: 6.8"), in its
         #   newest maintenance release, which is what a site on 6.8 runs.
-        # - 7.1.4: the current release.
+        # - 7.2: the current release.
         # - trunk: the next release, allowed to fail.
         #
         # PHP is the declared minimum, 8.1, except in one row: the current
-        # release on PHP 8.5, the newest version WordPress 7.1 recommends.
+        # release on PHP 8.5, the newest PHP the unit tests cover.
         #
         # Move the numbers when a release or a maintenance release comes out;
         # git ls-remote --tags https://github.com/WordPress/WordPress.git lists
@@ -62,7 +62,7 @@ jobs:
         #
         # The multisite row runs the whole suite in a network with
         # subdirectories; MultisiteTest runs only there.
-        wordpress: [ '6.8.12', '7.1.4' ]
+        wordpress: [ '6.8.13', '7.2' ]
         php: [ '8.1' ]
         experimental: [ false ]
         multisite: [ false ]
@@ -71,11 +71,11 @@ jobs:
             php: '8.1'
             experimental: true
             multisite: false
-          - wordpress: '7.1.4'
+          - wordpress: '7.2'
             php: '8.1'
             experimental: false
             multisite: true
-          - wordpress: '7.1.4'
+          - wordpress: '7.2'
             php: '8.5'
             experimental: false
             multisite: false
